@@ -12,6 +12,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina, mikroavtobus va avtobuslar; piyodaga to‘xtaydi
 - **Xizmat mashinalari** — sirena va chirog‘i bor tez yordam (103), o‘t o‘chirish (101) va yo‘l patrul (102) mashinasi, shuningdek zirhli mashina; boshqalar tez yordam va o‘t o‘chirish mashinasiga yo‘l beradi
 - **Haydash** — asosiy darvoza oldida mashina va skuter turadi; ularga minib shahar bo‘ylab yurish mumkin (telefonda ham)
+- **Yo‘l ko‘rsatkich** — xaritada joy belgilansa, mashina yoki skuterda ketayotganda asfaltda strelkalar chiqadi, burilishlar aytib turiladi, yo‘ldan chiqilsa qayta hisoblanadi; `G` bilan yoqiladi va o‘chiriladi
 - **G‘azalkent va maktab** — karta Chorvoq yo‘li va Chirchiq daryosi bo‘ylab G‘azalkentgacha davom etadi; Bo‘stonliq tumani ixtisoslashtirilgan maktabining hovlisi, darvozasi va uch qavati ichiga kirish mumkin
 - **Samolyot** — turargohda yengil samolyot turadi: Amir Temur ko‘chasidan uchib, shahar ustida aylanib, ko‘chaga yoki shahar chetidagi uchish-qo‘nish yo‘lagiga qo‘nish mumkin (telefonda ham)
 - **Darvozalar** — asosiy bino va Turizm fakulteti 1-binosi darvozasi `E` bilan ochilib-yopiladi, mashina yoki skuter bilan urilganda ham ochilib ketadi
