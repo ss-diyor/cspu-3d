@@ -1,0 +1,24 @@
+# CSPU 3D — realistik ochiq dunyo
+
+Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda ishlaydigan realistik 3D model, haqiqiy o‘lchamda (1 birlik = 0,5 m). Ichki xonalar [cspu.uz virtual turi](https://cspu.uz/virtual-tur/yangi-bino) asosida yaratilgan. Lego ko‘rinishidagi versiyasi: [cspu-lego](https://github.com/ss-diyor/cspu-lego).
+
+## Imkoniyatlar
+- **3D model** — aylantirish, yaqinlashtirish, qavatlarni (1–4) birma-bir ochish
+- **Turdagi 20 ta joy** va **360° ichki ko‘rinish**
+- **Yurish rejimi** — darvozadan boshlab bino ichida va shahar ko‘chalarida; telefonda joystik
+- **Katta xarita (M)** — surish, yaqinlashtirish, belgi qo‘yish va tanlangan joyga o‘tish
+- **Shahar, 3 × 3 km** — ko‘chalar, binolar, kanal, ko‘l, temir yo‘l, elektr tarmog‘i, ufqda haqiqiy relyefdan qurilgan tog‘lar
+- **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
+
+## Boshqaruv
+`W A S D` — yurish, sichqoncha — qarash, `Shift` — yugurish, `Probel` — sakrash, `M` — xarita, `R` — darvozaga qaytish, `Esc` — sichqonchani bo‘shatish
+
+## Ishga tushirish
+Bitta `index.html` fayl, three.js CDN'dan yuklanadi (internet kerak). GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*. Kompyuter yoki telefon sekin ishlasa, sahifa tasvir sifatini o‘zi pasaytiradi.
+
+## Ma’lumot manbalari
+- Ko‘chalar, binolar, suv, elektr tarmog‘i: © [OpenStreetMap mualliflari](https://www.openstreetmap.org/copyright), ODbL litsenziyasi
+- Relyef: [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (AWS Open Data)
+
+## Taxminiy qismlar
+Devor, tom va yer teksturalari dasturda yaratilgan, suratdan olinmagan. OSM’da chizilmagan hovli uylar, daraxtlarning ko‘p qismi, oddiy binolar fasadi, qavati ko‘rsatilmagan binolar balandligi va jome masjidi gumbazi taxminiy. Shahar yeri tekis olingan.
