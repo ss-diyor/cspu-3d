@@ -348,7 +348,7 @@ bool inMain(vec3 p) { return (p.x > -128.5 && p.x < 134.5 && p.z > -18.5 && p.z 
 vec3 nightGlow(vec3 alb, vec3 p, float up) {
   if (uNi < .01) return vec3(0.); vec3 o = sEc * sE * 1.25; vec2 u = (p.xz - uLC.xy) / (2. * uLC.z);
   if (max(abs(u.x), abs(u.y)) < .5) o += alb * texture2D(uLM, vec2(u.x + .5, .5 - u.y)).rgb * (up > .6 ? 2.6 : 1.7) * (1. - smoothstep(9., 24., p.y));
-  if (uIn < .5 && p.y > 2.4 && p.y < 28. && inMain(p)) o += alb * vec3(1., .82, .58) * .8 * uMain; return o * uNi;
+  if (uIn < .5 && p.y > 2.2 && p.y < 28.2 && inMain(p)) o += alb * vec3(1., .82, .58) * .8 * uMain; return o * uNi;
 }
 `;
 const SURF_FUN = `uniform sampler2D uN; uniform float uT; float sH = 0., sR = .7, sM = 0.;
@@ -434,6 +434,7 @@ const COL = [];                                        // collision boxes: cx, y
 const addCol = (cx, y0, cz, hx, y1, hz, c = 1, s = 0) => COL.push(cx, y0, cz, hx, y1, hz, c, s);
 const lin = {}; const linOf = h => lin[h] || (lin[h] = _col.set(h).toArray());
 
+let boxN = 0;
 class F {
   constructor(ln, ox = 0, oy = 0, oz = 0, rot = 0, lod = 0) {
     this.ln = ln; this.L = LAYERS[ln]; this.ox = ox; this.oy = oy; this.oz = oz; this.rot = rot; this.lod = lod;
@@ -444,7 +445,9 @@ class F {
   as(lod) { return new F(this.ln, this.ox, this.oy, this.oz, this.rot, lod); }
   add(kind, col, x, y, z, sx, sy, sz, ql, ghost) {
     const [wx, wz] = this.w(x, z), wy = this.oy + y;
-    _p.set(wx, wy, wz); _s.set(sx, sy, sz);
+    // no two surfaces may share a plane (they would flicker): every box grows by a hair, small details a little more than what they sit on
+    const hair = kind === 'box' ? 2 * (0.003 + 0.010 * Math.min(1, Math.max(0, (4 - Math.log10(sx * sy * sz + 0.001)) / 7)) + 0.003 * ((boxN++ * 0.618) % 1)) : 0;
+    _p.set(wx, wy, wz); _s.set(sx + hair, sy + hair, sz + hair);
     _q.copy(this.q); if (ql) _q.multiply(ql);
     _m.compose(_p, _q, _s);
     if (!ql && !ghost && Math.max(sx, sy, sz) > 0.3) addCol(wx, wy - sy / 2, wz, sx / 2, wy + sy / 2, sz / 2, this.c, this.s);
@@ -1050,7 +1053,7 @@ function buildBand() {
   const white = new THREE.MeshStandardMaterial({ color: '#F6F3EC', roughness: 0.45 });
   const cyl = (r, h, open, m, yy) => { const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 64, 1, open, st, arc), m); s.position.set(0, yy, DZ); s.castShadow = s.receiveShadow = true; g.add(s); return s; };
   cyl(BAND_R, H, true, realize(new THREE.MeshStandardMaterial({ map: tex }), 0, SIGN), BAND_Y0 + H / 2);
-  cyl(BAND_R + 0.35, 0.6, false, white, BAND_Y1 + 0.3); cyl(BAND_R, 0.4, false, white, BAND_Y0 + 0.2);
+  cyl(BAND_R + 0.35, 0.6, false, white, BAND_Y1 + 0.3); cyl(BAND_R - 0.06, 0.4, false, white, BAND_Y0 + 0.2);
   cyl(BAND_R + 0.3, 0.4, true, new THREE.MeshStandardMaterial({ color: '#E3D3B0', roughness: 0.5 }), BAND_Y0 + 0.2);
   const bx = Math.sin(half) * BAND_R;
   for (const s of [-1, 1]) W.roof.box(s * bx - 0.8, BAND_Y0, ZF - 1, s * bx + 0.8, BAND_Y1 + 0.6, ZF + 1, '#F6F3EC', G0);
@@ -2507,7 +2510,7 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h;
   camera.fov = w < 700 ? 52 : 38;
-  if (typeof walk !== 'undefined' && walk.on) { camera.fov = w < 700 ? 80 : 72; camera.near = 0.14; camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
+  if (typeof walk !== 'undefined' && walk.on) { camera.fov = w < 700 ? 80 : 72; camera.near = 0.2; camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
   if (typeof fp !== 'undefined' && fp.on) { camera.fov = fp.fov * (w < 700 ? 1.15 : 1); camera.near = 0.1; camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
   camera.near = 1.5;
   let shift = 0, vshift = 0; const open = info.classList.contains('show');
