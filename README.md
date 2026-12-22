@@ -8,10 +8,13 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Yurish rejimi** — darvozadan boshlab bino ichida va shahar ko‘chalarida; telefonda joystik
 - **Katta xarita (M)** — surish, yaqinlashtirish, belgi qo‘yish va tanlangan joyga o‘tish
 - **Shahar, 3 × 3 km** — ko‘chalar, binolar, kanal, ko‘l, temir yo‘l, elektr tarmog‘i, ufqda haqiqiy relyefdan qurilgan tog‘lar
+- **Kun vaqti** — tong, kunduz, shom, tun yoki istalgan soat; tunda ko‘cha chiroqlari, derazalar va faralar yonadi
+- **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina, mikroavtobus va avtobuslar; piyodaga to‘xtaydi
+- **Tovush** — shamol, qush, suv, mashina va qadam tovushlari (dasturda sintez qilingan)
 - **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
 
 ## Boshqaruv
-`W A S D` — yurish, sichqoncha — qarash, `Shift` — yugurish, `Probel` — sakrash, `M` — xarita, `R` — darvozaga qaytish, `Esc` — sichqonchani bo‘shatish
+`W A S D` — yurish, sichqoncha — qarash, `Shift` — yugurish, `Probel` — sakrash, `M` — xarita, `T` — kun vaqti, `N` — ovoz, `R` — darvozaga qaytish, `Esc` — sichqonchani bo‘shatish
 
 ## Ishga tushirish
 Bitta `index.html` fayl, three.js CDN'dan yuklanadi (internet kerak). GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*. Kompyuter yoki telefon sekin ishlasa, sahifa tasvir sifatini o‘zi pasaytiradi.
