@@ -10,7 +10,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Shahar, 3 × 3 km** — ko‘chalar, binolar, kanal, ko‘l, temir yo‘l, elektr tarmog‘i, ufqda haqiqiy relyefdan qurilgan tog‘lar
 - **Kun vaqti** — tong, kunduz, shom, tun yoki istalgan soat; tunda ko‘cha chiroqlari, derazalar va faralar yonadi
 - **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina, mikroavtobus va avtobuslar; piyodaga to‘xtaydi
-- **Xizmat mashinalari** — sirena va chirog‘i bor tez yordam (103) va yo‘l patrul (102) mashinasi; boshqalar tez yordamga yo‘l beradi
+- **Xizmat mashinalari** — sirena va chirog‘i bor tez yordam (103), o‘t o‘chirish (101) va yo‘l patrul (102) mashinasi, shuningdek zirhli mashina; boshqalar tez yordam va o‘t o‘chirish mashinasiga yo‘l beradi
 - **Haydash** — asosiy darvoza oldida mashina va skuter turadi; ularga minib shahar bo‘ylab yurish mumkin (telefonda ham)
 - **Tovush** — shamol, qush, suv, mashina va qadam tovushlari (dasturda sintez qilingan)
 - **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
