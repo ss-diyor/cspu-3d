@@ -7,12 +7,12 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Turdagi 20 ta joy** va **360° ichki ko‘rinish**
 - **Yurish rejimi** — darvozadan boshlab bino ichida va shahar ko‘chalarida; telefonda joystik
 - **Katta xarita (M)** — surish, yaqinlashtirish, belgi qo‘yish va tanlangan joyga o‘tish
-- **Shahar, 3 × 3 km** — ko‘chalar, binolar, kanal, ko‘l, temir yo‘l, elektr tarmog‘i, ufqda haqiqiy relyefdan qurilgan tog‘lar
+- **Shahar, 10 × 10 km** — butun Chirchiq: vokzal, bozorlar, bog‘lar, zavodlar, Chirchiq daryosi, atrofdagi mahalla va dalalar; ko‘chalar, binolar, kanal, ko‘l, temir yo‘l, elektr tarmog‘i, ufqda haqiqiy relyefdan qurilgan tog‘lar
 - **Kun vaqti** — tong, kunduz, shom, tun yoki istalgan soat; tunda ko‘cha chiroqlari, derazalar va faralar yonadi
 - **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina, mikroavtobus va avtobuslar; piyodaga to‘xtaydi
 - **Xizmat mashinalari** — sirena va chirog‘i bor tez yordam (103), o‘t o‘chirish (101) va yo‘l patrul (102) mashinasi, shuningdek zirhli mashina; boshqalar tez yordam va o‘t o‘chirish mashinasiga yo‘l beradi
 - **Haydash** — asosiy darvoza oldida mashina va skuter turadi; ularga minib shahar bo‘ylab yurish mumkin (telefonda ham)
-- **Samolyot** — turargohda yengil samolyot turadi: Amir Temur ko‘chasidan uchib, shahar ustida aylanib, yana qo‘nish mumkin (telefonda ham)
+- **Samolyot** — turargohda yengil samolyot turadi: Amir Temur ko‘chasidan uchib, shahar ustida aylanib, ko‘chaga yoki shahar chetidagi uchish-qo‘nish yo‘lagiga qo‘nish mumkin (telefonda ham)
 - **Darvozalar** — asosiy bino va Turizm fakulteti 1-binosi darvozasi `E` bilan ochilib-yopiladi, mashina yoki skuter bilan urilganda ham ochilib ketadi
 - **Tovush** — shamol, qush, suv, mashina va qadam tovushlari (dasturda sintez qilingan)
 - **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
