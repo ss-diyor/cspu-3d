@@ -158,7 +158,7 @@ body.walk.touch #jumpBtn{display:block;position:fixed;right:24px;bottom:44px;wid
 /* big map */
 #map{cursor:pointer} #mapKey{display:none;position:fixed;right:20px;top:160px;z-index:10} body.walk:not(.touch) #mapKey{display:block}
 #navChip{display:none;position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:9;background:#6a22b8;color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:10px;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis} body.walk #navChip:not(:empty){display:block}
-#bigmap{display:none;position:fixed;inset:0;z-index:30;background:#dfe4cd;user-select:none;-webkit-user-select:none} body.bigmap #bigmap{display:block} body.bigmap #wkHelp{display:none!important}
+#bigmap{display:none;position:fixed;inset:0;z-index:30;background:#dfe4cd;user-select:none;-webkit-user-select:none} body.bigmap #bigmap{display:block} body.bigmap #wkHelp{display:none!important} #wkHelp{max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box} @media(max-height:520px){#wkHelp{padding:12px 18px!important} #wkHelp ul{line-height:1.55;margin-bottom:10px} #wkHelp #wkStart{position:sticky;bottom:0}}
 #bmc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #bmTop{position:absolute;left:16px;top:14px;padding:12px 14px;width:252px;max-height:calc(100% - 90px);display:flex;flex-direction:column}
 #bmTop h3{margin:0;font-size:17px} #bmTop p{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
@@ -205,7 +205,7 @@ body.bigmap #rideBtn,body.bigmap #rideCam,body.bigmap #rideHorn,body.bigmap #rid
 <div id="bmFoot"><div id="bmScale"></div><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> mualliflari</span></div></div>
 <div id="timePanel" class="card"><header><b>Kun vaqti</b><span id="tmNow">16:00</span><button id="tmClose" aria-label="Yopish">×</button></header><input id="tmRange" type="range" min="0" max="23.95" step="0.05" value="16" aria-label="Soat"><div id="tmBtns"></div><label><input id="tmRun" type="checkbox"> Vaqt oʻtib tursin <small>(1 soat = 1 daqiqa)</small></label><button id="tmReal">Hozirgi vaqtni qoʻyish</button></div>
 <div id="wkHelp" class="card"><h3>Yurish rejimi</h3><p>Darvozadan boshlaysiz. Bino ichiga kirib 4-qavatgacha chiqing yoki koʻchaga chiqib shahar boʻylab yuring.</p>
-<ul><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — yurish</li><li>Sichqoncha — atrofga qarash</li><li><kbd>Shift</kbd> — yugurish, <kbd>Probel</kbd> — sakrash</li><li><kbd>E</kbd> — darvoza oldidagi mashina yoki skuterga minish va tushish, <kbd>C</kbd> — kamera, <kbd>H</kbd> — signal</li><li><kbd>M</kbd> — katta xarita, <kbd>T</kbd> — kun vaqti, <kbd>N</kbd> — ovoz</li><li><kbd>R</kbd> — darvozaga qaytish, <kbd>Esc</kbd> — sichqonchani boʻshatish</li></ul>
+<ul><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — yurish</li><li>Sichqoncha — atrofga qarash</li><li><kbd>Shift</kbd> — yugurish, <kbd>Probel</kbd> — sakrash</li><li><kbd>E</kbd> — darvozani ochish va yopish, mashina yoki skuterga minish va tushish, <kbd>C</kbd> — kamera, <kbd>H</kbd> — signal</li><li><kbd>M</kbd> — katta xarita, <kbd>T</kbd> — kun vaqti, <kbd>N</kbd> — ovoz</li><li><kbd>R</kbd> — darvozaga qaytish, <kbd>Esc</kbd> — sichqonchani boʻshatish</li></ul>
 <button id="wkStart">Boshlash uchun bosing</button></div>
 <div id="rideTip"></div><div id="rideHud"><span id="rideKm">0</span><small>km/soat</small></div><button id="rideBtn"></button><button id="rideCam">Kamera</button><button id="rideHorn">Signal</button>
 <div id="joy"><i></i></div><button id="jumpBtn">Sakrash</button>
@@ -1298,12 +1298,7 @@ function fenceAndGate(fz) {
   for (const px of [-10, 8]) { for (let r = 0; r < 6; r++) fr.box(px, r * 1.2, fz - 1, px + 2, r * 1.2 + 1.2, fz + 1, r % 2 ? '#B9924A' : '#26282B'); fr.box(px - 0.2, 7.2, fz - 1.2, px + 2.2, 7.6, fz + 1.2, '#E9DDC3', G0); }
   { const s = new THREE.Shape(); for (let k = 0; k <= 32; k++) { const a = Math.PI * k / 32; k ? s.lineTo(Math.cos(a) * 10, 7.6 + Math.sin(a) * 3.4) : s.moveTo(10, 7.6); } for (let k = 32; k >= 0; k--) { const a = Math.PI * k / 32; s.lineTo(Math.cos(a) * 8.6, 7.6 + Math.sin(a) * 2.2); }
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 1.2, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2 }), realize(new THREE.MeshStandardMaterial({ color: '#E9E3D4' }), K.stucco)); m.position.set(0, 0, fz - 0.6); m.castShadow = m.receiveShadow = true; LAYERS.ground.g.add(m); }
-  for (const s of [-1, 1]) {
-    const gx = s * 7.8;
-    for (let d = 0.2; d <= 7.8; d += 0.5) { const t = (8 - d) / 10; ft.box(gx - 0.06, 0.2, fz - d - 0.06, gx + 0.06, 6.4 + Math.sqrt(1 - t * t) * 2, fz - d + 0.06, C.black, G0); }
-    for (const y of [0.3, 1.8, 5.6]) ft.box(gx - 0.1, y, fz - 8, gx + 0.1, y + 0.2, fz, C.black, G0);
-    for (let d = 0.5; d < 7.5; d += 1) ft.add('box', C.gold, gx, 1.05, fz - d - 0.5, 0.08, 0.6, 0.6, qAxis('x', Math.PI / 4));
-  }
+  // the leaves turn: gates.js
 }
 function leftoverFences() {                       // campus border from the map, with openings on the side streets
   const P = CAMPUS, y = p => (groundAt(p[0] * 0.995, p[1] * 0.99 - 0.5) ? TER_Y : 0);
@@ -1489,9 +1484,7 @@ function tourismGate(MAR) {
   const bar = (f, x0, y, x1, y1, w = 0.07, z = 0) => f.box(x0, y, z - w, x1, y1, z + w, IR, { gap: 0, ghost: true });
   for (const px of [-10.6, 9]) { addCol(...(p => [p[0], 0, p[1]])(G.w(px + 0.8, 0)), 0.8, 9.4, 0.8, G.c, G.s); for (const a of [0, 1.35]) for (const b of [-0.8, 0.55]) G.box(px + a, 0, b, px + a + 0.25, 9.2, b + 0.25, IR, { gap: 0, ghost: true }); for (let y = 0.2; y < 9; y += 0.8) for (const s of [-1, 1]) { fn.add('box', IR, px + 0.8, y + 0.4, 0.68, 0.1, 1.75, 0.06, qAxis('z', s * 1.0), true); fn.add('box', IR, px + 0.8, y + 0.4, -0.68, 0.1, 1.75, 0.06, qAxis('z', s * 1.0), true); } G.box(px + 0.3, 0, -0.5, px + 1.3, 9, 0.5, '#5A3A35', { gap: 0, ghost: true }); G.box(px - 0.1, 9.2, -1, px + 1.7, 9.6, 1, MAR, { gap: 0, ghost: true }); }
   const N = 18; for (let k = 0; k < N; k++) { const a = Math.PI * (k + 0.5) / N, L = Math.PI * 8.2 / N * 1.35, X = -Math.cos(a) * 9.8, Y = 9.4 + Math.sin(a) * 5, th = Math.atan2(5 * Math.cos(a), 9.8 * Math.sin(a)); G.add('box', '#F1F1EE', X, Y, 0, L, 1.3, 1.6, qAxis('z', th), true); G.add('box', MAR, X - Math.sin(th) * 0.75, Y + Math.cos(th) * 0.75, 0, L, 0.22, 1.8, qAxis('z', th), true); }
-  const arch = x => 7.4 + Math.sqrt(Math.max(0, 1 - (x / 9) ** 2)) * 2.4; { const [a, b] = G.w(0, 0); addCol(a, 0, b, 9, 7.4, 0.2, G.c, G.s); }
-  for (const s of [-1, 1]) { for (const e of [0.1, 8.8]) bar(ft, s * e - 0.12, 0.3, s * e + 0.12, arch(e), 0.12); for (const y of [0.4, 1.3, 2.2, 6.6]) bar(ft, Math.min(0, s * 8.9), y, Math.max(0, s * 8.9), y + 0.2, 0.1); for (let e = 0.7; e < 8.7; e += 0.6) bar(ft, s * e - 0.06, 0.4, s * e + 0.06, arch(e)); }
-  for (let x = -8.5; x < 8.6; x += 1.7) { const y = arch(x); ft.box(x - 0.9, y - 0.12, -0.09, x + 0.9, y + 0.12, 0.09, IR, { gap: 0, ghost: true }); for (const s of [-1, 1]) fn.add('box', '#CFC8BC', x, 5.2, 0.12, 0.09, 1.7, 0.06, qAxis('z', s * 0.9), true); }
+  // the two leaves turn: gates.js
   // guard house; the narrow door between it and the post stays open
   G.box(14.6, 0, -9, 24.6, 7.4, 2.4, '#D9DADA', { gap: 0.02 }); G.box(14.4, 0, -9.2, 24.8, 0.8, 2.6, '#C9B48A', { gap: 0.02 }); ft.box(17, 2.8, 2.4, 21.5, 5.8, 2.55, '#3F5568', G0); for (const x of [17, 19.15, 21.3]) ft.box(x, 2.8, 2.55, x + 0.2, 5.8, 2.65, C.white, G0);
   G.box(10.2, 7.4, -10.4, 26, 7.9, 4.4, C.white, { gap: 0.02, ghost: true }); hipRoof(G, 9.8, 26.4, -10.8, 4.8, 7.9, 22, '#7C2F36');
@@ -2102,6 +2095,7 @@ function hitTop(x, fy, z, h = PH) {
     }
   }
   const g = groundAt(x, z); if (g > y0) top = top === null ? g : Math.max(top, g);
+  const l = gates.hit(x, fy, z, h); if (l !== null) top = top === null ? l : Math.max(top, l);
   return top;
 }
 const walk = { on: false, p: new THREE.Vector3(), vy: 0, ground: false, yaw: 0, pitch: 0, keys: new Set(), joy: { x: 0, y: 0 }, locked: false, bob: 0, saved: null, t: 0, jumpReq: false, look: null };
@@ -2117,7 +2111,7 @@ function tryMove(dx, dz) {
   return false;
 }
 function walkTick(dt) {
-  if (drive.on) return drive.tick(dt); drive.foot();
+  gates.tick(Math.min(dt, .05)); if (drive.on) return drive.tick(dt); drive.foot();
   dt = Math.min(dt, 0.05);
   const k = walk.keys, p = walk.p;
   let f = 0, r = 0;
@@ -2607,6 +2601,8 @@ const audio = (() => {
   X.engine = (on1, moto, v, th, skid) => { if (!A) return; if (!N.eng) { const o = A.createOscillator(), o2 = A.createOscillator(), g = A.createGain(), f = A.createBiquadFilter(), s = loop(N.buf, 'bandpass', 1500, .7), r = loop(N.buf, 'lowpass', 500, .5); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g).connect(out); o.start(); o2.start(); N.eng = { o, o2, g: g.gain, f: f.frequency, s, r }; }
     const E = N.eng, a = Math.abs(v), act = on1 && walk.on; to(E.r.g, act ? Math.min(.22, a * .0042) : 0, .15); to(E.r.f.frequency, 260 + a * 16, .15); to(E.s.g, act && skid ? .16 : 0, .06); if (moto) { to(E.o.frequency, 90 + a * 21, .06); to(E.o2.frequency, 181 + a * 42, .06); to(E.f, 700 + a * 40, .1); to(E.g, act ? .006 + Math.min(.035, a * .0014) + th * .012 : 0, .08); }
     else { const gr = [0, 9, 19, 31, 44, 99], n = Math.max(0, gr.findIndex((q, k) => a < gr[k + 1])), w = (a - gr[n]) / (Math.min(60, gr[n + 1]) - gr[n]), rpm = a < .5 ? 0 : .25 + .75 * w * (n ? .8 : 1) + (n ? .1 : 0), hz = 31 + 62 * rpm + th * 6; to(E.o.frequency, hz, .07); to(E.o2.frequency, hz * 1.505, .07); to(E.f, 190 + 520 * rpm + 260 * th, .08); to(E.g, act ? .10 + .07 * th + .05 * rpm : 0, .08); } };
+  X.gate = (kind, v, x, z) => { if (!A || !on || !walk.on) return; const k = Math.max(0, 1 - Math.hypot(x - walk.p.x, z - walk.p.z) / 90), t = A.currentTime; if (!k) return; const ring = (f, g0, d, type = 'sine', f1 = f) => { const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(g0 * k, t + (d > 1 ? .15 : .006)); g.gain.exponentialRampToValueAtTime(.0004, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05); };
+    if (kind === 'creak') { burst(420, 3, .22 * k, 1.2); ring(310, .02, 1.3, 'triangle', 395); ring(466, .012, 1.1, 'triangle', 560); } else { const q = kind === 'shut' ? .35 : Math.min(1, .3 + v * .03); burst(160, .8, .7 * q * k, .2, 'lowpass'); burst(2600, 1.2, .3 * q * k, .12); for (const [f, a, d] of [[287, .10, .9], [611, .07, .7], [1043, .05, .5], [1730, .03, .35]]) ring(f, a * q, d); } };
   X.thump = k => { if (A && on && walk.on) burst(110, .8, Math.min(1.1, .25 + k * .035), .22, 'lowpass'); };
   const big = c => c.ty === 2 || !!(traffic.TYPES[c.ty] || {}).heavy;
   X.horn = c => { if (!A || !on || !walk.on) return; const dx = c.x - walk.p.x, dz = c.z - walk.p.z, d = Math.hypot(dx, dz), t = A.currentTime, g = A.createGain(), f = A.createBiquadFilter(), p = A.createStereoPanner(); f.type = 'lowpass'; f.frequency.value = 1900; p.pan.value = Math.max(-.9, Math.min(.9, (dx * Math.cos(walk.yaw) - dz * Math.sin(walk.yaw)) / (d + 6))); g.connect(f).connect(p).connect(out); const v = .11 * Math.max(0, 1 - d / 120); for (const [a, b] of [[0, .16], [.24, .3]]) { g.gain.setValueAtTime(0, t + a); g.gain.linearRampToValueAtTime(v, t + a + .015); g.gain.setValueAtTime(v, t + a + b); g.gain.linearRampToValueAtTime(0, t + a + b + .03); } for (const h of big(c) ? [233, 294] : [415, 523]) { const o = A.createOscillator(); o.type = 'square'; o.frequency.value = h; o.connect(g); o.start(t); o.stop(t + .62); } };
@@ -2637,6 +2633,64 @@ const audio = (() => {
 }
 let lifeAt = performance.now();
 function life(dt) { day.tick(dt); traffic.tick(dt); audio.tick(dt); const c = camera.position, w = walk.on || fp.on; lightMap.update(w ? c.x : controls.target.x, w ? c.z : controls.target.z, w ? 330 : THREE.MathUtils.clamp(c.distanceTo(controls.target) * 1.1, 380, 2200)); }
+/* ============================== gates whose leaves turn: by key on foot, or pushed open by a vehicle ============================== */
+const gates = (() => {
+  const T = { all: [], skip: false }, LIM = 1.72, OPEN = 1.54;
+  /* collects boxes of one leaf in its own axes: x from the hinge to the free edge, z towards the street */
+  const leaf = (G, s, X0, L, top, draw) => {
+    const B = new Map(), put = (kind, col, x, y, z, sx, sy, sz, q) => { const plain = col[0] === '#', k = kind + '|' + (plain ? 'O' : col); let a = B.get(k); if (!a) B.set(k, a = { m: [], c: [], k: [] }); _m.compose(_p.set(x, y, z), q || _q.identity(), _s.set(sx, sy, sz)); a.m.push(..._m.elements); if (plain) { a.c.push(...linOf(col)); a.k.push(clsOf(col)); } };
+    let hr = 0; draw({ box: (x0, y0, z0, x1, y1, z1, c) => { const h = .004 + .003 * ((hr++ * .618) % 1); put('box', c, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0 + h, y1 - y0 + h, z1 - z0 + h); }, bar: (c, x, y, z, sx, sy, sz, a) => put('box', c, x, y, z, sx, sy, sz, qAxis('z', a)), dia: (c, x, y, z, w) => put('box', c, x, y, z, w, w, .08, qAxis('z', Math.PI / 4)), cyl: (c, x, y, z, r, h) => put('cyl', c, x, y, z, 2 * r, h, 2 * r), out: s < 0 ? 1 : -1 });
+    const g = new THREE.Group(), [hx, hz] = G.w(s * X0, 0); g.position.set(hx, 0, hz); LAYERS.ground.g.add(g);
+    for (const [k, a] of B) { const [kind, mk] = k.split('|'); let geo = GEO[kind]; if (mk === 'O') { const q = new THREE.BufferGeometry(); q.index = geo.index; for (const n in geo.attributes) q.setAttribute(n, geo.attributes[n]); q.setAttribute('aC', new THREE.InstancedBufferAttribute(new Float32Array(a.k), 1)); geo = q; } const m = new THREE.InstancedMesh(geo, mat(mk), a.m.length / 16); m.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(a.m), 16); if (mk === 'O') m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(a.c), 3); m.computeBoundingSphere(); m.receiveShadow = true; g.add(m); }
+    return { g, s, hx, hz, L, top, base: G.rot + (s < 0 ? 0 : Math.PI), a: 0, w: 0, to: null, hot: 0 };
+  };
+  const rot = (l, a = l.a) => l.base - l.s * a;                                        // a > 0 swings into the yard
+  const make = (name, G, X0, L, top, draw, a0) => { const t = { name, G, X0, x: G.ox, z: G.oz, L: [-1, 1].map(s => leaf(G, s, X0, L, top, draw)), want: a0 ? 1 : 0 }; for (const l of t.L) { l.a = a0; l.g.rotation.y = rot(l); } T.all.push(t); };
+  /* the main gate */
+  make('main', new F('ground', 0, 0, 58, 0), 7.8, 7.74, 8.3, f => {
+    const h = d => 6.4 + Math.sqrt(1 - ((8 - d) / 10) ** 2) * 2;
+    for (let d = .2; d <= 7.7; d += .5) f.box(d - .06, .2, -.06, d + .06, h(d), .06, C.black); for (const d of [.06, 7.66]) f.box(d - .1, .15, -.1, d + .1, h(d) + .1, .1, C.black);
+    for (const y of [.3, 1.8, 5.6]) f.box(0, y, -.1, 7.74, y + .2, .1, C.black); for (let d = 1; d < 7.5; d += 1) f.dia(C.gold, d, 1.05, 0, .6); for (const y of [1, 5]) f.cyl(C.black, 0, y, 0, .16, .5); f.box(7.3, 3.3, -.2, 7.5, 3.9, .2, C.gold);
+  }, OPEN);
+  /* Turizm fakulteti, 1-bino */
+  make('tur', T1.sub(-99, 0, 4.8, -Math.PI / 2), 8.9, 8.84, 9.5, f => {
+    const IR = '#3B2422', arch = e => 7.4 + Math.sqrt(Math.max(0, 1 - (e / 9) ** 2)) * 2.4, E = 8.9;
+    for (const e of [.16, 8.8]) f.box(E - e - .12, .3, -.12, E - e + .12, arch(e), .12, IR); for (const y of [.4, 1.3, 2.2, 6.6]) f.box(0, y, -.1, 8.82, y + .2, .1, IR); for (let e = .7; e < 8.7; e += .6) f.box(E - e - .06, .4, -.07, E - e + .06, arch(e), .07, IR);
+    for (let k = 0; k < 9; k++) { const a = .08 + k * .98, b = a + .98, y0 = arch(a), y1 = arch(b); f.bar(IR, E - (a + b) / 2, (y0 + y1) / 2, 0, Math.hypot(.98, y1 - y0) + .08, .24, .2, Math.atan2(y0 - y1, .98)); }
+    for (let k = 0; k < 5; k++) for (const s of [-1, 1]) f.bar('#CFC8BC', E - (.95 + k * 1.7), 5.2, .13 * f.out, .09, 1.7, .06, s * .9); for (const y of [1.6, 6]) f.cyl(IR, 0, y, 0, .17, .5); f.box(8.35, 3.4, -.2, 8.6, 4, .2, '#8b8f93');
+  }, 0);
+  /* leaf as a thin box; vehicles as turned boxes */
+  const tip = (l, a, d) => { const r = rot(l, a); return [l.hx + Math.cos(r) * d, l.hz - Math.sin(r) * d]; };
+  const over = (l, a, o, m) => { const s = Math.sin(o.h), c = Math.cos(o.h); for (let d = .3; d <= l.L; d += .37) { const [x, z] = tip(l, a, d), dx = x - o.x, dz = z - o.z; if (Math.abs(dx * s + dz * c) < o.len / 2 + m && Math.abs(dx * c - dz * s) < o.w / 2 + m) return d; } return 0; };
+  const close = (x, z, r) => T.all.filter(t => Math.abs(x - t.x) < r && Math.abs(z - t.z) < r);
+  const touch = (l, a, x, z, m) => { const r = rot(l, a), dx = x - l.hx, dz = z - l.hz, u = dx * Math.cos(r) - dz * Math.sin(r), v = dx * Math.sin(r) + dz * Math.cos(r); return u > -.1 - m && u < l.L + m && Math.abs(v) < .13 + m ? (v < 0 ? -1 : 1) : 0; };
+  T.hit = (x, fy, z, h) => { if (T.skip) return null; let top = null; for (const t of close(x, z, 24)) for (const l of t.L) if (fy + .02 < l.top && touch(l, l.a, x, z, PR - .05)) top = l.top; return top; };
+  /* a vehicle wants to stand at o: push the leaves out of its way; true when a leaf cannot give way any more */
+  T.push = (o, v) => {
+    for (const t of close(o.x, o.z, 30)) for (const l of t.L) { const d = over(l, l.a, o, .14); if (!d) continue; let q = null; for (let k = .02; k < 2 * LIM && q === null; k += .02) for (const e of [1, -1]) if (Math.abs(l.a + e * k) <= LIM && !over(l, l.a + e * k, o, .15)) { q = [e, k]; break; }
+      if (!q || q[1] > .5) return true; l.a += q[0] * q[1]; l.w = q[0] * Math.max(.35, Math.min(4.2, v / Math.max(3.5, d) * 1.25)); l.to = null; l.g.rotation.y = rot(l); T.hitV = Math.max(T.hitV || 0, l.hot > 0 ? 0 : v); l.hot = .7; t.want = Math.abs(l.a) > .1 || Math.abs(l.w) > .5 ? 1 : t.want; }
+    return false;
+  };
+  T.near = () => { let b = null, m = 7; const p = walk.p; if (p.y > 3) return null; for (const t of close(p.x, p.z, 26)) { const dx = p.x - t.x, dz = p.z - t.z, u = dx * t.G.c - dz * t.G.s, v = dx * t.G.s + dz * t.G.c; let d = Math.hypot(Math.max(0, Math.abs(u) - t.X0), v); for (const l of t.L) for (const k of [.5, 1]) { const [x, z] = tip(l, l.a, l.L * k); d = Math.min(d, Math.hypot(p.x - x, p.z - z) + .5); } if (d < m) { m = d; b = t; } } T.d = m; return b; };
+  /* open away from whoever stands there, unless a vehicle is parked on that side */
+  T.toggle = t => {
+    if (t.want) { t.want = 0; for (const l of t.L) l.to = 0; } else { const dx = walk.p.x - t.x, dz = walk.p.z - t.z, v = dx * t.G.s + dz * t.G.c; let e = v < 0 ? -1 : 1; const bar = e => drive.all.some(o => t.L.some(l => [.3, .6, .9, 1.2, 1.5].some(a => over(l, e * a, o, .2)))); if (bar(e) && !bar(-e)) e = -e; t.want = 1; for (const l of t.L) l.to = e * OPEN; }
+    audio.gate('creak', 0, t.x, t.z);
+  };
+  T.tick = dt => {
+    if (T.hitV) { audio.gate('clang', T.hitV, walk.p.x, walk.p.z); T.hitV = 0; }
+    for (const t of T.all) for (const l of t.L) {
+      l.hot -= dt; if (l.to === null && !l.w) continue; let n;
+      if (l.to !== null) { const e = l.to - l.a, w = Math.sign(e) * Math.min(1.15, .12 + Math.abs(e) * 2.2); l.w += Math.max(-2.2 * dt, Math.min(2.2 * dt, w - l.w)); n = l.a + l.w * dt; if (Math.abs(e) < .012 || (l.to - n) * e < 0) { n = l.to; if (!l.to && l.s > 0) audio.gate('shut', 0, t.x, t.z); l.to = null; l.w = 0; } }
+      else { l.w *= Math.exp(-1.25 * dt); if (Math.abs(l.w) < .03) l.w = 0; n = l.a + l.w * dt; if (Math.abs(n) > LIM) { n = Math.sign(n) * LIM; if (Math.abs(l.w) > 1) audio.gate('clang', Math.abs(l.w) * 3, t.x, t.z); l.w *= -.22; } }
+      if (drive.all.some(o => Math.abs(o.x - l.hx) < 16 && Math.abs(o.z - l.hz) < 16 && over(l, n, o, .12) && !over(l, l.a, o, .02))) { l.w = l.to === null ? l.w * -.2 : 0; continue; }
+      // the leaf moves a person standing in its way aside, and waits when there is no room
+      const p = walk.p; if (walk.on && !drive.on && p.y < l.top && touch(l, n, p.x, p.z, PR)) { const e = touch(l, l.a, p.x, p.z, 3) || 1, r = rot(l, n), dx = p.x - l.hx, dz = p.z - l.hz, k = e * (.14 + PR) - (dx * Math.sin(r) + dz * Math.cos(r)), X = p.x + Math.sin(r) * k, Z = p.z + Math.cos(r) * k; T.skip = true; const free = hitTop(X, p.y + .3, Z, 2.8) === null && !drive.hit(X, Z, p.y); T.skip = false; if (!free || Math.abs(k) > 1.2) { l.w = 0; continue; } p.x = X; p.z = Z; }
+      l.a = n; l.g.rotation.y = rot(l);
+    }
+  };
+  return T;
+})();
 /* ============================== the car and the electric scooter by the main gate: walk up, press E, drive ============================== */
 const drive = (() => {
   const D = { on: false, v: null, parked: [], cam: 0 }, S = (c, r, m, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
@@ -2667,7 +2721,8 @@ const drive = (() => {
   /* --- ground, obstacles --- */
   const RL = 28.8, floor = (x, z) => { const [a, b] = tLocal(x, z); return Math.abs(a - RAMP_X) < 5.4 && b > TER_EDGE - .5 && b < TER_EDGE + RL ? TER_Y * Math.min(1, (TER_EDGE + RL - b) / RL) : groundAt(x, z); };
   const inBox = (o, x, z, m = 0) => { const dx = x - o.x, dz = z - o.z; return Math.abs(dx * Math.sin(o.h) + dz * Math.cos(o.h)) < o.len / 2 + m && Math.abs(dx * Math.cos(o.h) - dz * Math.sin(o.h)) < o.w / 2 + m; };
-  function blocked(v, x, z, h) {
+  function blocked(v, x, z, h, mv) { gates.skip = true; const r = blocked0(v, x, z, h); gates.skip = false; return r || (mv && gates.push({ x, z, h, len: v.len, w: v.w }, Math.abs(v.v)) ? 1 : 0); }
+  function blocked0(v, x, z, h) {
     const s = Math.sin(h), c = Math.cos(h), s0 = Math.sin(v.h), c0 = Math.cos(v.h);
     for (const [f, l] of v.pts) { const X = x + s * f + c * l, Z = z + c * f - s * l, y = floor(X, Z); if (Math.abs(y - v.y) > 1.3 || !inPoly(X, Z, LIMIT) || hitTop(X, y + .33, Z, 2.2) !== null || inWater(X, Z)) return 1; if (v.y < 1 && traffic.at(X, Z) && !traffic.at(v.x + s0 * f + c0 * l, v.z + c0 * f - s0 * l)) return 2; if (V.some(o => o !== v && inBox(o, X, Z, .35))) return 1; } return 0;
   }
@@ -2676,14 +2731,16 @@ const drive = (() => {
   /* --- on and off --- */
   const $ = i => document.getElementById(i), tip = $('rideTip'), hud = $('rideHud'); let tipS = '';
   const say = s => { if (s !== tipS) { tipS = s; tip.innerHTML = s; tip.classList.toggle('show', !!s); } };
-  const near = () => { let b = null, m = 5.2; for (const o of V) { const dx = walk.p.x - o.x, dz = walk.p.z - o.z, f = Math.max(0, Math.abs(dx * Math.sin(o.h) + dz * Math.cos(o.h)) - o.len / 2), l = Math.max(0, Math.abs(dx * Math.cos(o.h) - dz * Math.sin(o.h)) - o.w / 2), d = Math.hypot(f, l); if (d < m && Math.abs(walk.p.y - o.y) < 2.5) { m = d; b = o; } } return b; };
+  const near = () => { let b = null, m = 5.2; for (const o of V) { const dx = walk.p.x - o.x, dz = walk.p.z - o.z, f = Math.max(0, Math.abs(dx * Math.sin(o.h) + dz * Math.cos(o.h)) - o.len / 2), l = Math.max(0, Math.abs(dx * Math.cos(o.h) - dz * Math.sin(o.h)) - o.w / 2), d = Math.hypot(f, l); if (d < m && Math.abs(walk.p.y - o.y) < 2.5) { m = d; b = o; } } D.d = m; return b; };
+  /* what E does here: of vehicle and gate the one you look at, then the nearer one */
+  const pickE = () => { const o = near(), g = gates.near(), look = q => { const dx = q.x - walk.p.x, dz = q.z - walk.p.z, n = Math.hypot(dx, dz) || 1; return 4.5 * (1 + (dx * Math.sin(walk.yaw) + dz * Math.cos(walk.yaw)) / n); }; return g && (!o || gates.d + look(g) < D.d + look(o)) ? [null, g] : [o, null]; };
   function enter(o) { D.on = true; D.v = o; D.parked = V.filter(k => k !== o); D.look = 0; D.lookP = 0; D.lookT = 0; D.fresh = true; D.moved = 0; walk.keys.clear(); if (o.moto) o.rider.visible = true; document.body.classList.add('drive'); $('jumpBtn').textContent = 'Tormoz'; $('rideBtn').textContent = 'Tushish'; document.body.classList.remove('canride'); say(''); D.yaw = walk.yaw = o.h + Math.PI; walk.pitch = 0; audio.start(); }
   function leave(force) {
     const o = D.v; if (!o) return; if (!force && Math.abs(o.v) > 9) { D.msg = 1.6; return; } o.v = 0; const s = Math.sin(o.h), c = Math.cos(o.h); let q = null;
     for (const [f, l] of [[.3, o.w / 2 + 1.3], [.3, -o.w / 2 - 1.3], [-o.len / 2 - 1.4, 0], [o.len / 2 + 1.4, 0], [-2, o.w / 2 + 2.4], [-2, -o.w / 2 - 2.4]]) { const X = o.x + s * f + c * l, Z = o.z + c * f - s * l, y = floor(X, Z); if (hitTop(X, y + .3, Z, 3) === null && !inWater(X, Z)) { q = [X, y + .4, Z]; break; } }
     if (!q && !force) { D.msg = 1.6; return; } if (!q) q = [o.x, o.y + 3.3, o.z]; D.on = false; D.v = null; D.parked = V.slice(); if (o.moto) o.rider.visible = false; walk.p.set(...q); walk.vy = 0; walk.ok = [q[0], q[2]]; walk.yaw = o.h + Math.PI; walk.pitch = 0; walk.keys.clear(); walk.brake = false; document.body.classList.remove('drive'); $('jumpBtn').textContent = 'Sakrash'; o.lamp.emissiveIntensity = o.tail.emissiveIntensity = 0; audio.engine(false, o.moto, 0, 0, false);
   }
-  D.toggle = () => { if (D.on) leave(); else { const o = near(); if (o) enter(o); } };
+  D.toggle = () => { if (D.on) leave(); else { const [o, g] = pickE(); if (o) enter(o); else if (g) gates.toggle(g); } };
   D.home = () => { if (D.on) leave(true); for (const o of V) { o.x = o.home[0]; o.z = o.home[1]; o.h = o.home[2]; o.v = o.st = o.lean = o.dip = 0; o.y = 0; pose(o, 0); } };
   D.off = () => { if (D.on) leave(true); say(''); };
   /* the map's "go there" takes the vehicle along, to the nearest street */
@@ -2701,7 +2758,8 @@ const drive = (() => {
     if (th > 0) o.v += (o.v < 0 ? 26 : o.acc * Math.max(0, 1 - Math.pow(Math.max(0, o.v) / max, 1.6))) * th * dt; else if (th < 0) o.v += (o.v > 0 ? 27 : a < o.rev ? 8 : 0) * th * dt; else o.v -= Math.sign(o.v) * Math.min(a, (1.6 + a * .06) * dt); if (o.v > max) o.v -= (o.v - max) * 1.8 * dt; if (hb) o.v -= Math.sign(o.v) * Math.min(Math.abs(o.v), 34 * dt); walk.jumpReq = false;
     const lim = (o.moto ? .62 : .60) / (1 + a * a * (o.moto ? .0075 : .0042)), want = tu * lim; o.st += Math.max(-2.6 * dt, Math.min(2.6 * dt, want - o.st)); const n = Math.max(1, Math.ceil(Math.abs(o.v) * dt / .5)); let bump = 0;
     for (let i = 0; i < n; i++) { const d = o.v * dt / n, nh = o.h + d / o.base * Math.tan(o.st) * (hb && a > 10 && !o.moto ? 1.5 : 1), dx = Math.sin(nh) * d, dz = Math.cos(nh) * d; let hitK;
-      if (!(hitK = blocked(o, o.x + dx, o.z + dz, nh))) { o.x += dx; o.z += dz; o.h = nh; } else if (!blocked(o, o.x + dx, o.z, o.h) && Math.abs(dx) > Math.abs(dz) * .7) { o.x += dx; o.v *= .985; } else if (!blocked(o, o.x, o.z + dz, o.h) && Math.abs(dz) > Math.abs(dx) * .7) { o.z += dz; o.v *= .985; } else { bump = Math.abs(o.v); o.v *= hitK === 2 ? -.1 : -.22; break; } o.y += (floor(o.x, o.z) - o.y) * Math.min(1, 14 * dt / n); }
+      if (!(hitK = blocked(o, o.x + dx, o.z + dz, nh, 1))) { o.x += dx; o.z += dz; o.h = nh; } else if (!blocked(o, o.x + dx, o.z, o.h, 1) && Math.abs(dx) > Math.abs(dz) * .7) { o.x += dx; o.v *= .985; } else if (!blocked(o, o.x, o.z + dz, o.h, 1) && Math.abs(dz) > Math.abs(dx) * .7) { o.z += dz; o.v *= .985; } else { bump = Math.abs(o.v); o.v *= hitK === 2 ? -.1 : -.22; break; } o.y += (floor(o.x, o.z) - o.y) * Math.min(1, 14 * dt / n); }
+    if (gates.hitV > 3) { o.v *= .84; D.shake = Math.min(.35, gates.hitV * .012); }
     if (bump > 3) { audio.thump(bump); D.shake = Math.min(.5, bump * .014); }
     o.spin += o.v * dt / (o.moto ? .52 : .64); const lat = o.v * o.v / o.base * Math.tan(o.st); o.lean += ((o.moto ? -Math.max(-.46, Math.min(.46, Math.atan(lat / 34))) : Math.max(-.06, Math.min(.06, lat * .0016))) - o.lean) * Math.min(1, 7 * dt); o.dip += (Math.max(-.045, Math.min(.05, -(o.v - (o.pv ?? o.v)) / Math.max(dt, .001) * .0016)) * (o.moto ? .6 : 1) - o.dip) * Math.min(1, 6 * dt); o.pv = o.v; pose(o);
     const N = NIGHT.uNi.value; o.lamp.emissiveIntensity = 9 * N; o.tail.emissiveIntensity = th < 0 && o.v > .5 || hb ? 5 : 1.8 * N;
@@ -2712,13 +2770,13 @@ const drive = (() => {
     if (D.cam) { const s = Math.sin(o.h), c = Math.cos(o.h), [f, u] = o.moto ? [.0, 3.02] : [2.1, 2.62]; if (o.moto) o.rider.visible = false; camera.position.set(o.x + s * f + jx, o.y + u + jy, o.z + c * f); camera.rotation.set(D.lookP - .04, y, o.moto ? -o.lean * .55 : 0, 'YXZ'); }
     else { if (o.moto) o.rider.visible = true; const L = (o.moto ? 8.6 : 13.5) + a * .045, p0 = .27 - D.lookP; P.set(o.x, o.y + (o.moto ? 2.7 : 2.6), o.z);
       // a bus or van behind would fill the picture: look over it
-      let up = 0; for (; up < .9; up += .1) if (!traffic.over(P, y, p0 + up, L)) break; if (up >= .9) up = 0; D.up = D.fresh ? up : (D.up || 0) + (up - (D.up || 0)) * Math.min(1, (up > D.up ? 9 : 1.6) * dt); const p = p0 + D.up; Q.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); let r = L; for (let q = 2; q < L; q += .5) { const X = P.x + Q.x * q, Y = P.y + Q.y * q, Z = P.z + Q.z * q; if (Y < .5 || hitTop(X, Y - .4, Z, .8) !== null) { r = Math.max(2.2, q - .7); break; } } D.r = D.fresh ? r : r < D.r ? D.r + (r - D.r) * Math.min(1, 16 * dt) : D.r + (r - D.r) * Math.min(1, 3 * dt); camera.position.copy(P).addScaledVector(Q, D.r); camera.position.x += jx; camera.position.y = Math.max(.6, camera.position.y + jy); camera.rotation.set(-p * .82, y, 0, 'YXZ'); }
+      let up = 0; for (; up < .9; up += .1) if (!traffic.over(P, y, p0 + up, L)) break; if (up >= .9) up = 0; D.up = D.fresh ? up : (D.up || 0) + (up - (D.up || 0)) * Math.min(1, (up > D.up ? 9 : 1.6) * dt); const p = p0 + D.up; Q.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); let r = L; gates.skip = true; for (let q = 2; q < L; q += .5) { const X = P.x + Q.x * q, Y = P.y + Q.y * q, Z = P.z + Q.z * q; if (Y < .5 || hitTop(X, Y - .4, Z, .8) !== null) { r = Math.max(2.2, q - .7); break; } } gates.skip = false; D.r = D.fresh ? r : r < D.r ? D.r + (r - D.r) * Math.min(1, 16 * dt) : D.r + (r - D.r) * Math.min(1, 3 * dt); camera.position.copy(P).addScaledVector(Q, D.r); camera.position.x += jx; camera.position.y = Math.max(.6, camera.position.y + jy); camera.rotation.set(-p * .82, y, 0, 'YXZ'); }
     D.fresh = false; D.yaw = walk.yaw = y; D.pit = walk.pitch = 0; walk.p.set(o.x, o.y, o.z); walk.ok = [o.x, o.z]; walk.ground = true; walk.vy = 0; walk.bob = 0;
     D.moved += Math.abs(o.v) * dt; const km = Math.round(Math.abs(o.v) * 1.8); if (km !== D.km) { D.km = km; $('rideKm').textContent = km; } if (D.msg > 0) { D.msg -= dt; say('Avval toʻxtang'); } else say(D.moved < 60 ? (coarse ? 'Chap doira: gaz va burilish' : '<kbd>W</kbd> gaz <kbd>S</kbd> tormoz <kbd>A</kbd><kbd>D</kbd> burilish <kbd>E</kbd> tushish') : '');
     if ((walk.t += dt) > .25) { walk.t = 0; $('wkWhere').textContent = whereAmI(); mood('walk'); } drawMap(); navTick();
   };
   /* on foot: show what can be driven from here */
-  D.foot = () => { const o = near(); D.near = o; document.body.classList.toggle('canride', !!o); if (o && coarse) $('rideBtn').textContent = 'Minish'; say(o ? (coarse ? '' : `<kbd>E</kbd> ${o.name === 'mashina' ? 'Mashinaga' : 'Skuterga'} minish`) : ''); };
+  D.foot = () => { const [o, g] = pickE(); D.near = o; document.body.classList.toggle('canride', !!(o || g)); if (coarse && (o || g)) $('rideBtn').textContent = o ? 'Minish' : g.want ? 'Yopish' : 'Ochish'; say(coarse ? '' : o ? `<kbd>E</kbd> ${o.name === 'mashina' ? 'Mashinaga' : 'Skuterga'} minish` : g ? `<kbd>E</kbd> Darvozani ${g.want ? 'yopish' : 'ochish'}` : ''); };
   addEventListener('keydown', e => { if (!walk.on || bigMap.on || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyE') D.toggle(); if (!D.on) return; if (e.code === 'KeyC') { D.cam = 1 - D.cam; D.fresh = true; } if (e.code === 'KeyH') audio.horn({ x: D.v.x, z: D.v.z, ty: D.v.moto ? 0 : 0 }); });
   $('rideBtn').onclick = () => D.toggle(); $('rideCam').onclick = () => { D.cam = 1 - D.cam; D.fresh = true; }; $('rideHorn').onclick = () => audio.horn({ x: D.v.x, z: D.v.z, ty: 0 });
   const jb = $('jumpBtn'); jb.addEventListener('pointerdown', () => walk.brake = D.on); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) jb.addEventListener(n, () => walk.brake = false);
@@ -2786,7 +2844,7 @@ document.getElementById('ldText').textContent = `${PARTS.toLocaleString('ru-RU')
 setTimeout(() => document.getElementById('loading').classList.add('done'), 500);
 if (STATIC) {
   window.__info = () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, col: NB });
-  window.__t = { drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
+  window.__t = { gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
   window.__stp = walkTick; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
   window.__render = (opts) => { opts = opts || {};
     if (opts.floor !== undefined) setFloor(opts.floor);
