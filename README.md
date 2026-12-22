@@ -11,11 +11,14 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Kun vaqti** — tong, kunduz, shom, tun yoki istalgan soat; tunda ko‘cha chiroqlari, derazalar va faralar yonadi
 - **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina, mikroavtobus va avtobuslar; piyodaga to‘xtaydi
 - **Xizmat mashinalari** — sirena va chirog‘i bor tez yordam (103) va yo‘l patrul (102) mashinasi; boshqalar tez yordamga yo‘l beradi
+- **Haydash** — asosiy darvoza oldida mashina va skuter turadi; ularga minib shahar bo‘ylab yurish mumkin (telefonda ham)
 - **Tovush** — shamol, qush, suv, mashina va qadam tovushlari (dasturda sintez qilingan)
 - **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
 
 ## Boshqaruv
 `W A S D` — yurish, sichqoncha — qarash, `Shift` — yugurish, `Probel` — sakrash, `M` — xarita, `T` — kun vaqti, `N` — ovoz, `R` — darvozaga qaytish, `Esc` — sichqonchani bo‘shatish
+
+Transportda: `E` — minish va tushish, `W` — gaz, `S` — tormoz va orqaga, `A D` — burilish, `Probel` — qo‘l tormozi, `C` — kamera, `H` — signal. `R` mashina va skuterni ham darvozaga qaytaradi.
 
 ## Ishga tushirish
 Bitta `index.html` fayl, three.js CDN'dan yuklanadi (internet kerak). GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*. Kompyuter yoki telefon sekin ishlasa, sahifa tasvir sifatini o‘zi pasaytiradi.
