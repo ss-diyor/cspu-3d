@@ -12,12 +12,15 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina, mikroavtobus va avtobuslar; piyodaga to‘xtaydi
 - **Xizmat mashinalari** — sirena va chirog‘i bor tez yordam (103), o‘t o‘chirish (101) va yo‘l patrul (102) mashinasi, shuningdek zirhli mashina; boshqalar tez yordam va o‘t o‘chirish mashinasiga yo‘l beradi
 - **Haydash** — asosiy darvoza oldida mashina va skuter turadi; ularga minib shahar bo‘ylab yurish mumkin (telefonda ham)
+- **Samolyot** — turargohda yengil samolyot turadi: Amir Temur ko‘chasidan uchib, shahar ustida aylanib, yana qo‘nish mumkin (telefonda ham)
 - **Darvozalar** — asosiy bino va Turizm fakulteti 1-binosi darvozasi `E` bilan ochilib-yopiladi, mashina yoki skuter bilan urilganda ham ochilib ketadi
 - **Tovush** — shamol, qush, suv, mashina va qadam tovushlari (dasturda sintez qilingan)
 - **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
 
 ## Boshqaruv
 `W A S D` — yurish, sichqoncha — qarash, `Shift` — yugurish, `Probel` — sakrash, `M` — xarita, `T` — kun vaqti, `N` — ovoz, `R` — darvozaga qaytish, `Esc` — sichqonchani bo‘shatish
+
+Samolyotda: `W` / `S` — gaz, `A` / `D` — burilish, `↓` — burnini ko‘tarish, `↑` — tushirish, `Probel` — tormoz (havoda ham), `C` — kabina yoki tashqi ko‘rinish, `E` — chiqish va tushish. Uchish: ko‘cha bo‘ylab to‘liq gaz, taxminan 85 km/soatda `↓`.
 
 Darvoza oldida: `E` — ochish va yopish.
 
