@@ -16,6 +16,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Parashut** — samolyot yoki vertolyotdan `E` bilan sakrash (kamida 75 m balandlikda), `Probel` bilan ochish; ochilmasa, 100 metrda o‘zi ochiladi
 - **Kun vaqti** — tong, kunduz, shom, tun yoki istalgan soat; tunda ko‘cha chiroqlari, derazalar va faralar yonadi
 - **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina, mikroavtobus va avtobuslar; piyodaga to‘xtaydi
+- **Topshiriqlar** (`J`) — 12 ta: universitet bilan tanishuv (piyoda), darsga kechikma (skuter), shahar poygasi, tez yordam, yong‘inni suv bilan o‘chirish, qochoqni ta’qib qilish, yo‘lsizlik sinovi, Chorvoq dovoni, osmon halqalari (samolyot), nishonga sakrash (parashut), dori yetkazish (vertolyot), buylar orasida (kater). Har birida 1–3 yulduz, vaqt va shaxsiy rekord; natijalar brauzerda saqlanadi
 - **Bo‘sh yo‘l** — `B` ko‘chadagi barcha harakatlanayotgan mashinalarni o‘chiradi va qayta yoqadi (xaritada va transport ro‘yxatida ham tugmasi bor, telefonda ham); tanlov eslab qolinadi
 - **Xizmat mashinalari** — sirena va chirog‘i bor tez yordam (103), o‘t o‘chirish (101) va yo‘l patrul (102) mashinasi, shuningdek zirhli mashina; ularni haydash ham mumkin, sirena yoqilsa boshqalar yo‘l beradi; ko‘chada ham boshqalar tez yordam va o‘t o‘chirish mashinasiga yo‘l beradi
 - **Haydash** — asosiy darvoza oldida mashina va skuter turadi; ularga minib shahar bo‘ylab yurish mumkin (telefonda ham)
