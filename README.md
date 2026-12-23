@@ -7,7 +7,9 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Turdagi 20 ta joy** va **360° ichki ko‘rinish**
 - **Yurish rejimi** — darvozadan boshlab bino ichida va shahar ko‘chalarida; telefonda joystik
 - **Katta xarita (M)** — surish, yaqinlashtirish, belgi qo‘yish va tanlangan joyga o‘tish
-- **Shahar, 10 × 10 km** — butun Chirchiq: vokzal, bozorlar, bog‘lar, zavodlar, Chirchiq daryosi, atrofdagi mahalla va dalalar; ko‘chalar, binolar, kanal, ko‘l, temir yo‘l, elektr tarmog‘i, ufqda haqiqiy relyefdan qurilgan tog‘lar
+- **Shahar, 10 × 10 km** — butun Chirchiq: vokzal, bozorlar, bog‘lar, zavodlar, Chirchiq daryosi, atrofdagi mahalla va dalalar; ko‘chalar, binolar, kanal, ko‘l, temir yo‘l, elektr tarmog‘i
+- **Haqiqiy relyef** — vodiy, qirlar va qorli tog‘lar 30 metrli ochiq balandlik ma’lumotidan qurilgan (taxminan 53 × 53 km); yo‘l, uy, daraxt va mashinalar yer shakliga ergashadi, tepalikda mashina sekinlashadi, samolyot tog‘ga urilishi mumkin
+- **Chorvoq** — G‘azalkentdan Xo‘jakent orqali to‘g‘ongacha yo‘l, baland ustunli ko‘priklar va yo‘l o‘tkazgichlar, 168 metrli tosh to‘g‘on (ustida yurish va haydash mumkin), suv oluvchi inshoot, GES, butun suv ombori, plyajlar va sohil qishloqlari: Yusufxona, Burchmullo, Sijjak, Nanay va boshqalar
 - **Kun vaqti** — tong, kunduz, shom, tun yoki istalgan soat; tunda ko‘cha chiroqlari, derazalar va faralar yonadi
 - **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina, mikroavtobus va avtobuslar; piyodaga to‘xtaydi
 - **Xizmat mashinalari** — sirena va chirog‘i bor tez yordam (103), o‘t o‘chirish (101) va yo‘l patrul (102) mashinasi, shuningdek zirhli mashina; boshqalar tez yordam va o‘t o‘chirish mashinasiga yo‘l beradi
@@ -36,4 +38,4 @@ Bitta `index.html` fayl, three.js CDN'dan yuklanadi (internet kerak). GitHub Pag
 - Relyef: [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (AWS Open Data)
 
 ## Taxminiy qismlar
-Devor, tom va yer teksturalari dasturda yaratilgan, suratdan olinmagan. OSM’da chizilmagan hovli uylar, daraxtlarning ko‘p qismi, oddiy binolar fasadi, qavati ko‘rsatilmagan binolar balandligi va jome masjidi gumbazi taxminiy. Shahar yeri tekis olingan.
+Devor, tom va yer teksturalari dasturda yaratilgan, suratdan olinmagan. OSM’da chizilmagan hovli uylar, daraxtlarning ko‘p qismi, oddiy binolar fasadi, qavati ko‘rsatilmagan binolar balandligi va jome masjidi gumbazi taxminiy. Universitet, maktab va uchish-qo‘nish yo‘laklari maydoni tekislangan, boshqa joyda relyef haqiqiy, lekin 30 metrdan mayda shakllar yo‘q. Suv ombori to‘la holatda (890 m) ko‘rsatilgan. To‘g‘on, suv oluvchi inshoot, GES binosi va ko‘prik ustunlari suratlar va xarita bo‘yicha taxminiy o‘lchamda; qayiq, soyabon va suzuvchi maydoncha bezak.
