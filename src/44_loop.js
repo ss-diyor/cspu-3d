@@ -34,10 +34,29 @@ function resize() {
 }
 new MutationObserver(resize).observe(info, { attributes: true, attributeFilter: ['class'] });
 addEventListener('resize', resize); resize();
+/* frames per second: the average of the last half second and the slowest one percent of the last ten seconds */
+const fps = (() => {
+  const el = document.getElementById('fps'), sw = document.getElementById('fpsSw'), num = el.querySelector('b'), low = el.querySelector('small'), KEEP = 10;
+  let on = true, D = [], sum = 0, t = 0, n = 0, skip = true; try { on = localStorage.getItem('cspu3d-fps') !== '0'; } catch (e) {}
+  const clear = () => { D = []; sum = t = n = 0; skip = true; };
+  const ui = () => { el.classList.toggle('on', on); sw.classList.toggle('on', on); sw.setAttribute('aria-checked', on); };
+  const set = v => { on = v; try { localStorage.setItem('cspu3d-fps', v ? '1' : '0'); } catch (e) {} clear(); num.textContent = '–'; low.textContent = ''; ui(); };
+  sw.onclick = e => { e.currentTarget.blur(); set(!on); };
+  addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) set(!on); });
+  document.addEventListener('visibilitychange', clear); ui();
+  return { clear, get on() { return on; }, tick(dt) {
+    if (!on || dt <= 0) return; if (skip) { skip = false; return; }               // the first interval spans the pause
+    D.push(dt); sum += dt; while (sum > KEEP && D.length > 1) sum -= D.shift();
+    t += dt; n++; if (t < .5) return;
+    const f = Math.round(n / t); t = n = 0; num.textContent = f; el.classList.toggle('mid', f < 50 && f >= 30); el.classList.toggle('low', f < 30);
+    if (sum < 2) return; const W = [...D].sort((a, b) => b - a).slice(0, Math.max(1, Math.round(D.length / 100))); low.textContent = 'eng past ' + Math.round(W.length / W.reduce((a, b) => a + b, 0));
+  } };
+})();
 let lastNow = performance.now();
 function frame(now) {
   const dt = (now - lastNow) / 1000; lastNow = now; if (!STATIC) watchSpeed(dt);
-  if (bigMap.on || missions.open) return;                                 // the map covers everything
+  if (bigMap.on || missions.open) { fps.clear(); return; }                 // the map covers everything
+  fps.tick(dt);
   if (walk.on) { walkTick(dt); waveFlag(now / 1000); draw(); return; }
   if (flight) {
     let t = Math.min(1, (now - flight.start) / flight.dur); const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
