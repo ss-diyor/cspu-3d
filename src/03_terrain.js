@@ -41,13 +41,13 @@ const TR = (() => {
     grow(); const i = (-1 - kid[n]) * 3, A = T[i], B = T[i + 1], C = T[i + 2], hc = VH[C], ha = VH[A] - hc, hb = VH[B] - hc, l = (ax - cx) ** 2 + (az - cz) ** 2, s0 = pn;
     for (let q = 0; q < k; q += 2) { const x = g[q], z = g[q + 1], s = ((x - cx) * (ax - cx) + (z - cz) * (az - cz)) / l, t = ((x - cx) * (bx - cx) + (z - cz) * (bz - cz)) / l; P[pn * 3] = O + x * S - X0; P[pn * 3 + 1] = (hc + ha * s + hb * t) / 10; P[pn * 3 + 2] = O + z * S - Z0; for (let j = 0; j < 3; j++) Q[pn * 4 + j] = NV[C * 3 + j] * (1 - s - t) + NV[A * 3 + j] * s + NV[B * 3 + j] * t; pn++; if (q > 2) { I[qn++] = s0; I[qn++] = pn - 2; I[qn++] = pn - 1; } }
   }
-  const geoOf = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P.slice(0, pn * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q.slice(0, pn * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(pn < 65536 ? Uint16Array.from(I.subarray(0, qn)) : I.slice(0, qn), 1)); g.computeBoundingSphere(); return g; };
+  const geoOf = (p0 = 0, q0 = 0) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P.slice(p0 * 3, pn * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q.slice(p0 * 4, pn * 4), 4, true)); const ix = pn - p0 < 65536 ? new Uint16Array(qn - q0) : new Uint32Array(qn - q0); for (let i = q0; i < qn; i++) ix[i - q0] = I[i] - p0; g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); return g; };
   /* t: flat list of x, z, faces already looking up */
   const begin = (x0, z0) => { pn = qn = 0; X0 = x0; Z0 = z0; };
   function add(t, i0 = 0, i1 = t.length) { const g = new Float64Array(6); for (let i = i0; i < i1; i += 6) { let up = 0, dn = 0; for (let j = 0; j < 6; j += 2) { const a = Math.max(0, Math.min(N, (t[i + j] - O) / S)), b = Math.max(0, Math.min(N, (t[i + j + 1] - O) / S)); g[j] = a; g[j + 1] = b; if (a > b) up = 1; else if (a < b) dn = 1; }
       if (up && dn) { const h = new Float64Array(12), f = new Float64Array(12); let l = 0, r = 0; for (let q = 0; q < 6; q += 2) { const j = (q + 2) % 6, x = g[q], z = g[q + 1], u = g[j], v = g[j + 1], a = x - z, b = u - v; if (a >= 0) { h[r++] = x; h[r++] = z; } if (a <= 0) { f[l++] = x; f[l++] = z; } if (a > 0 && b < 0 || a < 0 && b > 0) { const w = a / (a - b), p = x + (u - x) * w; h[r++] = p; h[r++] = p; f[l++] = p; f[l++] = p; } } if (r > 5) rec(R2, N, N, 0, 0, N, 0, h, r, 0); if (l > 5) rec(0, 0, 0, N, N, 0, N, f, l, 0); }
       else if (up) rec(R2, N, N, 0, 0, N, 0, g, 6, 0); else rec(0, 0, 0, N, N, 0, N, g, 6, 0); } }
-  const drape = (t, x0, z0) => { begin(x0, z0); add(t); return geoOf(); };
+  const drape = (t, x0, z0) => { const p = pn, q = qn, a = X0, b = Z0; X0 = x0; Z0 = z0; add(t); const g = geoOf(p, q); pn = p; qn = q; X0 = a; Z0 = b; return g; };                 // another piece may be half done: it is left as it was
   /* the land itself in square pieces */
   function meshes(mat) {
     const L = Array.from({ length: cn }, () => []), LF = Array.from({ length: cn }, () => []); for (let i = 0; i < ln; i++) L[TC[i]].push(T[i * 3], T[i * 3 + 1], T[i * 3 + 2]); for (let i = 0; i < FT.length; i += 4) LF[FT[i]].push(FT[i + 1], FT[i + 2], FT[i + 3]); FT.length = 0; const id = new Int32Array(vn), st = new Int32Array(vn).fill(-1), out = []; let k = 0;
@@ -59,7 +59,7 @@ const TR = (() => {
     L.forEach((l, i) => { if (!l.length) return; const m = make(l), f = LF[i]; out.push(m); if (f.length < l.length * .6 && !l.some(v => VH[v] === DAM.lake * 10)) { const q = make(f); q.visible = false; q.userData.fine = m; out.push(q); } });
     return out;
   }
-  return { H, drape, begin, add, end: geoOf, meshes, n: ln, O, S, N };
+  return { H, drape, begin, add, end: () => { const g = geoOf(); pn = qn = 0; return g; }, meshes, n: ln, O, S, N };
 })();
 const HT = TR.H;
 /* once the graphics card has its copy, the page need not keep its own */

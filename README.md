@@ -30,6 +30,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **G‘azalkent va maktab** — karta Chorvoq yo‘li va Chirchiq daryosi bo‘ylab G‘azalkentgacha davom etadi; Bo‘stonliq tumani ixtisoslashtirilgan maktabining hovlisi, darvozasi va uch qavati ichiga kirish mumkin
 - **Samolyot** — turargohda yengil samolyot turadi: Amir Temur ko‘chasidan uchib, shahar ustida aylanib, ko‘chaga yoki shahar chetidagi uchish-qo‘nish yo‘lagiga qo‘nish mumkin (telefonda ham)
 - **Darvozalar** — asosiy bino va Turizm fakulteti 1-binosi darvozasi `E` bilan ochilib-yopiladi, mashina yoki skuter bilan urilganda ham ochilib ketadi
+- **Toshkent ko‘chalari** — polosa va chekka chiziqlari, chorrahalarda to‘xtash chizig‘i va piyoda o‘tish joylari (bir qismi OpenStreetMap’dan, qolgani chorrahalar bo‘yicha taxminiy); ko‘cha kengligi atrofdagi binolarga moslangan
 - **FPS ko‘rsatkichi** (`P`) — sekundiga chizilgan kadrlar va oxirgi 10 soniyadagi eng past ko‘rsatkich; xaritadagi tugma bilan ham yoqiladi va o‘chiriladi
 - **Tovush** — shamol, qush, suv, mashina va qadam tovushlari (dasturda sintez qilingan)
 - **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
