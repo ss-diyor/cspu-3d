@@ -63,7 +63,9 @@ const RELIEF = `{ float al = vWP.y * .5 + 613.9, sl = 1. - normalize(vWN).y, vd 
   gg = mix(gg, mix(gr2, dry, dk), max(hill, smoothstep(.012, .05, sl)) * .85);
   float rk = smoothstep(.17, .34, sl + (q2.g - .5) * .16 + (st.g - .5) * .10 * (1. - .7 * far)) * smoothstep(640., 800., al) + smoothstep(2100., 2900., al + (q1.g - .5) * 700.) * .75; vec3 rock = mix(vec3(.235, .19, .12), vec3(.38, .295, .18), st.g) * (.62 + .75 * mix(texture2D(uN, vec2(w.x + w.y, vWP.y * 1.4) * .031).r, .5, far * .6)) * (.8 + .4 * q2.b); gg = mix(gg, rock, clamp(rk, 0., 1.));
   float sn = smoothstep(2150., 2650., al + (q1.g - .5) * 620. + (q2.g - .5) * 260. - sl * 520.); gg = mix(gg, vec3(.80, .84, .90), sn); sG *= 1. - max(sn, clamp(rk, 0., 1.)); diffuseColor.rgb = gg; }`;
-function groundMat(name, f, base) {
+/* nothing of the ground is drawn where a cut has been marked */
+function groundMat(name, f, base) { const m = groundMat0(name, f, base); m.stencilWrite = true; m.stencilFunc = THREE.NotEqualStencilFunc; m.stencilRef = 1; return m; }
+function groundMat0(name, f, base) {
   const G = GROUND[name]; if (name === 'water' || name === 'lake') return realize(new THREE.MeshStandardMaterial({ ...base, color: name === 'lake' ? '#15506e' : '#31504b', envMapIntensity: 0.85 }), 0, { key: 'water', frag: 'vLand = 1.; sR = .045; sM = .0; { float d = smoothstep(150., 1500., length(vViewPosition)); diffuseColor.rgb *= .8 + .4 * mix(texture2D(uN, vWP.xz * .01).g, texture2D(uN, vWP.xz * .00031 + .2).g * .7 + texture2D(uN, mat2(.8, .6, -.6, .8) * vWP.xz * .00083).b * .3, d); }', nrm: `\n { vec2 w = vWP.xz; float vd = length(vViewPosition), k = 1. / (1. + vd * .006 + vd * vd * .000004); vec2 a = texture2D(uN, w * .06 + uT * vec2(.012, .007)).rg + texture2D(uN, w * .021 - uT * vec2(.006, .009)).gb + texture2D(uN, w * .17 + uT * vec2(-.02, .015)).gr - 1.5; normal = normalize(normal + (viewMatrix * vec4(a.x, 0., a.y, 0.)).xyz * .16 * k); }` });
   if (!G) return realize(new THREE.MeshStandardMaterial({ ...base, color: f.color }), name === 'rail' ? K.metal : name === 'sleeper' ? K.wood : 0, name === 'rail' || name === 'sleeper' ? null : { key: 'paintline', frag: 'vLand = 1.; sR = .75; { float w = texture2D(uN, vWP.xz * .31).r * .6 + texture2D(uN, vWP.xz * .07).g * .5; diffuseColor.rgb = mix(vec3(.17), diffuseColor.rgb * .8, smoothstep(.34, .52, w)); }' });
   const u = { uG: { value: TX[G[0]] } }, v = a => a.map(n => n.toFixed(3)).join(','), S = G[1].toFixed(2), gr = G[0] === 'grass';
@@ -107,7 +109,7 @@ function clipHalf(P, f) { const o = []; P.forEach((p, i) => { const q = P[(i + 1
 const TERRACE = clipHalf(CAMPUS, p => tLocal(...p)[1] - TER_EDGE);
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const onTerrace = (x, z) => tLocal(x, z)[1] <= TER_EDGE && inPoly(x, z, TERRACE);
-const groundAt = (x, z) => onTerrace(x, z) ? TER_Y : 0;
+const groundAt = (x, z, y = 0) => onTerrace(x, z) ? TER_Y : PIT !== null && x > 5000 ? PIT(x, z, y) : 0;
 const STAIR_X = 104, RAMP_X = -60;                // local x of the stairs (by the E-shaped building) and of the road ramp
 
 const EF = () => new F('ground', 112.2, 0, -168.8, 0.0667);        // frame of the E-shaped building

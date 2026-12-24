@@ -29,8 +29,8 @@ function hitTop(x, fy, z, h = PH) {
   }
   { const t = tash.hit(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
   if (fy > 6) { const r = roofY(x, z); if (r > y0 && r - 1.6 < y1) top = top === null ? r : Math.max(top, r); }
-  const g = groundAt(x, z); if (g > y0) top = top === null ? g : Math.max(top, g);
-  const dk = deckAt(x, z); if (dk !== null && dk > y0 && (deckSolid || dk - 3.4 < y1)) top = top === null ? dk : Math.max(top, dk);
+  const g = groundAt(x, z, fy); if (g > y0) top = top === null ? g : Math.max(top, g);
+  const dk = deckAt(x, z, fy); if (dk !== null && dk > y0 && (deckSolid || dk - 3.4 < y1)) top = top === null ? dk : Math.max(top, dk);
   const l = gates.hit(x, fy, z, h); if (l !== null) top = top === null ? l : Math.max(top, l);
   return top;
 }
@@ -40,8 +40,8 @@ function walkReset() { metro.quit(); missions.quit(); drive.home(); walk.p.set(S
 /* water is crossed only where a road or a path runs over it */
 const inWater = (x, z) => WATER_AT(x, z).some(w => nearBox(w, x, z, 0) && inPoly(x, z, w.P)) && !ROADS_AT(x, z).some(r => nearBox(r, x, z, r.w) && segDist(x, z, r.P) < r.w / 2 + 1);
 function tryMove(dx, dz) {
-  const p = walk.p, nx = p.x + dx, nz = p.z + dz, d0 = deckAt(p.x, p.z), d1 = deckAt(nx, nz), py = p.y > .05 && (d0 !== null || d1 !== null || uni.on(p.x, p.z)) ? Math.max(0, p.y + HT(p.x, p.z) - HT(nx, nz)) : p.y;   // on a bridge the ground below does not count
-  if (d0 !== null && d1 === null && Math.abs(p.y - d0) < 2 && py > 2.5) return false; if (py < 2.4 && inWater(nx, nz) && hitTop(nx, Math.max(0, py - 1.05), nz, 1.05 + STEP) === null) return false; if (py < 0.5 && inWater(nx, nz) || traffic.hit(nx, nz, py) || drive.hit(nx, nz, py)) return false;
+  const p = walk.p, nx = p.x + dx, nz = p.z + dz, d0 = deckAt(p.x, p.z, p.y), d1 = deckAt(nx, nz, p.y), py = p.y > .05 && (d0 !== null || d1 !== null || uni.on(p.x, p.z)) ? Math.max(0, p.y + HT(p.x, p.z) - HT(nx, nz)) : p.y;   // on a bridge the ground below does not count
+  if (d0 !== null && d1 === null && Math.abs(p.y - d0) < 2 && py > 2.5) return false; if (py < 2.4 && inWater(nx, nz) && hitTop(nx, Math.max(0, py - 1.05), nz, 1.05 + STEP) === null) return false; if (py < 0.5 && py > -.5 && inWater(nx, nz) || traffic.hit(nx, nz, py) || drive.hit(nx, nz, py)) return false;
   const top = hitTop(nx, py, nz);
   if (top === null) { p.x = nx; p.z = nz; p.y = py; return true; }
   if (top - py <= STEP + (deckSolid ? .6 : 0) && (walk.ground || walk.vy > -7) && hitTop(nx, top, nz) === null) { p.x = nx; p.z = nz; p.y = top; return true; }
@@ -72,7 +72,7 @@ function walkTick(dt) {
     const top = hitTop(p.x, p.y + dy, p.z, -dy + 0.05);
     if (top !== null && top <= p.y + 0.05) { p.y = top; walk.vy = 0; walk.ground = true; }
     else { p.y += dy; walk.ground = false; }
-    if (p.y <= 0) { p.y = 0; walk.vy = 0; walk.ground = true; }
+    { const g = Math.min(0, groundAt(p.x, p.z, p.y)); if (p.y <= g) { p.y = g; walk.vy = 0; walk.ground = true; } }
   } else {
     if (hitTop(p.x, p.y + dy, p.z) !== null) walk.vy = 0; else p.y += dy;
   }

@@ -77,11 +77,13 @@ function subLine(P, a, b) { const L = lens(P), o = [], pt = s => { let i = 1; wh
 function groundParts(k, P) { const c = CUTS.get(k); if (!c) return [P]; const L = lens(P), n = L[L.length - 1], o = []; let s = 0; for (const [a, b] of c) { if (a - s > 1) o.push(subLine(P, s, a)); s = b; } if (n - s > 1) o.push(subLine(P, s, n)); return o; }
 for (const [k, a, b, y0, y1] of CITY.BR) { let c = CUTS.get(k); if (!c) CUTS.set(k, c = []); c.push([a, b]); c.sort((p, q) => p[0] - q[0]); const rail = k < 0, r = rail ? CITY.RL[-1 - k] : CITY.R[k], P = subLine(pairsOf(rail ? r : r.slice(3)), a, b), L = lens(P); let q = [1e9, -1e9, 1e9, -1e9]; for (const [x, z] of P) q = [Math.min(q[0], x), Math.max(q[1], x), Math.min(q[2], z), Math.max(q[3], z)]; const w = rail ? 9 : [28, 28, 17, 14, 11, 9, 8, 4, 3.4, 4][r[0]]; DECKS.push({ P, L, n: L[L.length - 1], y0, y1, w, W: w / 2 + (w > 9 ? 2.6 : .5), rail, cls: rail ? 9 : r[0], a: q[0], b: q[1], c: q[2], d: q[3] }); }
 /* height of a bridge or of the dam above the ground at this point, or null */
-function deckAt(x, z) {
+let PIT = null, DECK2 = null;                    // streets on several levels in Tashkent (21_tash_levels)
+function deckAt(x, z, y = 1e9) {
   let m = null; deckSolid = false; if (x < -53800 && x > -56400 && z < -49200 && z > -51000) { const [s, t] = damAt(x, z); if (s > -4 && s < DAM.L + 4 && t > 2 && t < 660) { const y = damY(t) - HT(x, z); if (y > 0) { m = y; deckSolid = true; } } }
   for (const D of DECKS) { if (x < D.a - D.W || x > D.b + D.W || z < D.c - D.W || z > D.d + D.W) continue; for (let i = 1; i < D.P.length; i++) { const [ax, az] = D.P[i - 1], dx = D.P[i][0] - ax, dz = D.P[i][1] - az, l = dx * dx + dz * dz || 1, t = ((x - ax) * dx + (z - az) * dz) / l; if (t < -.02 || t > 1.02) continue; const o = Math.abs((x - ax) * dz - (z - az) * dx) / Math.sqrt(l); if (o > D.W) continue; const y = deckY(D, D.L[i - 1] + t * Math.sqrt(l)) - HT(x, z); if (m === null || y > m) { m = y; deckSolid = false; } } }
+  if (m === null && DECK2 !== null && x > 5000) return DECK2(x, z, y);
   return m;
 }
 const deckY = (D, s) => D.y0 + (D.y1 - D.y0) * Math.max(0, Math.min(1, s / D.n));
 /* what carries you at this point when you are at height y (all counted from the ground) */
-const floorY = (x, z, y) => { const g = groundAt(x, z), d = deckAt(x, z); return d !== null && d > g && d < y + (deckSolid ? 4 : 1.1) ? d : g; };
+const floorY = (x, z, y) => { const g = groundAt(x, z, y), d = deckAt(x, z, y); return d !== null && d > g && d < y + (deckSolid ? 4 : 1.1) ? d : g; };

@@ -6,7 +6,7 @@ function draw() {
   clock.value = STATIC ? 3 : (performance.now() / 1000) % 3600; { const n = performance.now(); life(STATIC ? 0 : Math.min(0.1, (n - lifeAt) / 1000)); lifeAt = n; }
   if (metro.under) { metro.render(); return; }
   // from here on the camera stands in the real relief; the game itself counts height from the ground
-  if (walk.on) LIFT = HT(walk.p.x, walk.p.z); else if (fp.on) LIFT = 0; else { const t = controls.target, h = HT(t.x, t.z); LIFT += (h - LIFT) * (STATIC || Math.abs(h - LIFT) > 900 ? 1 : .1); LIFT = Math.max(LIFT, HT(c.x, c.z) + 5 - c.y); } const flatY = c.y; c.y += LIFT; { const g = HT(c.x, c.z) + (walk.on ? .45 : 0); if (walk.on && c.y < g) c.y = g; }
+  if (walk.on) LIFT = HT(walk.p.x, walk.p.z); else if (fp.on) LIFT = 0; else { const t = controls.target, h = HT(t.x, t.z); LIFT += (h - LIFT) * (STATIC || Math.abs(h - LIFT) > 900 ? 1 : .1); LIFT = Math.max(LIFT, HT(c.x, c.z) + 5 - c.y); } const flatY = c.y; c.y += LIFT; { const g = HT(c.x, c.z) + (walk.on ? .45 + Math.min(0, groundAt(c.x, c.z, flatY)) : 0); if (walk.on && c.y < g) c.y = g; }
   CAMU.value.copy(c); grass.update(c.x, c.z, walk.on && !metro.on && c.y - HT(c.x, c.z) < 16);
   inView(c, flatY);
   if (!STATIC && clock.value > 4 && !tash.wait) route.idle(3);

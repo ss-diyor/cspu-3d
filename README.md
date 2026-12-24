@@ -31,6 +31,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Samolyot** — turargohda yengil samolyot turadi: Amir Temur ko‘chasidan uchib, shahar ustida aylanib, ko‘chaga yoki shahar chetidagi uchish-qo‘nish yo‘lagiga qo‘nish mumkin (telefonda ham)
 - **Darvozalar** — asosiy bino va Turizm fakulteti 1-binosi darvozasi `E` bilan ochilib-yopiladi, mashina yoki skuter bilan urilganda ham ochilib ketadi
 - **Toshkent ko‘chalari** — polosa va chekka chiziqlari, chorrahalarda to‘xtash chizig‘i va piyoda o‘tish joylari (bir qismi OpenStreetMap’dan, qolgani chorrahalar bo‘yicha taxminiy); ko‘cha kengligi atrofdagi binolarga moslangan
+- **Ko‘prik va tunnellar** — Toshkentdagi yo‘l o‘tkazgichlar, yer osti yo‘llari, piyoda va temiryo‘l ko‘priklari OpenStreetMap’dagi sathlar bo‘yicha ko‘tarilgan yoki chuqurlashtirilgan; ustidan ham, ostidan ham haydash va yurish mumkin. Balandlik va qiyaliklar taxminiy
 - **FPS ko‘rsatkichi** (`P`) — sekundiga chizilgan kadrlar va oxirgi 10 soniyadagi eng past ko‘rsatkich; xaritadagi tugma bilan ham yoqiladi va o‘chiriladi
 - **Tovush** — shamol, qush, suv, mashina va qadam tovushlari (dasturda sintez qilingan)
 - **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
@@ -72,7 +73,7 @@ Avval Chirchiq xaritasi (taxminan 2,5 MB) yuklanadi va kampus ko‘rinadi, Toshk
 - Relyef: [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (AWS Open Data)
 
 ## Taxminiy qismlar
-Toshkentda binolarning o‘rni va shakli xaritadan olingan, fasadi, rangi, daraxtlar va qavati ko‘rsatilmagan binolar balandligi taxminiy. Yo‘l o‘tkazgichlar va tunnellar yer sathida chizilgan. Metro bekatlarining ichki bezagi, poyezd modeli, kirish pavilyonlari joyi va qatnov jadvali o‘ylab topilgan. Teleminora va Chorsu gumbazi sodda model. TIQXMMI, JIDU va NewUU binolari hozircha oddiy ko‘rinishda, ichiga kirib bo‘lmaydi.
+Toshkentda binolarning o‘rni va shakli xaritadan olingan, fasadi, rangi, daraxtlar va qavati ko‘rsatilmagan binolar balandligi taxminiy. Yo‘l o‘tkazgichlar va tunnellarning aniq balandligi ma’lumotda yo‘q: ular taxminan 6 metr balandlik yoki chuqurlikda. Metro bekatlarining ichki bezagi, poyezd modeli, kirish pavilyonlari joyi va qatnov jadvali o‘ylab topilgan. Teleminora va Chorsu gumbazi sodda model.
 
 Universitetlar binolarining shakli xaritadan olingan. TIQXMMI ko‘rinishi va xonalari [rasmiy virtual tur](https://virtualtour.tiiame.uz/), JIDU ko‘rinishi universitetning binolar haqidagi hujjati, NewUU ko‘rinishi ochiq suratlar asosida qurilgan; suratlarning o‘zi ishlatilmagan. Xonalarning qavatlar bo‘yicha aniq joylashuvi, oddiy auditoriyalar raqami va kafedra nomlari taxminiy.
 
