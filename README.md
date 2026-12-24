@@ -51,7 +51,17 @@ Transportda: `E` — minish va tushish, `W` — gaz, `S` — tormoz va orqaga, `
 Qayiqda: `E` — minish va tushish, `W` — gaz, `S` — sekinlash va orqaga, `A` / `D` — burilish, `Probel` — tormoz, `C` — kamera, `H` — signal.
 
 ## Ishga tushirish
-Bitta `index.html` fayl, three.js CDN'dan yuklanadi (internet kerak). GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*. Kompyuter yoki telefon sekin ishlasa, sahifa tasvir sifatini o‘zi pasaytiradi.
+Sayt bir nechta fayldan iborat: `index.html` (sahifa), `app.js` (dastur), `data/` (xarita bo‘laklari). three.js CDN’dan yuklanadi. GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*. Kompyuterda sinash uchun shu papkada `python3 -m http.server` buyrug‘ini ishga tushirib, `http://localhost:8000` ni oching.
+
+Avval Chirchiq xaritasi (taxminan 2,5 MB) yuklanadi va kampus ko‘rinadi, Toshkent va tog‘lardagi daraxtlar fonda keladi. Bino, yo‘l, daraxt va chiroqlar faqat yaqinlashganda quriladi, uzoqlashganda xotiradan o‘chiriladi. Qurilma sekin ishlasa, sahifa tasvir sifatini o‘zi pasaytiradi.
+
+## Kodni o‘zgartirish
+| Joy | Nima |
+|---|---|
+| `src/NN_*.js` | dastur qismlari, raqam tartibida bitta modulga qo‘shiladi (masalan `11_city.js` — shahar, `34_metro.js` — metro, `36_uni*.js` — universitetlar) |
+| `src/page.html` | sahifa va uning ko‘rinishi |
+| `data/*.bin` | siqilgan xarita: `city` (Chirchiq — Chorvoq va relyef), `trees0`, `trees1` (daraxtlar), `tash` (Toshkent), `bus`, `mtn` |
+| `build.py` | `python3 build.py` — `index.html` va `app.js` ni yig‘adi; `python3 build.py --offline` — hammasi bitta `CSPU-3D.html` faylda |
 
 ## Ma’lumot manbalari
 - Toshkent binolari, ko‘chalari va hududlari: [Overture Maps Foundation](https://overturemaps.org) 2026-12-16.0 (OpenStreetMap, Microsoft ML Buildings va boshqalar), ODbL litsenziyasi; metro yo‘llari va bekatlari: OpenStreetMap

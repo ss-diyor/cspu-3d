@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>CSPU 3D</title>
+<meta name="claude:search" content="Realistic open-world 3D model of Chirchiq State Pedagogical University (CSPU) and the surrounding city at real scale: orbit view, floors, 360 degree rooms, first-person walking, big map.">
+<style>
+:root{
+  --red:#d01012; --yellow:#f5cd2f; --ink:#1d2430; --muted:#5d6675; --card:rgba(255,255,255,.94);
+  --line:rgba(29,36,48,.12); --shadow:0 10px 30px rgba(20,40,70,.18);
+  font-family: ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#credit{position:fixed;left:16px;bottom:8px;z-index:4;font-size:11px;color:#26303c;text-shadow:0 0 4px #fff,0 0 4px #fff}
+#credit a{color:inherit}
+body.walk #credit,body.fp #credit{left:auto;right:12px}
+#map{display:none;position:fixed;right:14px;top:14px;width:170px;height:170px;border-radius:50%;z-index:9;border:4px solid rgba(255,255,255,.92);box-shadow:var(--shadow);background:#a9b98a}
+body.walk #map{display:block}
+#compass{display:none;position:fixed;right:88px;top:8px;z-index:10;background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px}
+body.walk #compass{display:block}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);background:linear-gradient(#8fc6ee 0%,#cfe8f8 55%,#e8f3e0 100%)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7)}
+
+/* brand */
+#brand{position:fixed;left:16px;top:16px;display:flex;gap:12px;align-items:center;padding:10px 16px 10px 10px;z-index:5;max-width:calc(100vw - 32px)}
+.logo{width:42px;height:42px;border-radius:11px;flex:none;background:linear-gradient(160deg,#24405e,#101c2b);color:#fff;font:800 15px/42px ui-rounded,"Segoe UI",system-ui,sans-serif;text-align:center;letter-spacing:.02em}
+#brand h1{margin:0;font-size:17px;line-height:1.15;font-weight:800;letter-spacing:-.2px}
+#brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+
+/* places panel */
+#places{position:fixed;left:16px;top:86px;bottom:96px;width:268px;z-index:5;display:flex;flex-direction:column;overflow:hidden}
+#places header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;font-weight:800;font-size:14px}
+#places header span{font-size:12px;color:var(--muted);font-weight:600}
+#placeList{overflow:auto;padding:0 8px 10px}
+.grp{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:12px 8px 6px;display:flex;align-items:center;gap:6px}
+.grp i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.pl{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:10px;font-size:13.5px;font-weight:600}
+.pl:hover{background:rgba(29,36,48,.06)}
+.pl.on{background:var(--yellow);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.pl b{font-size:10px;font-weight:800;min-width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:rgba(29,36,48,.08)}
+.pl.on b{background:rgba(255,255,255,.6)}
+#togglePlaces{display:none}
+
+/* floor bar */
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px;z-index:6}
+.fb{border:0;background:transparent;padding:9px 13px;border-radius:11px;font-weight:800;font-size:14px;white-space:nowrap}
+.fb:hover{background:rgba(29,36,48,.07)}
+.fb.on{background:var(--red);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:4px 2px}
+.ib{width:40px;height:40px;border:0;border-radius:11px;background:transparent;display:grid;place-items:center}
+.ib:hover{background:rgba(29,36,48,.07)}
+.ib.on{background:var(--yellow)}
+.ib svg{width:20px;height:20px}
+
+/* info card */
+#info{position:fixed;right:16px;top:16px;width:320px;z-index:6;overflow:hidden;transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-height:calc(100vh - 120px);display:flex;flex-direction:column}
+#info.show{transform:none}
+#thumb{height:150px;background:#c9d6e2 center/cover no-repeat;position:relative;flex:none}
+#thumb.noimg{height:52px;background:linear-gradient(135deg,#f5cd2f22,#d0101218)}
+#thumb.noimg .cap{display:none}
+#thumb .tag{position:absolute;left:12px;bottom:10px;background:var(--yellow);font-weight:800;font-size:12px;padding:4px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#thumb .cap{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px}
+#closeInfo{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:9px;border:0;background:rgba(255,255,255,.9);font-size:18px;line-height:1}
+#infoBody{padding:14px 16px 16px;overflow:auto}
+#infoBody h2{margin:0 0 6px;font-size:19px;line-height:1.2}
+#infoBody p{margin:0 0 12px;font-size:13.5px;line-height:1.5;color:#2c3442}
+.lnk{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:4px 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700}
+.chip:hover{border-color:var(--red);color:var(--red)}
+.orig{display:block;font-size:12.5px;font-weight:700;color:var(--red);margin:-4px 0 12px;text-decoration:none}
+.orig:hover{text-decoration:underline}
+.nav{display:flex;gap:8px}
+.nav button,.nav a{flex:1;border:0;border-radius:11px;padding:9px 10px;font-weight:800;font-size:13px;text-align:center;text-decoration:none}
+.nav .pri{background:var(--red);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.nav .sec{background:rgba(29,36,48,.07);color:var(--ink)}
+
+/* labels */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lab{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;background:#fff;border-radius:10px;padding:5px 9px 5px 7px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;align-items:center;gap:6px;white-space:nowrap;transition:opacity .2s}
+.lab:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.lab i{width:12px;height:12px;border-radius:3px;background:var(--red);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.lab.on{background:var(--yellow)} .lab.on:after{border-top-color:var(--yellow)}
+.lab.hide{opacity:0;pointer-events:none}
+
+/* 360° walk mode */
+#hots{position:fixed;inset:0;pointer-events:none;z-index:4;display:none}
+body.fp #hots{display:block}
+body.fp #labels{display:none}
+.hs{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
+.hs .ring{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 -4px 0 rgba(0,0,0,.12);display:grid;place-items:center;transition:transform .15s}
+.hs:hover .ring{transform:scale(1.12);background:var(--yellow)}
+.hs svg{width:26px;height:26px}
+.hs span{background:rgba(29,36,48,.82);color:#fff;font-size:12px;font-weight:800;padding:4px 9px;border-radius:8px;white-space:nowrap}
+.hs.hidden{display:none}
+#fpbar{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);z-index:7;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;transition:transform .3s}
+body.fp #fpbar{transform:translate(-50%,0)}
+#fpbar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#fpbar small{font-size:12px;color:var(--muted);font-weight:700}
+#fpExit{border:0;background:var(--red);color:#fff;font-weight:800;border-radius:11px;padding:9px 13px;font-size:13px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);white-space:nowrap}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .22s}
+#fade.on{opacity:1}
+body.fp #brand{opacity:0;pointer-events:none}
+body.fp .fb,body.fp .sep{display:none}
+body.fp canvas{cursor:grab}
+body.fp canvas:active{cursor:grabbing}
+.nav .walk{flex-basis:100%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+.nav{flex-wrap:wrap}
+#hint .hfp{display:none} body.fp #hint .hfp{display:inline} body.fp #hint .h3d{display:none}
+/* walk mode */
+#wkbar,#cross,#wkHelp,#joy,#jumpBtn{display:none}
+body.walk #places,body.walk #info,body.walk #bar,body.walk #brand,body.walk #hint,body.walk #labels,body.walk #hots,body.walk #fpbar{display:none!important}
+body.walk #wkbar{display:flex;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9;align-items:center;gap:10px;padding:6px 6px 6px 14px}
+#wkbar b{font-size:14px;white-space:nowrap;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
+.wkdot{width:10px;height:10px;border-radius:3px;background:var(--red);flex:none}
+#wkbar button{border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px}
+#wkReset{background:rgba(29,36,48,.08)}
+#wkExit{background:var(--red);color:#fff}
+body.walk #cross{display:block;position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;z-index:8;pointer-events:none}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#cross:before{left:8px;top:0;width:2px;height:18px}#cross:after{top:8px;left:0;height:2px;width:18px}
+body.walk:not(.locked):not(.touch) #wkHelp{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;width:min(380px,calc(100vw - 32px));padding:20px 22px}
+#wkHelp h3{margin:0 0 6px;font-size:20px}#wkHelp p{margin:0 0 10px;font-size:14px;color:#2c3442;line-height:1.45}
+#wkHelp ul{margin:0 0 16px;padding:0;list-style:none;font-size:13.5px;line-height:2}
+kbd{display:inline-block;min-width:24px;padding:1px 6px;margin-right:3px;border-radius:6px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 rgba(0,0,0,.12);font:700 12px ui-monospace,monospace;text-align:center}
+#wkStart{width:100%;border:0;border-radius:12px;padding:12px;background:var(--red);color:#fff;font-weight:800;font-size:15px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+body.walk.touch #joy{display:block;position:fixed;left:22px;bottom:26px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.7);z-index:9;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+body.walk.touch #jumpBtn{display:block;position:fixed;right:24px;bottom:44px;width:84px;height:84px;border-radius:50%;border:0;background:rgba(245,205,47,.92);font-weight:800;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.3);touch-action:none}
+#hint{position:fixed;right:16px;bottom:22px;font-size:12px;color:var(--muted);z-index:4;padding:8px 12px;max-width:300px;line-height:1.4}
+#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:linear-gradient(#8fc6ee,#d9eef8);transition:opacity .5s}
+#loading.done{opacity:0;pointer-events:none}
+#boot{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:19;background:rgba(20,26,36,.82);color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:10px;pointer-events:none;font-variant-numeric:tabular-nums} body.early>:not(#c):not(#boot):not(#loading){pointer-events:none!important} body.early>:not(#c):not(#boot):not(#loading) *{pointer-events:none!important}
+.ld{display:flex;flex-direction:column;align-items:center;gap:16px;font-weight:800}
+.bricks{display:flex;gap:6px}
+.bricks span{width:26px;height:18px;border-radius:4px;animation:hop 1s infinite ease-in-out}
+.bricks span:nth-child(1){background:#d01012}.bricks span:nth-child(2){background:#f5cd2f;animation-delay:.12s}.bricks span:nth-child(3){background:#0055bf;animation-delay:.24s}.bricks span:nth-child(4){background:#4b9f4a;animation-delay:.36s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+
+@media (max-width:820px){
+  #map{width:112px;height:112px;top:70px;right:10px} #compass{right:56px;top:64px} #credit{display:none}
+  #fpbar{top:10px;max-width:calc(100vw - 20px)}
+  #brand{padding:8px 12px 8px 8px} #brand h1{font-size:15px} #brand p{display:none}
+  .logo{width:36px;height:36px;line-height:36px}
+  #places{top:auto;bottom:84px;left:10px;right:10px;width:auto;max-height:46vh;transform:translateY(calc(100% + 100px));transition:transform .3s}
+  #places.open{transform:none}
+  #togglePlaces{display:grid}
+  #info{left:10px;right:10px;width:auto;top:auto;bottom:84px;transform:translateY(140%);max-height:44vh}
+  #info.show{transform:none}
+  #thumb{height:110px}
+  #bar{bottom:12px;max-width:calc(100vw - 20px);overflow-x:auto}
+  .fb{padding:9px 10px;font-size:13px}
+  #hint{display:none}
+}
+/* big map */
+#map{cursor:pointer} #mapKey{display:none;position:fixed;right:20px;top:160px;z-index:10} body.walk:not(.touch) #mapKey{display:block}
+#navChip{display:none;position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:9;background:#6a22b8;color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:10px;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis} body.walk #navChip:not(:empty){display:block}
+#navArr{display:none;position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:9;border:0;border-radius:10px;padding:6px 11px;background:rgba(20,26,36,.72);color:#fff;font-weight:700;font-size:12px;align-items:center;gap:7px;opacity:.85} body.walk #navArr.show{display:flex} body.bigmap #navArr{display:none!important} #navArr i{font-style:normal;color:#8b93a1;transform:rotate(-90deg)} #navArr.on i{color:#c79bff} #navArr kbd{color:#1d2430} body.touch #navArr kbd{display:none} body.touch #navArr{padding:10px 13px}
+#navMsg{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:9;background:rgba(20,26,36,.84);color:#fff;font-weight:700;font-size:15px;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center} #navMsg.show{opacity:1}
+#navSw{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;margin-top:9px;padding:8px 10px;border-radius:10px;background:rgba(106,34,184,.09);color:var(--ink);font-weight:700;font-size:12.5px;text-align:left} #navSw i{flex:none;width:36px;height:21px;border-radius:11px;background:#aab1bc;position:relative;transition:background .15s} #navSw i:after{content:"";position:absolute;left:2.5px;top:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s} #navSw.on i{background:#6a22b8} #navSw.on i:after{left:17.5px}
+#carSw{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(31,163,74,.10);color:var(--ink);font-weight:700;font-size:12.5px;text-align:left} #carSw i{flex:none;width:36px;height:21px;border-radius:11px;background:#aab1bc;position:relative;transition:background .15s} #carSw i:after{content:"";position:absolute;left:2.5px;top:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s} #carSw.on i{background:#1fa34a} #carSw.on i:after{left:17.5px}
+#bigmap{display:none;position:fixed;inset:0;z-index:30;background:#dfe4cd;user-select:none;-webkit-user-select:none} body.bigmap #bigmap{display:block} body.bigmap #wkHelp{display:none!important} #wkHelp{max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box} @media(max-height:520px){#wkHelp{padding:12px 18px!important} #wkHelp ul{line-height:1.55;margin-bottom:10px} #wkHelp #wkStart{position:sticky;bottom:0}}
+#bmc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#bmTop{position:absolute;left:16px;top:14px;padding:12px 14px;width:252px;max-height:calc(100% - 90px);display:flex;flex-direction:column}
+#bmTop h3{margin:0;font-size:17px} #bmTop p{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
+#bmListBtn{display:none} #bmList{overflow:auto;margin:8px -6px 0 0;padding-right:6px} #bmList h4{margin:8px 0 3px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#bmList button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px 6px 22px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink);position:relative} #bmList button:hover{background:rgba(29,36,48,.07)}
+#bmList button:before{content:"";position:absolute;left:7px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#1257c4} #bmList button.uni:before{background:var(--red)}
+#bmBtns{position:absolute;right:16px;top:14px;display:flex;flex-direction:column;gap:8px} #bmBtns button{width:44px;height:44px;border:0;border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-size:20px;font-weight:800;color:var(--ink);display:grid;place-items:center} #bmBtns #bmClose{background:var(--red);color:#fff}
+#bmSel{display:none;position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:12px 14px;align-items:center;gap:12px;max-width:calc(100vw - 24px)} #bmSel.show{display:flex} #bmSel div{min-width:0} #bmName{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis} #bmDist{font-size:12px;color:var(--muted)}
+#bmSel button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13px;white-space:nowrap} #bmGo{background:var(--red);color:#fff} #bmDel{background:rgba(29,36,48,.09);color:var(--ink)}
+#bmFoot{position:absolute;right:14px;bottom:8px;font-size:11px;color:#26303c;text-shadow:0 0 4px #fff,0 0 4px #fff;display:flex;gap:12px;align-items:flex-end} #bmFoot a{color:inherit} #bmScale{border:2px solid #26303c;border-top:0;text-align:center;font-weight:700;height:15px;line-height:11px}
+@media (max-width:820px){ #bmTop{left:10px;top:10px;width:auto;max-width:calc(100vw - 80px);max-height:60vh;padding:10px 12px} #bmTop p{display:none} #bmTop h3{font-size:15px} #bmListBtn{display:block;border:0;border-radius:9px;margin-top:6px;padding:9px 12px;font-weight:800;font-size:13px;background:rgba(29,36,48,.08);color:var(--ink)} #bmList{display:none} #bigmap.list #bmList{display:block} #bmBtns{right:10px;top:10px} #bmSel{bottom:34px;width:calc(100vw - 24px);flex-wrap:wrap} #bmSel div{flex:1 1 100%} #bmSel button{flex:1} #navChip{top:64px;max-width:calc(100vw - 150px);left:12px;transform:none} #navArr{left:12px;top:98px;transform:none} body.touch.drive #navChip{top:150px} body.touch.drive #navArr{top:186px} #navSw kbd,#carSw kbd{display:none} }
+#hint{max-width:236px}
+/* driving */
+#rideTip{display:none;position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:9;background:rgba(20,26,36,.82);color:#fff;font-weight:700;font-size:14px;padding:9px 14px;border-radius:12px;white-space:nowrap} #rideTip.show{display:block} #rideTip kbd{color:#1d2430;margin-left:8px} #rideTip kbd:first-child{margin-left:0} body.bigmap #rideTip,body:not(.walk) #rideTip{display:none}
+#rideHud{display:none;position:fixed;right:22px;bottom:34px;z-index:9;color:#fff;text-align:right;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none} #rideKm{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums} #rideHud small{display:block;font-size:13px;font-weight:700;opacity:.9} body.walk.drive #rideHud{display:block} body.drive #cross{display:none!important}
+#rideBtn,#rideCam,#rideHorn{display:none;position:fixed;z-index:9;border:0;border-radius:50%;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.3);touch-action:manipulation} #rideBtn{right:24px;bottom:142px;width:84px;height:84px;background:var(--red);color:#fff;font-size:13px} #rideCam,#rideHorn{right:122px;width:58px;height:58px;background:rgba(255,255,255,.9);color:var(--ink);font-size:12px} #rideCam{bottom:58px} #rideHorn{bottom:128px}
+body.walk.touch.canride #rideBtn,body.walk.touch.drive #rideBtn,body.walk.touch.drive #rideCam,body.walk.touch.drive #rideHorn{display:block} body.touch.drive #rideHud{right:auto;left:18px;bottom:auto;top:78px;text-align:left} body.touch.drive #rideTip{bottom:240px}
+body.bigmap #rideBtn,body.bigmap #rideCam,body.bigmap #rideHorn,body.bigmap #rideHud{display:none!important}
+#busFade{position:fixed;inset:0;background:#0b0f16;opacity:0;pointer-events:none;transition:opacity .24s;z-index:8} #busFade.on{opacity:1}
+#busHud{display:none;position:fixed;left:20px;bottom:28px;z-index:9;width:min(300px,calc(100vw - 40px));box-sizing:border-box;padding:12px 12px 11px;border-radius:16px;background:rgba(16,22,32,.8);color:#fff;font-size:13.5px} body.walk #busHud.show{display:block} body.bigmap #busHud,body.mission #busHud,body.garage #busHud{display:none!important} #busHud h4{margin:0 0 7px;font-size:16px;line-height:1.25;display:flex;align-items:center;gap:8px} #busHud b{flex:none;min-width:34px;padding:3px 6px;border-radius:7px;text-align:center;font-size:13.5px;font-weight:800;box-sizing:border-box} #busHud>button{display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;color:#fff;padding:4px 7px 4px 4px;border-radius:10px;font:inherit;text-align:left} #busHud>button.sel{background:rgba(255,255,255,.16)} #busHud>button:hover{background:rgba(255,255,255,.1)} #busHud span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600} #busHud em{font-style:normal;font-weight:800;color:#ffd24a;white-space:nowrap;margin-left:auto} #busHud small{display:block;margin-top:9px;font-size:12px;line-height:1.75;color:#cfd6e0} #busHud kbd{color:#1d2430} #busHud p{margin:0;padding:4px 0 4px 20px;position:relative;font-weight:600;color:#c9d0da;display:flex;gap:8px} #busHud p.sel{color:#fff} #busHud p i{position:absolute;left:4px;top:8px;width:8px;height:8px;border-radius:50%;border:2px solid #ffd24a;box-sizing:border-box} #busHud p.sel i{background:#ffd24a} #busHud p:not(:last-of-type):after{content:"";position:absolute;left:7px;top:17px;bottom:-7px;width:2px;background:rgba(255,210,74,.5)} #busHud div{display:flex;gap:8px;margin-top:9px} #busHud div button{flex:1;border:0;border-radius:10px;padding:11px 6px;font-weight:800;font-size:13px;background:#ffd24a;color:#1d2430} #busHud div button:first-child{background:#fff}
+body.pax #rideHorn,body.pax #jumpBtn,body.pax.touch #rideBtn,body.pax #joy{display:none!important} body.touch #busHud{bottom:auto;top:104px;left:10px;width:min(230px,calc(100vw - 150px));padding:9px;font-size:12px} body.touch #busHud h4{font-size:14px;margin-bottom:4px} body.touch #busHud small{font-size:11px;line-height:1.4;margin-top:6px} body.touch.pax #rideHud{top:auto;bottom:20px;left:50%;transform:translateX(-50%)}
+@media (max-height:460px){ body.touch #busHud{top:66px;left:170px;width:225px;max-height:calc(100vh - 80px);overflow:auto;padding:7px 9px} body.touch.pax #busHud{left:10px} body.touch #busHud>button{padding:2px 6px 2px 3px} body.touch #busHud small{display:none} }
+#bmBusT{margin-top:9px;font-size:12px;font-weight:700;line-height:1.35} #bmBus{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px} #bmBus button{border:2px solid var(--c);background:#fff;color:#1d2430;border-radius:8px;min-width:32px;padding:4px 6px;font-weight:800;font-size:12.5px} #bmBus button.on{background:var(--c);color:#fff}
+#flyHud{display:none;position:fixed;right:20px;bottom:28px;z-index:9;color:#fff;pointer-events:none;align-items:center;gap:16px;background:rgba(16,22,32,.62);border-radius:20px;padding:10px 18px 10px 10px;font-variant-numeric:tabular-nums} body.walk.fly #flyHud{display:flex} body.fly #rideHud,body.bigmap #flyHud{display:none!important} body.fly:not(.touch) #rideTip{bottom:138px} body.fly.pit:not(.touch) #flyHud{display:none!important} body.fly.pit:not(.touch) #rideTip{bottom:auto;top:112px} #flyHud span{font-size:30px;font-weight:800;line-height:1.05;display:block} #flyHud .sm span{font-size:19px} #flyHud small{font-size:11.5px;font-weight:700;opacity:.85} #flyHud .fv{min-width:62px} #flyHud em{display:block;width:62px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:4px;overflow:hidden} #flyHud u{display:block;height:100%;background:#ffc62e;width:0} #flyHud.warn{background:rgba(170,16,16,.8)}
+#ahi{position:relative;width:78px;height:78px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.85);background:#3c8fd6} #ahi i{position:absolute;left:-60px;right:-60px;top:-100px;height:276px;background:linear-gradient(#3c8fd6 0 calc(50% - 1px),#fff calc(50% - 1px) calc(50% + 1px),#7b5526 calc(50% + 1px))} #ahi b{position:absolute;left:14px;right:14px;top:35px;height:3px;background:linear-gradient(90deg,#ffc62e 0 34%,transparent 34% 44%,#ffc62e 44% 56%,transparent 56% 66%,#ffc62e 66%)}
+#thrUp,#thrDn{display:none;position:fixed;z-index:9;border:0;border-radius:50%;width:66px;height:66px;font-weight:800;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);touch-action:none;background:#ffc62e;color:#1d2430;right:118px} #thrDn{bottom:52px;background:rgba(255,255,255,.92)} #thrUp{bottom:128px} body.walk.touch.fly #thrUp,body.walk.touch.fly #thrDn{display:block} body.touch.fly #rideHorn{display:none!important} body.touch.fly #rideCam{bottom:240px;right:37px} body.touch.fly #flyHud{right:auto;left:12px;bottom:auto;top:74px;gap:10px;padding:7px 12px 7px 7px} body.touch.fly #flyHud span{font-size:21px} body.touch.fly #flyHud .sm span{font-size:15px} body.touch.fly #flyHud .fv{min-width:42px} body.touch.fly #flyHud .fv:nth-of-type(4){display:none} body.touch.fly #flyHud em{width:44px} body.touch.fly #ahi{width:54px;height:54px} body.touch.fly #ahi i{top:-111px} body.touch.fly #ahi b{top:24px;left:9px;right:9px} body.touch.fly #rideTip{bottom:320px} body.bigmap #thrUp,body.bigmap #thrDn{display:none!important}
+/* missions */
+#mHud{display:none;position:fixed;left:20px;top:62px;z-index:9;width:236px;box-sizing:border-box;padding:11px 14px 12px;border-radius:14px;background:rgba(16,22,32,.78);color:#fff} body.walk.mission #mHud{display:block} body.bigmap #mHud,body.missions #mHud{display:none!important} #mHud b{font-size:13.5px;display:block;padding-right:26px;line-height:1.25} #mHud div{display:flex;align-items:baseline;gap:10px;margin-top:3px} #mTime{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums} #mTime:empty{display:none} #mGoal{font-size:12.5px;font-weight:700;color:#ffd24a} #mLine{margin:4px 0 0;font-size:13px;font-weight:600;line-height:1.35} #mBar{display:none;height:7px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden;text-decoration:none} #mBar i{display:block;height:100%;background:#1fd36a;width:0} #mX{position:absolute;right:8px;top:7px;width:28px;height:28px;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;line-height:1}
+#mBig{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:9;font-size:112px;font-weight:900;color:#fff;text-shadow:0 4px 26px rgba(0,0,0,.55);opacity:0;pointer-events:none;white-space:nowrap} #mBig.go{color:#ffd21f;font-size:78px} #mBig.show{animation:mbig .95s ease-out} @keyframes mbig{0%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}22%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0}} body:not(.walk) #mBig,body.bigmap #mBig{display:none}
+#mCard{display:none;position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:12;padding:16px 22px 18px;text-align:center;min-width:300px;max-width:calc(100vw - 24px);box-sizing:border-box} body.walk #mCard.show{display:block} body.bigmap #mCard,body.missions #mCard{display:none!important} #mRes{font-size:22px} #mCard.fail #mRes{color:var(--red)} #mStar{font-size:46px;line-height:1.1;letter-spacing:4px} #mStar i{font-style:normal;color:#d3d7de;display:inline-block} #mStar i.on{color:#f5a800;animation:mst .4s both} @keyframes mst{from{transform:scale(0) rotate(-60deg)}to{transform:none}} #mCard.fail #mStar{display:none} #mInfo{margin:4px 0 12px;font-size:13.5px;font-weight:600;color:var(--muted)} #mCard .row{display:flex;gap:8px;justify-content:center} #mCard button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13px;background:rgba(29,36,48,.09);color:var(--ink)} #mCard #mNext{background:var(--red);color:#fff} #mCard kbd{margin-left:5px;color:#1d2430} body.touch #mCard kbd{display:none}
+#mMenu{display:none;position:fixed;inset:0;z-index:31;background:#eef0ec;color:var(--ink);flex-direction:column} body.missions #mMenu{display:flex} body.missions #wkHelp{display:none!important} #mMenu header{display:flex;align-items:center;gap:12px;padding:16px 22px 12px;flex-wrap:wrap} #mMenu h3{margin:0;font-size:24px} #mSum{font-weight:800;font-size:16px;color:#a86e00;margin-right:auto} #mMenu header button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13px;background:rgba(29,36,48,.1);color:var(--ink)} #mMenu header #mStop{background:var(--red);color:#fff} #mMenu header #mClose{width:42px;height:42px;padding:0;font-size:21px} #mCat{display:flex;gap:7px;padding:0 22px 10px;overflow-x:auto;flex:none} #mCat button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;background:rgba(29,36,48,.09);color:var(--ink);white-space:nowrap;flex:none} #mCat button.on{background:#1257c4;color:#fff} #mList{overflow:auto;padding:4px 22px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:12px;align-content:start} #mList button{display:grid;grid-template-columns:44px 1fr;column-gap:12px;text-align:left;border:0;border-radius:14px;background:#fff;padding:14px;color:var(--ink);align-content:start;touch-action:manipulation} #mList button:hover{background:#fffaf0;box-shadow:0 0 0 2px #f5a800} #mList button.now{box-shadow:0 0 0 2px var(--red)} #mList svg{width:40px;height:40px;grid-row:span 2;color:#1257c4} #mList b{font-size:16px;line-height:1.2} #mList span{font-size:13px;line-height:1.4;color:#525a66;margin-top:3px;min-height:36px} #mList em{grid-column:2;font-style:normal;display:flex;align-items:center;gap:2px;font-size:20px;margin-top:6px} #mList em i{font-style:normal;color:#cfd3da} #mList em i.on{color:#f5a800} #mList small{margin-left:8px;font-size:12px;font-weight:700;color:var(--muted)}
+@media (max-width:820px){ #mHud{left:10px;top:64px;width:min(220px,calc(100vw - 150px));padding:8px 11px 9px} #mHud b{font-size:12px} #mTime{font-size:22px} #mGoal{font-size:11px} #mLine{font-size:12px} #mBig{font-size:80px} #mBig.go{font-size:52px} body.touch.mission.drive #rideHud{top:176px} body.touch.mission.fly #flyHud{top:176px} body.mission #navChip,body.mission #navArr{display:none!important} #mMenu header{padding:12px 14px 8px;gap:8px} #mMenu h3{font-size:19px} #mCat{padding:0 14px 8px} #mList{padding:4px 14px 20px;grid-template-columns:1fr} #mCard{top:176px} #mMenu header button{padding:9px 10px;font-size:12px} } @media (max-height:460px){ #mList{grid-template-columns:1fr 1fr!important} body.touch.mission.drive #rideHud{top:auto!important;bottom:20px;left:190px!important} body.touch.mission.fly #flyHud{left:260px!important;top:64px!important} body.touch.mission.fly #rideTip{top:130px!important} #mCard{top:64px} }
+body.mission #carChip{display:none!important}
+@media (max-width:480px){ #wkbar{gap:4px!important;padding:5px!important;max-width:calc(100vw - 12px);box-sizing:border-box} #wkbar .wkdot{display:none} #wkbar b{flex:1 1 auto;min-width:0;max-width:none!important;font-size:12.5px;padding-left:6px} #wkbar button{padding:8px 7px!important;flex:none} }
+/* call a vehicle */
+#garage{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:11;gap:5px;padding:8px;max-width:calc(100vw - 24px);box-sizing:border-box} body.walk #garage.show{display:flex} body.bigmap #garage{display:none!important} #garage button{position:relative;border:0;border-radius:11px;background:rgba(29,36,48,.06);color:var(--ink);width:76px;padding:9px 3px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;font-size:10.5px;line-height:1.15;text-align:center;touch-action:manipulation} #garage button:hover{background:rgba(29,36,48,.14)} #garage svg{width:32px;height:32px} #garage span{min-height:24px;display:grid;place-items:center} #garage kbd{position:absolute;left:4px;top:4px;font-size:10px;padding:1px 5px} body.garage #rideTip{bottom:150px!important} body.touch #garage kbd{display:none}
+@media (max-width:900px){ #garage{display:none;grid-template-columns:repeat(4,1fr);width:min(360px,calc(100vw - 24px));bottom:auto;top:72px} body.walk #garage.show{display:grid} #garage button{width:auto} } @media (max-height:460px){ #garage{grid-template-columns:repeat(6,1fr)!important;width:min(520px,calc(100vw - 24px))!important;top:60px!important} #garage svg{width:26px;height:26px} #garage button{padding:5px 2px} #garage span{min-height:0} }
+#rideSiren{display:none;position:fixed;z-index:9;border:0;border-radius:50%;right:192px;bottom:58px;width:58px;height:58px;font-weight:800;font-size:12px;background:#1c3fb0;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);touch-action:manipulation} body.walk.touch.drive.cansiren #rideSiren{display:block} body.siren #rideSiren{background:#d4202a} body.bigmap #rideSiren{display:none!important}
+@media (orientation:portrait){ #rideSiren{right:37px;bottom:240px} body.touch.drive.cansiren #rideTip{bottom:312px} } @media (max-height:460px){ body.touch.fly #rideTip{bottom:auto!important;top:76px} body.touch.fly #rideCam{right:192px!important;bottom:58px!important} body.para #flyHud .fv:nth-of-type(4){display:block!important} }
+#carChip{display:none;position:fixed;left:20px;top:20px;z-index:9;border:0;border-radius:10px;padding:8px 12px;background:rgba(20,26,36,.72);color:#fff;font-weight:700;font-size:12.5px} #carChip kbd{color:#1d2430;margin-left:4px} body.walk.nocars:not(.touch) #carChip{display:block} body.bigmap #carChip{display:none!important} @media (max-width:1000px){ body.walk.nocars:not(.touch) #carChip{display:none} }
+#carBtn{box-shadow:inset 0 0 0 1.5px rgba(29,36,48,.16)} #carBtn i{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#b9bec7} #carBtn.on i{background:#1fa34a} #carBtn .x{display:none;stroke:#d4202a;stroke-width:2.2} #carBtn:not(.on) .x{display:inline}
+#garBtn.on{background:var(--ink)!important;color:#fff!important}
+body.para #ahi,body.para #flyHud .fv:last-child,body.para #thrUp,body.para #thrDn,body.para #rideBtn{display:none!important} body.para #flyHud{padding-left:18px}
+/* time and sound */
+#misBtn,#garBtn,#wkTime,#wkSound{display:flex;align-items:center;gap:5px;background:rgba(29,36,48,.08);color:var(--ink);padding:7px 9px!important} #misBtn svg,#garBtn svg,#wkTime svg,#wkSound svg{width:17px;height:17px} #wkTimeT{font-variant-numeric:tabular-nums} #wkSound .x{display:none} #wkSound.off .x{display:inline} #wkSound.off .w{display:none} #wkSound.off{opacity:.6}
+#timePanel{display:none;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:12;width:min(330px,calc(100vw - 24px));padding:12px 14px 14px} #timePanel.show{display:block} body.walk #timePanel{bottom:auto;top:68px} body.bigmap #timePanel{display:none}
+#timePanel header{display:flex;align-items:center;gap:8px;font-size:15px} #tmNow{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;font-size:18px} #tmClose{border:0;background:rgba(29,36,48,.08);border-radius:8px;width:28px;height:28px;font-size:17px;line-height:1}
+#tmRange{width:100%;margin:12px 0 10px;accent-color:var(--red)} #tmBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} #tmBtns button,#tmReal{border:0;border-radius:10px;padding:9px 6px;font-weight:800;font-size:13px;background:rgba(29,36,48,.07);color:var(--ink)} #tmBtns button.on{background:var(--ink);color:#fff}
+#timePanel label{display:flex;align-items:center;gap:8px;font-size:13px;margin:12px 0 10px} #timePanel small{color:var(--muted)} #tmReal{width:100%}
+@media (max-width:820px){ #wkTimeT{display:none} #wkbar{gap:6px!important} #wkbar b{max-width:28vw} #wkbar #wkReset{padding:8px 9px} }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="hots"></div>
+<div id="fade"></div>
+<div id="wkbar" class="card"><span class="wkdot"></span><b id="wkWhere">Asosiy darvoza</b><button id="misBtn" title="Topshiriqlar (J)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4.500c4-2 7 2 12 0v8.500c-5 2-8-2-12 0"/></svg></button><button id="garBtn" title="Transport chaqirish (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.500v-3l2.200-.8L8 7.500h7l3.200 3.600 3 .9v3.500h-2.200M8 15.500h7"/><circle cx="6" cy="16.500" r="2"/><circle cx="17" cy="16.500" r="2"/></svg></button><button id="wkTime" title="Kun vaqti (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg><span id="wkTimeT">16:00</span></button><button id="wkSound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><button id="wkReset" title="Darvozaga qaytish">↺</button><button id="wkExit">Chiqish</button></div>
+<div id="cross"></div>
+<canvas id="map" width="340" height="340" title="Katta xarita (M)"></canvas><kbd id="mapKey">M</kbd><div id="navChip"></div><div id="navMsg"></div><button id="navArr"><i>➤</i><span></span><kbd>G</kbd></button><div id="compass">Sh</div>
+<div id="credit">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> mualliflari, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> · Relyef: Mapzen Terrain Tiles</div>
+<div id="bigmap"><canvas id="bmc"></canvas>
+<div id="bmTop" class="card"><h3>Toshkent — Chirchiq — Chorvoq</h3><p>Suring, gʻildirak bilan yaqinlashtiring. Belgi qoʻyish uchun joyni bosing.</p><button id="navSw" role="switch" title="Mashina yoki skuterda ketayotganda yoʻlda strelkalar koʻrinadi (G)"><span>Yoʻlda strelka koʻrsatish <kbd>G</kbd></span><i></i></button><button id="carSw" role="switch" title="Koʻchadagi mashinalarni oʻchirish va yoqish (B)"><span>Koʻcha harakati <kbd>B</kbd></span><i></i></button><div id="bmBusT">Avtobus yoʻnalishlari</div><div id="bmBus"></div><button id="bmListBtn">Joylar roʻyxati</button><div id="bmList"></div></div>
+<div id="bmBtns"><button id="bmClose" title="Yopish (M)" aria-label="Yopish">×</button><button id="bmIn" title="Yaqinlashtirish" aria-label="Yaqinlashtirish">+</button><button id="bmOut" title="Uzoqlashtirish" aria-label="Uzoqlashtirish">−</button><button id="bmMe" title="Men turgan joy" aria-label="Men turgan joy">◎</button></div>
+<div id="bmSel" class="card"><div><b id="bmName"></b><span id="bmDist"></span></div><button id="bmGo">Shu yerga oʻtish</button><button id="bmDel">Belgini olish</button></div>
+<div id="bmFoot"><div id="bmScale"></div><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> mualliflari, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a></span></div></div>
+<div id="timePanel" class="card"><header><b>Kun vaqti</b><span id="tmNow">16:00</span><button id="tmClose" aria-label="Yopish">×</button></header><input id="tmRange" type="range" min="0" max="23.95" step="0.05" value="16" aria-label="Soat"><div id="tmBtns"></div><label><input id="tmRun" type="checkbox"> Vaqt oʻtib tursin <small>(1 soat = 1 daqiqa)</small></label><button id="tmReal">Hozirgi vaqtni qoʻyish</button></div>
+<div id="wkHelp" class="card"><h3>Yurish rejimi</h3><p>Darvozadan boshlaysiz. Bino ichiga kirib 4-qavatgacha chiqing yoki koʻchaga chiqib shahar boʻylab yuring.</p>
+<ul><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — yurish</li><li>Sichqoncha — atrofga qarash</li><li><kbd>Shift</kbd> — yugurish, <kbd>Probel</kbd> — sakrash</li><li><kbd>E</kbd> — darvozani ochish va yopish, mashina, skuter, samolyot, avtobus yoki qayiqqa minish va tushish, <kbd>C</kbd> — kamera, <kbd>H</kbd> — signal, <kbd>F</kbd> — sirena</li><li><kbd>J</kbd> — topshiriqlar</li><li><kbd>1</kbd>…<kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> — transportni yoningizga chaqirish, <kbd>V</kbd> — roʻyxati, <kbd>B</kbd> — koʻcha harakatini oʻchirish va yoqish. Osmonda <kbd>E</kbd> — parashut bilan sakrash</li><li>Bekatda <kbd>E</kbd> — avtobusga chiqish, <kbd>Enter</kbd> — kutish yoki keyingi bekatga tez yetish</li><li>Toshkentda qizil <b>M</b> belgisi yonida <kbd>E</kbd> — metroga tushish. Poyezdga eshigi ochilganda yurib kiring, <kbd>Enter</kbd> — kutish yoki keyingi bekatga tez yetish</li><li><kbd>M</kbd> — katta xarita, <kbd>T</kbd> — kun vaqti, <kbd>N</kbd> — ovoz</li><li><kbd>G</kbd> — haydashda belgilangan joygacha yoʻl strelkalari (yoqish va oʻchirish)</li><li><kbd>R</kbd> — darvozaga qaytish, <kbd>Esc</kbd> — sichqonchani boʻshatish</li></ul>
+<button id="wkStart">Boshlash uchun bosing</button></div>
+<div id="busFade"></div><div id="busHud"></div><div id="rideTip"></div><div id="rideHud"><span id="rideKm">0</span><small>km/soat</small></div><div id="flyHud"><div id="ahi"><i></i><b></b></div><div class="fv"><span id="fSpd">0</span><small>km/soat</small></div><div class="fv"><span id="fAlt">0</span><small>metr</small></div><div class="fv sm"><span id="fVs">0.0</span><small>m/s</small></div><div class="fv sm"><span id="fHdg">0%</span><small>gaz</small><em><u id="fThr"></u></em></div></div><button id="thrUp">Gaz +</button><button id="thrDn">Gaz −</button><button id="rideBtn"></button><button id="rideCam">Kamera</button><button id="rideHorn">Signal</button><button id="rideSiren">Sirena</button><button id="carChip">Koʻcha harakati oʻchiq <kbd>B</kbd></button><div id="mHud"><b id="mName"></b><button id="mX" aria-label="Topshiriqlar">☰</button><div><span id="mTime"></span><small id="mGoal"></small></div><p id="mLine"></p><u id="mBar"><i></i></u></div><div id="mBig"></div><div id="mCard" class="card"><b id="mRes"></b><div id="mStar"></div><p id="mInfo"></p><div class="row"><button id="mNext">Keyingisi <kbd>Enter</kbd></button><button id="mRe">Qaytadan <kbd>Y</kbd></button><button id="mOk" aria-label="Yopish">×</button></div></div><div id="mMenu"><header><h3>Topshiriqlar</h3><span id="mSum"></span><button id="mAgain">Qaytadan boshlash</button><button id="mStop">Toʻxtatish</button><button id="mClose" aria-label="Yopish">×</button></header><nav id="mCat"></nav><div id="mList"></div></div><div id="garage" class="card" aria-label="Transport chaqirish"></div>
+<div id="joy"><i></i></div><button id="jumpBtn">Sakrash</button>
+<div id="fpbar" class="card"><div><b id="fpName"></b> <small id="fpFloor"></small></div><button id="fpExit">3D modelga qaytish</button></div>
+
+<div id="brand" class="card">
+  <div class="logo">3D</div>
+  <div>
+    <h1>CSPU · Yangi oʻquv binosi</h1>
+    <p>3D model, haqiqiy oʻlchamda · Matematika, San’atshunoslik va Pedagogika fakultetlari</p>
+  </div>
+</div>
+
+<div id="places" class="card">
+  <header>Turdagi joylar <span id="count"></span></header>
+  <div id="placeList"></div>
+</div>
+
+<div id="bar" class="card">
+  <button class="ib" id="togglePlaces" title="Joylar roʻyxati"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="fb on" data-f="all">Tashqi</button>
+  <button class="fb" data-f="0">1-qavat</button>
+  <button class="fb" data-f="1">2-qavat</button>
+  <button class="fb" data-f="2">3-qavat</button>
+  <button class="fb" data-f="3">4-qavat</button>
+  <span class="sep"></span>
+  <button class="ib" id="walkBtn" title="Yurish rejimi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="2"/><path d="M9 21l2.5-6.5L14 16v5M7.5 11.5L10 8h4l2.5 4M11.5 14.5L12 8"/></svg></button>
+  <button class="ib" id="mapBtn" title="Katta xarita (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4zM9 4v13M15 7v13"/></svg></button>
+  <button class="ib" id="timeBtn" title="Kun vaqti (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg></button>
+  <button class="ib" id="play" title="Avtomatik sayohat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+  <button class="ib" id="home" title="Boshlangʻich koʻrinish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+</div>
+
+<div id="info" class="card">
+  <div id="thumb"><span class="tag" id="infoFloor"></span><span class="cap">Asl 360° surat</span><button id="closeInfo" title="Yopish">×</button></div>
+  <div id="infoBody">
+    <h2 id="infoTitle"></h2>
+    <p id="infoDesc"></p>
+    <div class="lnk">Bu yerdan oʻtish mumkin</div>
+    <div class="chips" id="infoLinks"></div>
+    <a class="orig" href="https://cspu.uz/virtual-tur/yangi-bino" target="_blank" rel="noopener">Asl 360° virtual turni ochish ↗</a>
+    <div class="nav">
+      <button class="walk" id="walk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="walkTxt">Ichkaridan koʻrish (360°)</span></button>
+      <button class="sec" id="prev">← Oldingi</button>
+      <button class="pri" id="next">Keyingi →</button>
+    </div>
+  </div>
+</div>
+
+<div id="hint" class="card"><span class="h3d">Sichqoncha bilan aylantiring, gʻildirak bilan yaqinlashtiring, oʻng tugma bilan suring. Xonani bosing — kamera oʻsha yerga uchadi, “Ichkaridan koʻrish” esa 360° rejimini ochadi. Odamcha tugmasi — darvozadan boshlab yurish rejimi.</span><span class="hfp">Sudrab atrofga qarang, gʻildirak bilan yaqinlashtiring. Oq doiradagi strelkalarni bosib keyingi joyga oʻting.</span></div>
+<div id="loading"><div class="ld"><div class="bricks"><span></span><span></span><span></span><span></span></div><div id="ldText">Yuklanmoqda…</div></div></div>
+
