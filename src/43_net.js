@@ -21,7 +21,7 @@ const net = (() => {
   function fail(was) {
     const had = M.on; for (const p of M.peers.values()) bye(p); M.peers.clear(); M.on = false; document.body.classList.remove('room'); ui();
     if ((had || tries) && tries < 7) { if (had) { tries = 0; line(null, 'Aloqa uzildi, qayta ulanmoqda…'); } tries++; note('Aloqa uzildi, qayta ulanmoqda…', 1); again = setTimeout(() => connect(M.code), Math.min(15000, 800 * 2 ** tries)); return; }
-    if (tries) line(null, 'Qayta ulanib boʻlmadi. Oʻyin yolgʻiz davom etadi'); tries = 0; M.code = ''; ui(); note(navigator.onLine === false ? 'Internet yoʻq' : 'Serverga ulanib boʻlmadi. Bir ozdan keyin urinib koʻring. Kunlik bepul chegara tugagan boʻlsa, server ertalab soat 5 da yana ishlaydi', 1);
+    if (tries) line(null, 'Qayta ulanib boʻlmadi. Oʻyin yolgʻiz davom etadi'); tries = 0; M.code = ''; ui(); note(navigator.onLine === false ? 'Internet yoʻq' : !local && location.protocol !== 'file:' && !location.hostname.endsWith('github.io') ? 'Birga oʻynash bu sahifada ishlamaydi. Oʻyinni saytda oching: ' + SITE : 'Serverga ulanib boʻlmadi. Bir ozdan keyin urinib koʻring. Kunlik bepul chegara tugagan boʻlsa, server ertalab soat 5 da yana ishlaydi', 1);
   }
   function leave() { clearTimeout(again); tries = 0; drop(); M.on = false; M.code = ''; document.body.classList.remove('room'); link(); note(''); ui(); }
   function hear(m) {
