@@ -119,5 +119,13 @@ const buses = (() => {
     for (const b of B.list) if (b.r === r) { const i = idx(r, b.t), [a, d] = toS(r.X[i], r.Z[i]); c.fillStyle = r.col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.roundRect(a - 8, d - 6, 16, 12, 3); c.fill(); c.stroke(); } c.textAlign = 'center';
   };
   B.hitStop = (x, y, toS) => busStops.find(u => { const [a, b] = toS(u.x, u.z); return Math.hypot(a - x, b - y) < 11; });
-  B.tick = dt => { tick(dt); board(dt); }; B.ready = ready; B.place = place; B.lines = lines; B.idx = idx; B.SEATS = SEATS; B.setSeat = i => seat = i; B.POOL = POOL; return B;
+  B.tick = dt => { tick(dt); board(dt); }; B.ready = ready; B.place = place; B.lines = lines; B.idx = idx; B.SEATS = SEATS; B.setSeat = i => seat = i;
+  /* the bus a friend rides in: its place comes over the network */
+  B.ghost = () => { ready(); const u = unit(); u.dir = -1; u.door = 0; u.spin = 0; u.f = 0; return u; };
+  B.follow = (u, x, y, z, q, v, e, open, dt) => {
+    const r = B.routes[e >> 1] || B.routes[0], w = e & 1; if (u.r !== r || u.dir !== w) { u.r = r; u.dir = w; const P = r.far || r.n[0] === '5' && r.n.length > 1 ? SUBP : CITYP; u.p.material = P[0]; u.w.material = P[1]; for (const d of u.d) d.material = led(r, w); }
+    u.g.position.set(x, y, z); u.g.quaternion.copy(q); u.g.visible = true; u.spin += v * dt / .94; const was = u.door; u.door = cl(u.door + (open ? 1 : -1) * dt / 1.1, 0, 1); if (was === 0 && u.door > 0 || was === 1 && u.door < 1) audio.door(Math.hypot(x - camera.position.x, z - camera.position.z)); for (const [, s] of u.wh) s.rotation.x = u.spin; for (const [p, k, sd, W] of u.lf) { p.position.z = k + sd * W * .96 * u.door; p.position.x = -1.25 - .075 * Math.min(1, u.door * 4); }
+    if (!show()) { const N = NIGHT.uNi.value; MT.lamp.emissiveIntensity = 9 * N; MT.tail.emissiveIntensity = .5 + 2.6 * N; MT.light.emissiveIntensity = .12 + 1.1 * N; for (const k of ['wall', 'seat', 'floor', 'pole']) MT[k].emissiveIntensity = .34 * N; }
+  };
+  B.mine = () => { const b = B.ride; return b ? [B.routes.indexOf(b.r) * 2 + (b.r.half && b.q > b.r.half ? 1 : 0), b.door > .5 ? 1 : 0, b.u && b.u.g] : [0, 0, null]; }; B.glass = v => MT.glass.opacity = v; B.POOL = POOL; return B;
 })();

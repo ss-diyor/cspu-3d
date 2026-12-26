@@ -171,7 +171,7 @@ const metro = (() => {
   const change = () => { const s = ST[M.L.st[M.j]].x2; if (!s) return; const [li, j] = s.L[0]; fade(() => { place(LINES[li], j, 1); hudT = 0; garage.say(`${s.n}: ${LINES[li].name} yoʻli`); }); };
   M.use = () => { if (M.tr) return; const u = (M.z - M.L.S[M.j]) * 1; if (Math.abs(u) > 78 && Math.abs(M.x) < 5.5) { if (u > 0 && ST[M.L.st[M.j]].x2) change(); else M.leave(u > 0 ? 1 : -1); } };
   /* faster: until the next train opens its doors, or until the next station */
-  M.skip = () => { if (M.busy) return; if (M.tr) { const t = at(M.L, M.tr.k, M.t); if (t.stop && t.door > .1 || t.eta < 7) return; fade(() => { M.t += t.eta - 4; }); } else { const m = Math.min(M.j < M.L.n - 1 ? eta(M.L, M.j, 1) : 1e9, M.j ? eta(M.L, M.j, -1) : 1e9); if (m > 6) fade(() => { M.t += m - 5; hudT = 0; }); } };
+  M.skip = () => { if (M.busy) return; if (party.metro()) return garage.say('Doʻstingiz ham metroda: poyezdlar ikkalangizga birday yuradi, vaqtni oldinga surib boʻlmaydi'); if (M.tr) { const t = at(M.L, M.tr.k, M.t); if (t.stop && t.door > .1 || t.eta < 7) return; fade(() => { M.t += t.eta - 4; }); } else { const m = Math.min(M.j < M.L.n - 1 ? eta(M.L, M.j, 1) : 1e9, M.j ? eta(M.L, M.j, -1) : 1e9); if (m > 6) fade(() => { M.t += m - 5; hudT = 0; }); } };
   let trains = [], hudT = 0, lastH = '', said = '', bob = 0;
   const stairs = (u, el) => Math.abs(u) > 89 ? cl(Math.floor((Math.abs(u) - 89) / .8) + 1, 0, 20) * .42 * (el ? -1 : 1) : 0;
   function free(x, z) {                              // in the frame of the platform; or in the frame of the car
@@ -223,5 +223,23 @@ const metro = (() => {
   /* ---------- on the big map ---------- */
   M.layer = (c, toS, s) => { c.lineJoin = 'round'; for (const [w, k] of [[s > .03 ? 7 : 5, 0], [s > .03 ? 4 : 3, 1]]) for (const L of LINES) { c.strokeStyle = k ? L.col : '#ffffff'; c.lineWidth = w; c.beginPath(); for (let i = 0; i < L.N; i += s > .1 ? 3 : 12) c[i ? 'lineTo' : 'moveTo'](...toS(L.X[i], L.Z[i])); c.lineTo(...toS(L.X[L.N - 1], L.Z[L.N - 1])); c.stroke(); } if (s < .022) return; const r = s > .06 ? 6 : 4; for (const t of ST) { const [a, b] = toS(t.x, t.z), L = LINES[t.L[0][0]]; c.fillStyle = '#fff'; c.strokeStyle = L.col; c.lineWidth = 3; c.beginPath(); c.arc(a, b, r, 0, 7); c.fill(); c.stroke(); if (s > .055) { c.font = '700 11.5px ui-rounded,"Segoe UI",system-ui,sans-serif'; c.textAlign = 'left'; c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.92)'; c.strokeText(t.n, a + 10, b); c.fillStyle = '#1d2430'; c.fillText(t.n, a + 10, b); c.textAlign = 'center'; } } };
   M.pick = (mx, my, toS, s) => { if (s < .022) return null; let w = null, m = 11; for (const t of ST) { const [a, b] = toS(t.x, t.z), d = Math.hypot(a - mx, b - my); if (d < m) { m = d; w = t; } } if (!w) return null; const e = entrances(w)[0]; return { s: w, n: w.n + ' metro bekati', at: [e.x + e.s * 14, e.z + e.c * 14, e.a] }; };
-  M.at = at; M.eta = eta; M.hallOf = hall; M.pose = pose; M.entrances = entrances; M.scn = scn; M.place = (li, j, end = -1) => { M.on = true; place(LINES[li], j, end); M.hall = hall(LINES[li], j); document.body.classList.add('metro'); }; M.free = free; { const old = tash.extra; tash.extra = (x, y, z, h) => { const a = M.hit(x, y, z, h), b = old ? old(x, y, z, h) : null; return a === null || a === undefined ? b : b === null ? a : Math.max(a, b); }; } M.info = () => ({ tr: M.tr && { ...M.tr.now, L: 0 }, x: M.x, z: M.z, j: M.j, under: M.under, trains: trains.length }); return M;
+  M.at = at; M.eta = eta; M.hallOf = hall; M.pose = pose; M.entrances = entrances; M.scn = scn;
+  /* where I am, in five numbers: place in the frame of the platform or the car, direction, clock, and which platform or car */
+  M.mine = () => { const T = M.tr; return [M.x, M.z, walk.yaw - (M.hd || 0), M.t, M.L.li + 8 * (M.j + 64 * (T ? 1 + T.c + 4 * T.k : 0))]; };
+  const spot = e => { const li = e & 7, r = e >> 3, w = r >> 6; return { L: LINES[li], j: r & 63, k: w ? (w - 1) >> 2 : -1, c: w ? (w - 1) & 3 : 0 }; };
+  M.spotOf = spot;
+  /* a friend seen from here: [x, y, z, heading of his frame] in the scene that is drawn now, or null */
+  M.friend = (e, x, z) => {
+    const q = spot(e), L = q.L; if (!M.on || M.L !== L || q.j >= L.n) return null; let F, under, zl, y = 0;
+    if (q.k >= 0) { const t = at(L, q.k, M.t); if (t.off) return null; zl = t.z + t.d * (q.c - 1.5) * CAR; under = !open(L, zl); if (under !== M.under || Math.abs(zl - (M.tr ? M.tr.now.z : M.z)) > 700) return null; if (under) F = [-t.d * TR0, 0, zl - base, t.d > 0 ? 0 : PI]; else { const X = -t.d * track(L, zl), a = pose(L, zl - 13, X, [0, 0, 0, 0]), b = pose(L, zl + 13, X, [0, 0, 0, 0]); F = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2.4, (a[2] + b[2]) / 2, Math.atan2(b[0] - a[0], b[2] - a[2]) + (t.d > 0 ? 0 : PI)]; } }
+    else { zl = z; under = !L.el[q.j]; if (under !== M.under || Math.abs(zl - (M.tr ? M.tr.now.z : M.z)) > 700) return null; y = stairs(z - L.S[q.j], L.el[q.j]); if (under) F = [0, 0, -base, 0]; else { const h = hall(L, q.j); F = [h.o[0] - Math.sin(h.h) * L.S[q.j], h.y, h.o[2] - Math.cos(h.h) * L.S[q.j], h.h]; } }
+    const c = Math.cos(F[3]), s = Math.sin(F[3]); return [F[0] + c * x + s * z, F[1] + y, F[2] - s * x + c * z, F[3]];
+  };
+  /* straight to a friend's platform or into his car */
+  M.join = (e, x, z, t0) => fade(() => {
+    const q = spot(e); M.on = true; M.end = 0; M.t = t0(); place(q.L, q.j, -1); M.hall = hall(q.L, q.j); document.body.classList.add('metro'); hudT = 0; const t = q.k >= 0 ? at(q.L, q.k, M.t) : null;
+    if (t && !t.off) { M.tr = { k: q.k, d: t.d, now: t, c: q.c }; M.j = t.j; M.under = !open(q.L, t.z + t.d * (q.c - 1.5) * CAR); for (const d of [1.6, -1.6, 3, -3, 0]) if (Math.abs(x) < 1.3 && free(x, z + d)) { M.x = x; M.z = z + d; break; } else { M.x = 0; M.z = z; } } else if (q.k < 0) for (const d of [2.6, -2.6, 4.5, -4.5, 0]) if (Math.abs(x) < 10 && free(x, z + d)) { M.x = x; M.z = z + d; break; }
+    if (M.L.el[M.j]) shade.x = 1e9;
+  });
+  M.place = (li, j, end = -1) => { M.on = true; place(LINES[li], j, end); M.hall = hall(LINES[li], j); document.body.classList.add('metro'); }; M.free = free; { const old = tash.extra; tash.extra = (x, y, z, h) => { const a = M.hit(x, y, z, h), b = old ? old(x, y, z, h) : null; return a === null || a === undefined ? b : b === null ? a : Math.max(a, b); }; } M.info = () => ({ tr: M.tr && { ...M.tr.now, L: 0 }, x: M.x, z: M.z, j: M.j, under: M.under, trains: trains.length }); return M;
 })();

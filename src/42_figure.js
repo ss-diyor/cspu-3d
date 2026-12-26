@@ -84,7 +84,7 @@ const figures = (() => {
     const q = { ll: 0, lr: 0, kl: 0, kr: 0, al: 0, ar: 0, el: 0, er: 0, zl: .06, zr: .06, sp: .04, tx: 0, ty: 0, rx: 0, ry: 0, y: null, hd: pitch };
     if (mode === 'walk') { q.ll = -s * a; q.lr = s * a; q.kl = (.08 + Math.max(0, c) * (.75 + .85 * run)) * w; q.kr = (.08 + Math.max(0, -c) * (.75 + .85 * run)) * w; q.al = s * a * .95; q.ar = -s * a * .95; q.el = q.er = -(.12 + (.25 + 1.15 * run) * w); q.tx = (.03 + .17 * run) * w; q.ty = s * .13 * w; q.zl = q.zr = .07 + br; q.sp = .03; }
     else if (mode === 'air') { q.ll = -.75; q.kl = 1.05; q.lr = .15; q.kr = .55; q.al = -.5; q.ar = .35; q.zl = q.zr = .55; q.el = q.er = -.5; q.tx = .08; }
-    else if (mode === 'sit') { q.ll = q.lr = -1.42; q.kl = q.kr = 1.3; q.sp = .16; q.al = q.ar = -1.02; q.el = q.er = -.32; q.zl = q.zr = -.04; q.y = 0; }
+    else if (mode === 'sit' || mode === 'rest') { q.ll = q.lr = -1.42; q.kl = q.kr = 1.3; q.sp = .16; q.al = q.ar = -1.02; q.el = q.er = -.32; q.zl = q.zr = -.04; q.y = 0; if (mode === 'rest') { q.al = q.ar = -.42 + br; q.el = q.er = -.72; q.zl = q.zr = -.02; } }
     else if (mode === 'fall') { const e = Math.sin(f.t * 5) * .05; q.rx = 1.45; q.y = 1.5; q.ll = .18 + e; q.lr = .18 - e; q.kl = q.kr = .75; q.sp = .36; q.al = q.ar = -.55 + e; q.zl = q.zr = 1.35; q.el = q.er = -1.0; q.hd = -.75; }
     else { const e = Math.sin(f.t * 1.7) * .1; q.y = HIP + .35; q.ll = -.32 + e; q.lr = -.2 - e; q.kl = .45; q.kr = .35; q.al = q.ar = -2.75; q.el = q.er = -.25; q.zl = q.zr = .2; }
     const e = f.mode ? Math.min(1, (mode === 'walk' && f.mode === 'walk' ? 24 : 9) * dt) : 1; f.mode = mode; const S = f.q || (f.q = { ...q, y: HIP }); if (q.y === null) q.y = NaN;
@@ -92,7 +92,13 @@ const figures = (() => {
     /* the lower foot stands on the ground */
     const ex = (l, k) => LT * Math.cos(l) + LS * Math.cos(l + k) + Math.max(0, Math.sin(l + k)) * 1.5 * U, y = Number.isNaN(q.y) ? Math.max(ex(S.ll, S.kl), ex(S.lr, S.kr)) + (mode === 'air' ? .1 : Math.abs(c) * .14 * run * w) : q.y; S.y += (y - S.y) * (mode === 'walk' ? Math.min(1, e * 1.6) : e);
     r.position.y = S.y; r.rotation.x = S.rx; B.torso.rotation.set(S.tx, S.ty, 0); B.torso.scale.y = 1 + br * .15; B.head.rotation.set(S.hd - S.tx, -S.ty + f.look, 0, 'YXZ'); B.legl.rotation.set(S.ll, 0, S.sp); B.legr.rotation.set(S.lr, 0, -S.sp); B.shinl.rotation.x = S.kl; B.shinr.rotation.x = S.kr;
-    B.arml.rotation.set(S.al, 0, S.zl); B.armr.rotation.set(S.ar, 0, -S.zr); B.forel.rotation.x = S.el; B.forer.rotation.x = S.er; B.skirt.rotation.x = mode === 'sit' ? -.75 : (S.ll + S.lr) * .4; B.skirt.scale.z = 1 + Math.min(.5, Math.abs(S.ll - S.lr) * .3); f.sh.visible = mode === 'walk';
+    B.arml.rotation.set(S.al, 0, S.zl); B.armr.rotation.set(S.ar, 0, -S.zr); B.forel.rotation.x = S.el; B.forer.rotation.x = S.er; B.skirt.rotation.x = mode === 'sit' || mode === 'rest' ? -.75 : (S.ll + S.lr) * .4; B.skirt.scale.z = 1 + Math.min(.5, Math.abs(S.ll - S.lr) * .3); f.sh.visible = mode === 'walk';
+    if (f.wave > 0) { f.wave -= dt; const k = Math.max(0, Math.min(1, f.wave * 4, (2.4 - f.wave) * 5)); B.armr.rotation.x += (-2.75 - B.armr.rotation.x) * k; B.armr.rotation.z += (-.32 - B.armr.rotation.z) * k; B.forer.rotation.x += (-.25 - B.forer.rotation.x) * k; B.forer.rotation.z = Math.sin(f.t * 11) * .55 * k; } else B.forer.rotation.z = 0;
   }
-  return { list: LIST.map(l => l.n), make, pose, HIP };
+  /* on foot at a place: `yaw` is where the person looks; walking sideways turns the body, the head stays */
+  function stand(f, x, y, z, yaw, vel, dir, air, look, dt) {
+    const go = vel > .5, d = go && dir !== undefined ? Math.atan2(Math.sin(dir - yaw), Math.cos(dir - yaw)) : 0, back = Math.abs(d) > 1.93, want = Math.max(-1.1, Math.min(1.1, back ? Math.atan2(Math.sin(d + PI), Math.cos(d + PI)) : d)); f.turn = (f.turn || 0) + (want - (f.turn || 0)) * Math.min(1, 9 * dt); f.look = -f.turn * .85;
+    f.g.position.set(x, y, z); f.g.rotation.set(0, yaw + f.turn, 0); pose(f, air ? 'air' : 'walk', go ? back ? -vel : vel : 0, dt, -Math.max(-.9, Math.min(.9, look))); f.sh.material.opacity = .2 + .3 * SKYU.uD.value;
+  }
+  return { list: LIST.map(l => l.n), make, pose, stand, HIP };
 })();
