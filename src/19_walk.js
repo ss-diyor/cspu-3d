@@ -12,7 +12,7 @@ for (let i = 0; i < NB; i++) {
 }
 COL.length = 0;
 const STAMP = new Uint32Array(NB), HH = [[BK, HASH], [BF, HASHF]]; let stampN = 1;
-const PR = 0.55, PH = 3.4, EYE = 3.2, STEP = 0.95;
+let PR = 0.55; const PH = 3.4, EYE = 3.2, STEP = 0.95;
 /* height of the roof over a point, counted like everything else from the ground there; 0 without a roof */
 const hipY = (h, x, z) => { const dx = x - h[0], dz = z - h[1], a = h[4] - Math.abs(dx * h[2] - dz * h[3]), b = h[5] - Math.abs(dx * h[3] + dz * h[2]); return a < 0 || b < 0 ? -1e9 : h[6] + h[7] * Math.min(a, b); };
 function roofY(x, z) { let t = -1e9; for (const h of HIPS) if (Math.abs(x - h[0]) < 110 && Math.abs(z - h[1]) < 110) t = Math.max(t, hipY(h, x, z)); for (const b of BLD_AT(x, z)) if (b.hip) t = Math.max(t, hipY(b.hip, x, z)); else if (b.flat && nearBox(b, x, z, 0) && inPoly(x, z, b.P)) t = Math.max(t, b.flat); return t < -1e8 ? 0 : t - HT(x, z); }
