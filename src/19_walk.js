@@ -39,12 +39,20 @@ const SPAWN = { x: 0, y: 0.5, z: 76, yaw: 0 };
 function walkReset() { metro.quit(); missions.quit(); drive.home(); walk.p.set(SPAWN.x, SPAWN.y, SPAWN.z); walk.vy = 0; walk.yaw = SPAWN.yaw; walk.pitch = -0.05; }
 /* water is crossed only where a road or a path runs over it */
 const inWater = (x, z) => WATER_AT(x, z).some(w => nearBox(w, x, z, 0) && inPoly(x, z, w.P)) && !ROADS_AT(x, z).some(r => nearBox(r, x, z, r.w) && segDist(x, z, r.P) < r.w / 2 + 1);
+/* ditches, brooks and canals up to 20 m wide are shallow: people and vehicles go through them. Rivers and lakes are deep: there you swim, and vehicles need a bridge */
+const WADE = 40, narrow = w => w.nar ?? (() => { const P = w.P, n = P.length; let A = 0, L = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); } { A = Math.abs(A) / 2; const D = L * L / 16 - A; w.wide = D > 0 ? L / 4 - Math.sqrt(D) : Math.sqrt(A); } w.C = [...P, P[0]]; return w.nar = w.wide <= WADE; })();
+const inDeep = (x, z) => { let wet = false; for (const w of WATER_AT(x, z)) if (!narrow(w) && nearBox(w, x, z, 0) && inPoly(x, z, w.P)) { wet = true; break; } return wet && inWater(x, z); };
+const SWIM = 2.3; let swimmer = false;        // only somebody on foot sinks in deep water
+{ let lx = NaN, lz = NaN, ls = false, lv = 0; FORD = (x, z) => {
+  if (x === lx && z === lz && ls === swimmer) return lv; lx = x; lz = z; ls = swimmer; lv = 0; for (const w of WATER_AT(x, z)) if (nearBox(w, x, z, 0) && (narrow(w) || swimmer) && inPoly(x, z, w.P)) lv = Math.max(lv, Math.min(w.nar ? .55 + Math.min(.4, w.wide * .02) : SWIM, segDist(x, z, w.C) * (w.nar ? .42 : .7)));
+  if (lv > 0 && !((deckAt(x, z) ?? 0) > 1.6)) for (const r of ROADS_AT(x, z)) if (nearBox(r, x, z, r.w)) { const d = segDist(x, z, r.P) - r.w / 2 - 1; if (d < 2.4) lv = Math.min(lv, Math.max(0, d * .42)); } return lv;
+}; }
 function tryMove(dx, dz) {
   const p = walk.p, nx = p.x + dx, nz = p.z + dz, d0 = deckAt(p.x, p.z, p.y), d1 = deckAt(nx, nz, p.y), py = p.y > .05 && (d0 !== null || d1 !== null || uni.on(p.x, p.z)) ? Math.max(0, p.y + HT(p.x, p.z) - HT(nx, nz)) : p.y;   // on a bridge the ground below does not count
-  if (d0 !== null && d1 === null && Math.abs(p.y - d0) < 2 && py > 2.5) return false; if (py < 2.4 && inWater(nx, nz) && hitTop(nx, Math.max(0, py - 1.05), nz, 1.05 + STEP) === null) return false; if (py < 0.5 && py > -.5 && inWater(nx, nz) || traffic.hit(nx, nz, py) || drive.hit(nx, nz, py)) return false;
+  if (d0 !== null && d1 === null && Math.abs(p.y - d0) < 2 && py > 2.5) return false; if (traffic.hit(nx, nz, py) || drive.hit(nx, nz, py)) return false;
   const top = hitTop(nx, py, nz);
   if (top === null) { p.x = nx; p.z = nz; p.y = py; return true; }
-  if (top - py <= STEP + (deckSolid ? .6 : 0) && (walk.ground || walk.vy > -7) && hitTop(nx, top, nz) === null) { p.x = nx; p.z = nz; p.y = top; return true; }
+  if (top - py <= STEP + (deckSolid ? .6 : 0) + (walk.swim ? 3.4 : 0) && (walk.ground || walk.vy > -7) && hitTop(nx, top, nz) === null) { p.x = nx; p.z = nz; p.y = top; return true; }
   return false;
 }
 function walkTick(dt) {
@@ -58,7 +66,7 @@ function walkTick(dt) {
   if (k.has('KeyA') || k.has('ArrowLeft')) r -= 1;
   f += -walk.joy.y; r += walk.joy.x;
   const len = Math.hypot(f, r); if (len > 1) { f /= len; r /= len; }
-  const speed = (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > 0.92) ? 19 : 8;
+  swimmer = true; { const d = p.y < -.08 ? FORD(p.x, p.z) : 0; walk.swim = d > 1.5 && p.y < -1.3; walk.wade = !walk.swim && walk.ground ? d : 0; } const speed = walk.swim ? (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > .92 ? 8.5 : 5.5) : (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > 0.92 ? 19 : 8) * (walk.wade ? 1 - .45 * Math.min(1, walk.wade) : 1);
   const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
   let dx = (-sy * f + cy * r) * speed * dt, dz = (-cy * f - sy * r) * speed * dt;
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.3));
@@ -77,12 +85,12 @@ function walkTick(dt) {
     if (hitTop(p.x, p.y + dy, p.z) !== null) walk.vy = 0; else p.y += dy;
   }
   if (!inPoly(p.x, p.z, LIMIT)) { p.x = walk.ok[0]; p.z = walk.ok[1]; walk.edge = 2.5; } else { walk.ok = [p.x, p.z]; walk.edge = Math.max(0, (walk.edge || 0) - dt); }
-  if (walk.ground && p.y < .05 && inWater(p.x, p.z)) walk.wetT = (walk.wetT || 0) + dt; else { walk.wetT = 0; if (walk.ground) walk.dry = [p.x, p.y + .1, p.z]; }
+  swimmer = false;
   const moving = len > 0.05 && walk.ground;
   walk.bob = moving ? walk.bob + dt * speed * 1.3 : walk.bob * 0.9;
-  camera.position.set(p.x, p.y + EYE + Math.sin(walk.bob) * 0.07, p.z);
+  camera.position.set(p.x, p.y + EYE + (walk.swim ? Math.sin(performance.now() / 700) * .09 : Math.sin(walk.bob) * 0.07), p.z); if (walk.swim !== walk.swam) { walk.swam = walk.swim; if (walk.swim) audio.splash(); }
   camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
-  if ((walk.t += dt) > 0.25) { walk.t = 0; document.getElementById('wkWhere').textContent = walk.edge > 0 ? 'Xarita chegarasi' : whereAmI(); if (walk.wetT > .7 && walk.dry) { p.set(...walk.dry); walk.vy = 0; walk.wetT = 0; const m = document.getElementById('navMsg'); m.textContent = 'Suvga tushib ketdingiz, qirgʻoqqa qaytdingiz'; m.classList.add('show'); setTimeout(() => m.classList.remove('show'), 2600); } mood(insideMain() || (insideSchool(walk.p.x, walk.p.y, walk.p.z) || uni.inside(walk.p.x, walk.p.y, walk.p.z)) && !(drive.on && drive.v.air) ? 'in' : 'walk'); }
+  if ((walk.t += dt) > 0.25) { walk.t = 0; document.getElementById('wkWhere').textContent = walk.edge > 0 ? 'Xarita chegarasi' : whereAmI(); mood(insideMain() || (insideSchool(walk.p.x, walk.p.y, walk.p.z) || uni.inside(walk.p.x, walk.p.y, walk.p.z)) && !(drive.on && drive.v.air) ? 'in' : 'walk'); }
   drawMap(); navTick();
 }
 /* you can walk everywhere the map file covers, a little beyond its edge */

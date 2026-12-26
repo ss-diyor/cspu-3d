@@ -40,7 +40,7 @@ const net = (() => {
     if (drive.on) { const o = drive.v, g = o.g; if (o.pax) { const [e, f, b] = buses.mine(); if (b) EU.setFromQuaternion(b.quaternion, 'YXZ'); else EU.set(0, o.h, 0); return [BUS, R2(o.x), b ? R2(b.position.y) : R2(o.y + HT(o.x, o.z)), R2(o.z), +EU.x.toFixed(3), +EU.y.toFixed(3), +EU.z.toFixed(3), R2(o.v), e, f]; }
       if (o === para) { EU.set(-o.th, o.h, o.ph); return [VEH.indexOf(o), R2(o.x), R2(o.y + HT(o.x, o.z)), R2(o.z), R2(EU.x), R2(EU.y), R2(EU.z), R2(o.v), o.open ? 1 : 0, 0]; }
       EU.setFromQuaternion(g.quaternion, 'YXZ'); return [VEH.indexOf(o), R2(g.position.x), R2(g.position.y), R2(g.position.z), +EU.x.toFixed(3), +EU.y.toFixed(3), +EU.z.toFixed(3), R2(o.v), R2(o.air ? o.rpm || 0 : o.st || 0), o.siren ? 1 : o.gk !== undefined ? (o.gk > .5 ? 1 : 0) : 0]; }
-    return [-1, R2(p.x), R2(p.y + HT(p.x, p.z)), R2(p.z), R2(walk.pitch), +(walk.yaw % (2 * PI)).toFixed(3), 0, 0, airT > .12 ? 1 : 0, 0];
+    return [-1, R2(p.x), R2(p.y + HT(p.x, p.z)), R2(p.z), R2(walk.pitch), +(walk.yaw % (2 * PI)).toFixed(3), 0, 0, walk.swim ? 2 : airT > .12 ? 1 : 0, 0];
   }
   /* ten times a second while a friend is near, less often when all are far away, nothing while alone */
   function send() {

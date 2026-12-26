@@ -12,7 +12,7 @@ const gun = (() => {
   { const D = drive.kit.S('#1b1d1f', .5, .6), z = (r0, r1, l, z0, n = 14) => new THREE.CylinderGeometry(r1, r0, l, n).rotateX(PI / 2).translate(0, 0, z0 + l / 2), L = [new THREE.BoxGeometry(.3, .34, 1.05).translate(0, 0, .55), z(.115, .115, 1.15, 1.0), z(.06, .055, 1.2, 2.1), z(.095, .095, .42, 3.3), new THREE.BoxGeometry(.42, .4, .55).translate(-.42, -.06, .5), new THREE.BoxGeometry(.2, .08, .3).translate(-.2, .1, .5)]; for (let i = 0; i < 5; i++) L.push(z(.15, .15, .07, 1.1 + i * .21, 14)); for (const x of [-.1, .1]) L.push(new THREE.BoxGeometry(.03, .1, .24).translate(x, 0, 3.5)); drive.kit.add(arm, mergeGeometries(L.map(g => g.index ? g.toNonIndexed() : g)), D); }
 
   /* --- what a bullet meets on its way --- */
-  const face = (x, yw, z) => { const y = yw - HT(x, z); if (y <= Math.min(0, groundAt(x, z, y)) + .02) return inWater(x, z) && y > -1.5 ? 3 : 1; if (y > 130) return 0; return hitTop(x, y - .06, z, .12) !== null ? 2 : 0; };
+  const face = (x, yw, z) => { const y = yw - HT(x, z), g = Math.min(0, groundAt(x, z, y)); if (y <= .02 && (g > -1.2 && g < 0 || y <= g + .02) && (g < 0 || y > -1.5) && inWater(x, z)) return 3; if (y <= g + .02) return 1; if (y > 130) return 0; return hitTop(x, y - .06, z, .12) !== null ? 2 : 0; };
   function ray(p, d, far = RANGE) {
     let s = .4, was = 0, hit = null; const X = q => p.x + d.x * q, Y = q => p.y + d.y * q, Z = q => p.z + d.z * q, thin = PR;
     let end = far, obj = null; /* vehicles and targets first: simple boxes and discs */
@@ -46,6 +46,8 @@ const gun = (() => {
     const i = mi++ % NM, s = h.k === 'yer' ? .75 : .5; marks.setMatrixAt(i, _m.compose(_p.set(h.x - BX.x + n.x * .035, h.y + n.y * .035, h.z - BX.z + n.z * .035), _q.setFromUnitVectors(Zp, n), _s.set(s, s, s))); marks.count = Math.min(NM, mi); marks.instanceMatrix.needsUpdate = true; marks.visible = true;
   }
   const Zp = new V3(0, 0, 1), A = new V3(), B = new V3(), C = new V3(), qa = new THREE.Quaternion();
+  /* drops from the wheels in shallow water, and from the legs of whoever wades */
+  let sprayT = 0; M.spray = (v, sp, d, dt) => { if ((sprayT -= dt) > 0 || sp < 2.5) return; sprayT = .045; near(v.x, v.z); const s = Math.sin(v.h), c = Math.cos(v.h), k = Math.min(1, sp / 22), L = v.len ? v.len * .3 : .3, W = v.w ? v.w * .42 : .3, up = Math.sign(v.v || 1); for (const f of v.len ? [L, -L] : [0]) for (const l of [W, -W]) for (let i = 0; i < (v.len ? 1 + Math.round(k * 3) : 1); i++) { const x = v.x + s * f + c * l, z = v.z + c * f - s * l; bit(x, HT(x, z) + .12, z, [c * Math.sign(l) * (1 + 5 * k) + s * sp * .25 * up + R(1.2), 1.5 + (2 + 7 * k) * Math.random(), -s * Math.sign(l) * (1 + 5 * k) + c * sp * .25 * up + R(1.2)], .3 + Math.random() * .35, 17, WATER, .36); } };
   /* one shot from the muzzle of `a` (my barrel or the copy of a friend's) */
   function shoot(a, mine) {
     a.updateWorldMatrix(true, false); A.copy(tip).applyMatrix4(a.matrixWorld); B.set(0, 0, 1).transformDirection(a.matrixWorld); B.x += R(.005); B.y += R(.005); B.z += R(.005); B.normalize(); near(A.x, A.z); idle = 0; const h = ray(A, B), L = h ? h.s : RANGE; TR.push({ x: A.x - BX.x, y: A.y, z: A.z - BX.z, d: B.clone(), s: 0, L, h }); if (TR.length > NT) TR.shift();
@@ -66,7 +68,7 @@ const gun = (() => {
   { const e0 = o.enter, x0 = o.exit; o.enter = () => { e0 && e0(); document.body.classList.add('gun'); M.t = 0; near(o.x, o.z); }; o.exit = () => { x0 && x0(); document.body.classList.remove('gun'); down = M.on = false; flash.visible = false; }; }
   M.trigger = v => down = v;
   M.tick = dt => {
-    if (dt <= 0) return; if (M.mine()) {
+    if (dt <= 0) return; if (walk.on && !drive.on && (walk.wade > .1 || walk.swim)) { const v = Math.hypot(...(traffic.me || [0, 0])); if (v > 2.5) M.spray({ x: walk.p.x, z: walk.p.z, h: walk.yaw, v: 1 }, v * .6, walk.wade, dt * .5); } if (M.mine()) {
       /* where the cross points: the first thing behind my own vehicle */
       camera.updateMatrixWorld(); camera.getWorldDirection(D); P.copy(camera.position); P.y += HT(walk.p.x, walk.p.z); const skip = drive.cam ? 5 : Math.hypot(P.x - o.x, P.z - o.z) + 9; if ((at -= dt) < 0) { at = .08; A.copy(P).addScaledVector(D, skip); const h = ray(A, D); dist = h ? Math.max(skip + h.s, skip + 4) : RANGE; } A.copy(P).addScaledVector(D, dist);
       o.g.updateMatrixWorld(true); C.copy(A).applyMatrix4(IM.copy(o.b.matrixWorld).invert()); C.x -= PIV[0]; C.y -= PIV[1]; C.z -= PIV[2]; M.yaw = turn(M.yaw, Math.atan2(C.x, C.z), 3.6 * dt); M.pitch += cl(cl(Math.atan2(C.y, Math.hypot(C.x, C.z)), -.24, .85) - M.pitch, -2.4 * dt, 2.4 * dt);

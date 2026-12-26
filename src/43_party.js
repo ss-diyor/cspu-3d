@@ -13,14 +13,14 @@ const party = (() => {
   const car0 = (x, z, y) => { const c = traffic.at(x, z, y); return c ? y < (traffic.TYPES[c.ty].high || [3.1, 3.8, 5.8][c.ty] || 4) + .7 : drive.parked.some(o => y < o.y + (o.high || 3.4) + .5 && drive.inBox(o, x, z, .4)); };
   /* the camera moves back from the head until something is in the way */
   function behind(dt) {
-    const p = walk.p, y = walk.yaw, a = cl(walk.pitch, -1.25, 1.1), h = HT(p.x, p.z), top = p.y + 4.1, L = 8.6; Q.set(Math.sin(y) * Math.cos(a), -Math.sin(a), Math.cos(y) * Math.cos(a)); let r = L;
+    const p = walk.p, y = walk.yaw, a = cl(walk.pitch, -1.25, 1.1), h = HT(p.x, p.z), top = p.y + (walk.swim ? 4.9 : 4.1), L = 8.6; Q.set(Math.sin(y) * Math.cos(a), -Math.sin(a), Math.cos(y) * Math.cos(a)); let r = L;
     for (let q = .5; q < L; q += .35) { const X = p.x + Q.x * q, Z = p.z + Q.z * q, Y = top + Q.y * q + h - HT(X, Z); if (Y < .4 + Math.min(0, groundAt(X, Z, Y)) || hitTop(X, Y - .35, Z, .7) !== null || Y < 7 && car0(X, Z, Y)) { r = Math.max(.4, q - .55); break; } }
     R = r < R ? r : R + (r - R) * Math.min(1, 6 * dt); camera.position.set(p.x + Q.x * R, top + Q.y * R, p.z + Q.z * R); camera.rotation.set(a, y, 0, 'YXZ');
   }
   /* after my own step, before the picture */
   P.frame = dt => {
     if (!me && !(tp || drive.on || net.on)) return; dress(); const p = walk.p, d = Math.hypot(p.x - px, p.z - pz) / Math.max(dt, .001); if (d > .3) dir = Math.atan2(p.x - px, p.z - pz); px = p.x; pz = p.z; vel += ((d > 200 ? 0 : d) - vel) * Math.min(1, 12 * dt); airT = walk.ground ? 0 : airT + dt;
-    const show = tp && !drive.on && !metro.on; if (show) { behind(dt); me.g.visible = R > 1.5; if (me.g.visible) figures.stand(me, p.x, p.y + HT(p.x, p.z), p.z, walk.yaw + PI, vel, dir, airT > .12, walk.pitch, dt); } else { me.g.visible = false; R = 0; }
+    const show = tp && !drive.on && !metro.on; if (show) { behind(dt); me.g.visible = R > 1.5; if (me.g.visible) figures.stand(me, p.x, p.y + HT(p.x, p.z), p.z, walk.yaw + PI, vel, dir, walk.swim ? 2 : airT > .12, walk.pitch, dt); } else { me.g.visible = false; R = 0; }
     const o = drive.on ? drive.v : null; if (o && o.man && o !== para && o.rider.visible) figures.pose(o.man, 'sit', 0, dt);
     if (o === para) { for (const q of soft) q.visible = false; para.man.g.visible = !drive.cam; if (!drive.cam) figures.pose(para.man, para.open ? 'hang' : 'fall', 0, dt); } else if (para.man) para.man.g.visible = false;
   };

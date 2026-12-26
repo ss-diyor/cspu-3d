@@ -42,7 +42,7 @@ const route = (() => {
   }
   /* legs → evenly spaced points in the right-hand lane, corners rounded */
   /* the last metres from the street to the place itself, when a vehicle can go there in a straight line */
-  function tail(x, z, X, Z) { const L = Math.hypot(X - x, Z - z), o = []; if (L > 170 || L < 14) return o; let ok = true; gates.skip = true; for (let s = 2; s < L - 3 && ok; s += 2) { const a = x + (X - x) * s / L, b = z + (Z - z) * s / L; if (inWater(a, b) || hitTop(a, groundAt(a, b) + .5, b, 2.4) !== null) { ok = s > 40 && L - s < 24; break; } o.push([a, b]); } gates.skip = false; return ok ? o : []; }
+  function tail(x, z, X, Z) { const L = Math.hypot(X - x, Z - z), o = []; if (L > 170 || L < 14) return o; let ok = true; gates.skip = true; for (let s = 2; s < L - 3 && ok; s += 2) { const a = x + (X - x) * s / L, b = z + (Z - z) * s / L; if (inDeep(a, b) || hitTop(a, groundAt(a, b) + .5, b, 2.4) !== null) { ok = s > 40 && L - s < 24; break; } o.push([a, b]); } gates.skip = false; return ok ? o : []; }
   function lay(legs, X1, Z1) {
     const Q = [], marks = []; let len = 0; const lane = r => r.one ? r.w * .2 : r.w > 20 ? r.w * .34 : r.w * .23;
     for (const [i, a, b, v] of legs) { const r = E[i], d = b >= a ? 1 : -1, n = Math.max(1, Math.round(Math.abs(b - a) / STEP)), o = lane(r); for (let k = 0; k < n; k++) { const [x, z, tx, tz] = at(r, a + (b - a) * (k + .5) / n); Q.push([x - tz * d * o, z + tx * d * o, r]); } if (v !== undefined && ADJ[v].length > 2) marks.push(Q.length); }
