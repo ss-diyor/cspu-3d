@@ -85,6 +85,7 @@ void surface(inout vec3 col, int c) {
   vec3 n = normalize(vWN); vec2 uv; bool up = abs(n.y) > .7;
   if (up) uv = vWP.xz; else { vec2 t = normalize(vec2(-n.z, n.x)); uv = vec2(dot(vWP.xz, t), vWP.y); }
   vec4 a = texture2D(uN, uv * .43), b = texture2D(uN, uv * .083 + .37), e = texture2D(uN, uv * .017 + .71), s = texture2D(uN, vec2(uv.x * .16, uv.y * .012));
+  if (c == 16) { sR = .28; sM = .75; return; } if (c == 17) { sR = .4; return; }          // bright metal, glowing parts
   float far = 1. / (1. + length(vViewPosition) * .012);
   if (c == 1 && uO.x == 0. && vWP.z < 18.5 && inMain(vWP)) { col = vec3(.74, .70, .62) * (.96 + .06 * b.g); sR = .8; return; }   // plaster on the inside of the main building
   if (c == 1 && uO.x != 0. && vWP.y - SCY > 1.1 && vWP.y - SCY < 19.3 && inSch(vWP + uO)) { col = vec3(.80, .78, .74) * (.97 + .05 * b.g); sR = .8; return; }
@@ -125,7 +126,7 @@ function realize(m, cls, extra) {
       vWP = (wm * vec4(transformed, 1.)).xyz; { mat3 q = mat3(wm); vWN = q * (objectNormal / vec3(dot(q[0], q[0]), dot(q[1], q[1]), dot(q[2], q[2]))); } vCls = ${cls === 'attr' ? 'aC' : Number(cls).toFixed(1)};`);
     sh.fragmentShader = SURF_VARY + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NIGHT_FUN + SURF_FUN.replace('void surface', (extra && extra.fhead || '') + 'void surface'))
       .replace('#include <color_fragment>', `#include <color_fragment>\n ${extra && extra.frag || 'surface(diffuseColor.rgb, int((vCls > 31.5 ? vCls - 32. : vCls) + .5));'}`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n vInd = vCls; totalEmissiveRadiance += nightGlow(diffuseColor.rgb, vWP, vWN.y);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n vInd = vCls; if (abs(vCls - (vCls > 31.5 ? 49. : 17.)) < .5) totalEmissiveRadiance += diffuseColor.rgb * 1.6; totalEmissiveRadiance += nightGlow(diffuseColor.rgb, vWP, vWN.y);')
       .replace('#include <roughnessmap_fragment>', extra && extra.keepR ? '#include <roughnessmap_fragment>' : 'float roughnessFactor = sR;').replace('#include <metalnessmap_fragment>', extra && extra.keepR ? '#include <metalnessmap_fragment>' : 'float metalnessFactor = sM;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = bumpN(normal, sH);' + (extra && extra.nrm || '')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + (extra && extra.tail || ''));
   };
@@ -143,20 +144,20 @@ const MATS = {};
 function mat(key) {
   if (MATS[key]) return MATS[key];
   let m;
-  if (key[0] === 'T') m = new THREE.MeshPhysicalMaterial({ color: key.slice(1), transparent: true, opacity: key === C.glassDrum ? 0.55 : key === C.glassWin ? 0.34 : key === 'T#2E4654' ? 0.46 : 0.22, roughness: 0.03, metalness: 0.0, specularIntensity: 1, ior: 1.6, depthWrite: false, envMapIntensity: 1.6 });
-  else if (key[0] === 'E') m = new THREE.MeshStandardMaterial({ color: key.slice(1), emissive: key.slice(1), emissiveIntensity: 1.6, roughness: 0.4 });
-  else if (key[0] === 'M') m = new THREE.MeshStandardMaterial({ color: key.slice(1), metalness: 0.75, roughness: 0.28 });
+  if (key === 'T') { m = new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.03, metalness: 0.0, specularIntensity: 1, ior: 1.6, depthWrite: false, envMapIntensity: 1.6 }); m.onBeforeCompile = sh => { sh.vertexShader = 'attribute float aC; varying float vOp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOp = aC;'); sh.fragmentShader = 'varying float vOp;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a *= vOp;'); }; m.customProgramCacheKey = () => 'glass'; }
   else m = realize(new THREE.MeshStandardMaterial({ color: '#ffffff', envMapIntensity: 1 }), 'attr');   // 'O': colour comes per brick
   return (MATS[key] = m);
 }
 
 /* ============================== instanced brick builder ==============================
    Bricks are grouped by floor layer, 80-stud chunk and level of detail, so far or hidden parts cost nothing. */
+/* one batch takes every colour: solid parts, bright metal (M) and glowing parts (E) share a material, all glass (T) another; the number that goes with each part is its class or, for glass, its opacity */
+const batchOf = (col, ind) => col[0] === '#' ? ['O', col, clsOf(col) + (ind ? 32 : 0)] : col[1] !== '#' ? [col, null, 0] : col[0] === 'T' ? ['T', col.slice(1), col === C.glassDrum ? .55 : col === C.glassWin ? .34 : col === 'T#2E4654' ? .46 : .22] : ['O', col.slice(1), (col[0] === 'M' ? 16 : 17) + (ind ? 32 : 0)];
 const LAYER_NAMES = ['ground', 'f1', 'f2', 'f3', 'f4', 'roof'];
 const LAYERS = {};
 for (const n of LAYER_NAMES) { const g = new THREE.Group(); g.name = n; scene.add(g); LAYERS[n] = { g, b: new Map() }; }
 const LOD_NEAR = 0, LOD_FINE = 1, LOD_STUD = 2, LOD_TRIM = 3, LOD_FAR = 4;    // always / interiors / studs / window trims / only when far
-const LOD_RANGE = [1e9, 230, 230, 560, 1e9], FAR_FROM = 230, CHUNK = 80;
+const LOD_RANGE = [1e9, 230, 230, 560, 1e9], FAR_FROM = 230, CELL = [200, 160, 160, 200, 260, 110];           // size of the squares of each level: large ones mean fewer drawing calls
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _q = new THREE.Quaternion(), _col = new THREE.Color();
 const YAX = new THREE.Vector3(0, 1, 0);
 const qAxis = (ax, a) => new THREE.Quaternion().setFromAxisAngle(ax === 'x' ? new THREE.Vector3(1, 0, 0) : ax === 'z' ? new THREE.Vector3(0, 0, 1) : YAX, a);
@@ -182,11 +183,11 @@ class F {
     _q.copy(this.q); if (ql) _q.multiply(ql);
     _m.compose(_p, _q, _s);
     if (!ql && !ghost && Math.max(sx, sy, sz) > 0.3) addCol(wx, wy - sy / 2, wz, sx / 2, wy + sy / 2, sz / 2, this.c, this.s);
-    const plain = col[0] === '#', lod = this.lod;
-    const key = `${kind}|${plain ? 'O' : col}|${lod}|${Math.floor(wx / CHUNK)},${Math.floor(wz / CHUNK)}`;
-    let a = this.L.b.get(key); if (!a) this.L.b.set(key, a = { m: [], c: plain ? [] : null, k: plain ? [] : null });
+    const [mk, hex, num] = batchOf(col, this.ind), lod = this.lod, CS = CELL[lod];
+    const key = `${kind}|${mk}|${lod}|${Math.floor(wx / CS)},${Math.floor(wz / CS)}`;
+    let a = this.L.b.get(key); if (!a) this.L.b.set(key, a = { m: [], c: hex ? [] : null, k: hex ? [] : null });
     const e = _m.elements; e[13] += this.up ?? HT(wx, wz); for (let i = 0; i < 16; i++) a.m.push(e[i]);   // y0 counts from the ground: the relief is added here
-    if (plain) { const c = linOf(col); a.c.push(c[0], c[1], c[2]); a.k.push(clsOf(col) + (this.ind ? 32 : 0)); }
+    if (hex) { const c = linOf(hex); a.c.push(c[0], c[1], c[2]); a.k.push(num); }
   }
   box(x0, y0, z0, x1, y1, z1, col, o) {
     this.add('box', col, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.max(0.01, x1 - x0), Math.max(0.01, y1 - y0), Math.max(0.01, z1 - z0), o && o.q, o && o.ghost);

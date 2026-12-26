@@ -18,7 +18,13 @@ function draw() {
 }
 /* if the device cannot keep up, lower the resolution step by step */
 let slow = 0;
-function watchSpeed(dt) { if (dt > 0.2) return; slow = slow * 0.97 + (dt > 0.034 ? 1 : 0) * 0.03; if (slow > 0.6 && tash.q > .5 && tash.live.size > 12) { tash.q *= .72; tash.again = true; slow = 0; } else if (slow > 0.6 && post.ao) { post.ao = false; grass.less(); slow = 0; } else if (slow > 0.6 && !post.low) { post.low = true; post.light(); if (sun.shadow.mapSize.x > 2048) { sun.shadow.mapSize.set(2048, 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shade.x = 1e9; } slow = 0; } else if (slow > 0.6 && pixelRatio > 0.75) { pixelRatio = Math.max(0.75, pixelRatio * 0.8); renderer.setPixelRatio(pixelRatio); resize(); slow = 0; } }
+function watchSpeed(dt) {
+  if (dt > .2) return; const k = tash.wait || pieces.wait ? .008 : .03; slow += ((dt > .034 ? 1 : 0) - slow) * k; if (slow < .6) return;      // while new squares are being built the pace says little
+  const ratio = v => { pixelRatio = v; renderer.setPixelRatio(v); resize(); };
+  if (pixelRatio > 1.01) ratio(1); else if (tash.q > .5 && tash.live.size > 12) { tash.q *= .72; tash.again = true; } else if (post.ao) { post.ao = false; grass.less(); }
+  else if (!post.low) { post.low = true; post.light(); if (sun.shadow.mapSize.x > 2048) { sun.shadow.mapSize.set(2048, 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } shade.x = 1e9; } }
+  else if (pixelRatio > .75) ratio(Math.max(.75, pixelRatio * .87)); else return; slow = 0;
+}
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h;

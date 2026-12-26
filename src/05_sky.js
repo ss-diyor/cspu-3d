@@ -46,6 +46,8 @@ const post = (() => {
       gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
     }` });
   const sA = quad(aoM), sB = quad(brM), sO = quad(outM), sz = new THREE.Vector2();
+  /* resolving the stencil together with the smoothed picture makes Direct3D wait for the card and copy it by hand, every frame; only colour and depth are needed afterwards */
+  { const gl = renderer.getContext(), blit = gl.blitFramebuffer; gl.blitFramebuffer = (a, b, c, d, e, f, g, h, mask, how) => blit.call(gl, a, b, c, d, e, f, g, h, mask & ~gl.STENCIL_BUFFER_BIT, how); }
   P.light = () => { main.samples = 2; main.dispose(); P.w = 0; };
   P.begin = () => { renderer.getDrawingBufferSize(sz); if (sz.x !== P.w || sz.y !== P.h) { P.w = sz.x; P.h = sz.y; main.setSize(P.w, P.h); half.setSize(Math.ceil(P.w / 2), Math.ceil(P.h / 2)); glow.forEach(g => g.setSize(Math.ceil(P.w / 6), Math.ceil(P.h / 6))); } renderer.setRenderTarget(main); };
   P.end = c => {

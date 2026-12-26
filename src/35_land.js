@@ -2,7 +2,10 @@
 {
   const PI = Math.PI, V2 = (x, y) => new THREE.Vector2(x, y), M = (c, k, o) => realize(new THREE.MeshStandardMaterial({ color: c, ...o }), k), wh = M('#e4e5e3', K.concrete), rd = M('#b3392f', K.metal), gl = M('#31475A', K.glass), st = M('#9aa2a8', K.metal);
   const cut = (x, z, r) => { const c = tash.cellAt(x, z); for (let i = 0; i < c.nr; i++) if (Math.hypot(tash.RX[c.r0 + i] - x, tash.RZ[c.r0 + i] - z) < r) tash.GONE.add(c.k * 65536 + i); c.p.forEach((p, i) => { if (Math.hypot(p.m[0] - x, p.m[1] - z) < r) tash.GONE.add(c.k * 65536 + c.nr + i); }); };
-  const put = (g, x, z) => { g.position.set(x, HT(x, z), z); g.updateMatrixWorld(true); for (const m of g.children) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; } scene.add(g); };
+  const put = (g, x, z) => {                             // parts of one material become one mesh; from another town the landmark is not drawn at all
+    const M = new Map(); for (const m of g.children) { m.updateMatrix(); const q = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix); for (const n in q.attributes) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); M.has(m.material) ? M.get(m.material).push(q) : M.set(m.material, [q]); }
+    g.clear(); for (const [m, l] of M) { const e = new THREE.Mesh(mergeGeometries(l), m); e.castShadow = e.receiveShadow = true; g.add(e); } g.position.set(x, HT(x, z), z); g.updateMatrixWorld(true); scene.add(g); FARC.push({ x, z, o: g, far: 26000, up: 20 });
+  };
   { /* 375 m: a trunk, three slanting legs, two round decks, a lattice mast */
     const X = 42547, Z = 35721, g = new THREE.Group(), add = (q, m) => { const e = new THREE.Mesh(q, m); g.add(e); return e; }; cut(X, Z, 95);
     add(new THREE.CylinderGeometry(62, 66, 9, 48).translate(0, 4.5, 0), wh); add(new THREE.CylinderGeometry(56, 56, 7, 48).translate(0, 12, 0), gl); add(new THREE.LatheGeometry([V2(16, 0), V2(12, 60), V2(9.5, 180), V2(8, 300), V2(6.4, 440), V2(5.4, 470)], 24), wh);

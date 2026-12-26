@@ -2,12 +2,13 @@
    The campus can be seen and turned as soon as it stands; Tashkent, the metro and the vehicles arrive while you look at it. */
 let tashAt = 0, lodAt = [1e9, 0, 0], LIFT = 0, VIEWY = 0; const ORGS = [[24000, 11000], [36000, 19000], [47000, 30000], [59000, 30000], [72000, 32000], [52000, 43000], [66000, 43000], [36000, 34000], [-30000, -26000], [-44000, -37000], [-56000, -49000], [-57000, -62000], [-75000, -65000], [-50000, -76000]];
 /* what is near enough to be drawn from this place */
-let dimAt = true;
+let dimAt = true; const farRides = [];                       // vehicles that are not drawn from far away
 function inView(c, flatY) {
   const dim = NIGHT.uNi.value < .03; if (dim !== dimAt || Math.hypot(c.x - lodAt[0], c.y - lodAt[1], c.z - lodAt[2]) > 6) {
     lodAt = [c.x, c.y, c.z]; dimAt = dim; let lowest = 1e9; for (let i = 0; i < 17; i++) { const a = i * 2.4, r = i * 330; lowest = Math.min(lowest, HT(c.x + Math.cos(a) * r, c.z + Math.sin(a) * r)); } const vy = Math.max(flatY, (c.y - lowest) * .8); VIEWY = vy;   // how far down one looks from here
-    for (const m of LODS) { const d = Math.hypot(c.x - m.x, flatY - 12, c.z - m.z) - CHUNK * 0.7; m.o.visible = m.lod === LOD_FAR ? d > FAR_FROM - 4 : d < LOD_RANGE[m.lod]; }
-    scene.fog.density = .000085 * (1 - .5 * THREE.MathUtils.smoothstep(vy, 1200, 6000)); for (const f of FARC) f.o.visible = Math.hypot(c.x - f.x, flatY, c.z - f.z) < f.far + (f.up ? Math.max(0, vy - 12) * f.up : 0); for (const [a, b, x, z, h] of LANDS) b.visible = !(a.visible = Math.hypot(c.x - x, c.z - z) - h < 5600 + Math.max(0, vy - 12) * 15); DYN.children = DYNL.filter(o => o.visible); pieces.plan(c, flatY, vy);
+    for (const m of LODS) { const d = Math.hypot(c.x - m.x, flatY - 12, c.z - m.z) - m.r; m.o.visible = m.lod === LOD_FAR ? d > FAR_FROM - 4 && d < 15000 + Math.max(0, vy - 12) * 12 : d < LOD_RANGE[m.lod]; }
+    scene.fog.density = .000085 * (1 - .5 * THREE.MathUtils.smoothstep(vy, 1200, 6000)); for (const f of FARC) f.o.visible = Math.hypot(c.x - f.x, flatY, c.z - f.z) < f.far + (f.up ? Math.max(0, vy - 12) * f.up : 0); { const R = 5600 + Math.max(0, vy - 12) * 15; for (const [a, b, x, z, h] of LANDS) b.visible = !(a.visible = Math.hypot(c.x - x, c.z - z) - h < R); for (const m of LAND1) m.visible = true; for (const B of LANDB) if (B.m.visible = Math.hypot(c.x - B.x, c.z - B.z) - B.h > R) for (const m of B.l) m.visible = false; }
+    for (const o of farRides) if (!o.hid) o.g.visible = drive.v === o || Math.hypot(c.x - o.x, flatY, c.z - o.z) < 4500; DYN.children = DYNL.filter(o => o.visible); pieces.plan(c, flatY, vy);
   }
 }
 {
