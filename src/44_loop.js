@@ -1,9 +1,9 @@
 /* ============================== loop ============================== */
-const v3 = new THREE.Vector3();
+const v3 = new THREE.Vector3(); let stepDt = 0;
 /* one frame: far scenery first, then the world on a clean depth buffer */
 function draw() {
   const c = camera.position; const away = Math.max(-c.x, c.x, c.z); if (away < 15800) { if (ORG.x) ORG.set(0, 0, 0); } else if (away > 16200 || ORG.x) { let b = null, m = ORG.x ? Math.hypot(c.x - ORG.x, c.z - ORG.z) - 1500 : 1e9; for (const o of ORGS) { const d = Math.hypot(c.x - o[0], c.z - o[1]); if (d < m) { m = d; b = o; } } if (b) ORG.set(b[0], 0, b[1]); }
-  clock.value = STATIC ? 3 : (performance.now() / 1000) % 3600; { const n = performance.now(); life(STATIC ? 0 : Math.min(0.1, (n - lifeAt) / 1000)); lifeAt = n; }
+  clock.value = STATIC ? 3 : (performance.now() / 1000) % 3600; { const n = performance.now(); life(STATIC ? 0 : stepDt); lifeAt = n; }
   if (metro.under) { metro.render(); return; }
   // from here on the camera stands in the real relief; the game itself counts height from the ground
   if (walk.on) LIFT = HT(walk.p.x, walk.p.z); else if (fp.on) LIFT = 0; else { const t = controls.target, h = HT(t.x, t.z); LIFT += (h - LIFT) * (STATIC || Math.abs(h - LIFT) > 900 ? 1 : .1); LIFT = Math.max(LIFT, HT(c.x, c.z) + 5 - c.y); } const flatY = c.y; c.y += LIFT; { const g = HT(c.x, c.z) + (walk.on ? .45 + Math.min(0, groundAt(c.x, c.z, flatY)) : 0); if (walk.on && c.y < g) c.y = g; }
@@ -60,7 +60,8 @@ const fps = (() => {
 })();
 let lastNow = performance.now();
 function frame(now) {
-  const dt = (now - lastNow) / 1000; lastNow = now; if (!STATIC) watchSpeed(dt);
+  const dt = (now - lastNow) / 1000; lastNow = now; stepDt = Math.max(0, Math.min(.1, dt));        // the city and you live by the same clock
+  if (!STATIC) watchSpeed(dt);
   if (bigMap.on || missions.open) { party.away(); fps.clear(); if (bigMap.on) net.big(); return; }                 // the map covers everything
   fps.tick(dt);
   net.tick(Math.min(dt, .1));
@@ -89,7 +90,7 @@ setTimeout(() => document.getElementById('loading').classList.add('done'), 500);
 if (STATIC) {
   window.__info = () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, col: NB });
   window.__t = { net, party, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
-  window.__stp = dt => { walkTick(dt); party.frame(Math.min(dt, .1)); }; window.__slow = () => { slow = 1; watchSpeed(.1); return [post.ao, post.low, pixelRatio, grass.mesh.geometry.instanceCount]; }; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
+  window.__life = life; window.__stp = dt => { walkTick(dt); party.frame(Math.min(dt, .1)); }; window.__slow = () => { slow = 1; watchSpeed(.1); return [post.ao, post.low, pixelRatio, grass.mesh.geometry.instanceCount]; }; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
   window.__render = (opts) => { opts = opts || {};
     if (opts.floor !== undefined) setFloor(opts.floor);
     if (opts.scene !== undefined) { select(opts.scene, false); const v = viewFor(S[opts.scene]); camera.position.copy(v.pos); controls.target.copy(v.tgt); }
