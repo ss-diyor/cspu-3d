@@ -55,9 +55,10 @@ const fps = (() => {
 let lastNow = performance.now();
 function frame(now) {
   const dt = (now - lastNow) / 1000; lastNow = now; if (!STATIC) watchSpeed(dt);
-  if (bigMap.on || missions.open) { fps.clear(); return; }                 // the map covers everything
+  if (bigMap.on || missions.open) { fps.clear(); if (bigMap.on) net.big(); return; }                 // the map covers everything
   fps.tick(dt);
-  if (walk.on) { walkTick(dt); waveFlag(now / 1000); draw(); return; }
+  net.tick(Math.min(dt, .1));
+  if (walk.on) { walkTick(dt); waveFlag(now / 1000); draw(); net.tags(); return; }
   if (flight) {
     let t = Math.min(1, (now - flight.start) / flight.dur); const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     camera.position.lerpVectors(flight.p0, flight.p1, e); controls.target.lerpVectors(flight.t0, flight.t1, e);
@@ -66,7 +67,7 @@ function frame(now) {
   if (fp.on) fpTick(now); else controls.update();
   waveFlag(now / 1000);
   if (marker.visible) marker.material.opacity = 0.25 + Math.sin(now / 300) * 0.12;
-  draw();
+  draw(); net.tags();
   const w = innerWidth, h = innerHeight;
   if (!fp.on) for (const s of S) {
     if (s.el.classList.contains('hide')) continue;
@@ -81,7 +82,7 @@ document.getElementById('ldText').textContent = `${PARTS.toLocaleString('ru-RU')
 setTimeout(() => document.getElementById('loading').classList.add('done'), 500);
 if (STATIC) {
   window.__info = () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, col: NB });
-  window.__t = { grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
+  window.__t = { net, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
   window.__stp = walkTick; window.__slow = () => { slow = 1; watchSpeed(.1); return [post.ao, post.low, pixelRatio, grass.mesh.geometry.instanceCount]; }; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
   window.__render = (opts) => { opts = opts || {};
     if (opts.floor !== undefined) setFloor(opts.floor);

@@ -142,7 +142,7 @@ const bigMap = (() => {
     const d = 90 / M.s, k = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }[e.code]; if (k) { e.preventDefault(); M.x += (k[0] * ex + k[1] * nx) * d; M.z += (k[0] * ez + k[1] * nz) * d; clampView(); redraw(); }
   });
   addEventListener('resize', () => M.on && size());
-  M.look = r => { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < r.N; i += 9) { a = Math.min(a, r.X[i]); b = Math.max(b, r.X[i]); d = Math.min(d, r.Z[i]); e = Math.max(e, r.Z[i]); } M.x = (a + b) / 2; M.z = (d + e) / 2; const c = Math.abs(ex), q = Math.abs(ez), w = (b - a) * c + (e - d) * q, h = (b - a) * Math.abs(nx) + (e - d) * Math.abs(nz); M.s = Math.min((W0 - (W0 > 820 ? 330 : 40)) / (w + 600), (H0 - 150) / (h + 600)); clampView(); redraw(); }; M.refresh = () => { card(); redraw(); }; M.PINS = PINS; M.front = front; M.mark = mark; M.spot = spot; return M;
+  M.look = r => { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < r.N; i += 9) { a = Math.min(a, r.X[i]); b = Math.max(b, r.X[i]); d = Math.min(d, r.Z[i]); e = Math.max(e, r.Z[i]); } M.x = (a + b) / 2; M.z = (d + e) / 2; const c = Math.abs(ex), q = Math.abs(ez), w = (b - a) * c + (e - d) * q, h = (b - a) * Math.abs(nx) + (e - d) * Math.abs(nz); M.s = Math.min((W0 - (W0 > 820 ? 330 : 40)) / (w + 600), (H0 - 150) / (h + 600)); clampView(); redraw(); }; M.refresh = () => { card(); redraw(); }; M.toS = toS; M.PINS = PINS; M.front = front; M.mark = mark; M.spot = spot; return M;
 })();
 /* the waypoint in the world: a light column, and the distance under the place name */
 function navTick() {

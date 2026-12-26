@@ -104,5 +104,5 @@ const heli = (() => {
   o.live = dt => { if (o.hid || drive.v === o) return; if (!(o.ghost > 0) && o.rpm > .004) { o.rpm *= Math.exp(-.55 * dt); o.rpm = Math.max(0, o.rpm - .012 * dt); o.spin += o.rpm * 27 * dt; o.pose(); } };
   /* search light on the ground at night */
   o.lit = () => { const a = o.y - o.fy; if (o.dead || a > 170) return null; const d = 14 + a * .9; return [o.x + Math.sin(o.h) * d, o.z + Math.cos(o.h) * d, o.h + PI, 26 + a * .35]; };
-  o.step = step; drive.all.push(o); drive.park(); o.reset(); return o;
+  o.net = { pit, hull: [...glass, ...frame], rot, tail: tb, disc, tdisc: td }; o.step = step; drive.all.push(o); drive.park(); o.reset(); return o;
 })();

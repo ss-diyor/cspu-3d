@@ -5,6 +5,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 ## Imkoniyatlar
 - **3D model** — aylantirish, yaqinlashtirish, qavatlarni (1–4) birma-bir ochish
 - **Turdagi 20 ta joy** va **360° ichki ko‘rinish**
+- **Do‘stlar bilan o‘ynash** (`K`) — xona ochib, havolasini yuborasiz: do‘stlaringiz ism yozib, shu shaharga kiradi (bir xonaga 10 kishigacha). Bir-biringizni kubikli figura ko‘rinishida (8 xil kiyim), mashina, skuter, qayiq, samolyot, vertolyot va parashutda ko‘rasiz; ismlar va xaritadagi nuqtalar, do‘st yoniga bir bosishda o‘tish, chat (`L`), hammaga bir xil kun vaqti. Ko‘cha harakati har kimda o‘ziniki, metro va avtobusdagi do‘st faqat ro‘yxat va xaritada ko‘rinadi. Server kerak: `server/` papkasi (Cloudflare, bepul tarif), qo‘llanma — `server/README.md`
 - **Yurish rejimi** — darvozadan boshlab bino ichida va shahar ko‘chalarida; telefonda joystik
 - **Katta xarita (M)** — surish, yaqinlashtirish, belgi qo‘yish va tanlangan joyga o‘tish
 - **Shahar, 10 × 10 km** — butun Chirchiq: vokzal, bozorlar, bog‘lar, zavodlar, Chirchiq daryosi, atrofdagi mahalla va dalalar; ko‘chalar, binolar, kanal, ko‘l, temir yo‘l, elektr tarmog‘i
@@ -64,6 +65,7 @@ Avval Chirchiq xaritasi (taxminan 2,5 MB) yuklanadi va kampus ko‘rinadi, Toshk
 | `src/NN_*.js` | dastur qismlari, raqam tartibida bitta modulga qo‘shiladi (masalan `11_city.js` — shahar, `34_metro.js` — metro, `36_uni*.js` — universitetlar) |
 | `src/page.html` | sahifa va uning ko‘rinishi |
 | `data/*.bin` | siqilgan xarita: `city` (Chirchiq — Chorvoq va relyef), `trees0`, `trees1` (daraxtlar), `tash` (Toshkent), `bus`, `mtn` |
+| `server/` | birga o‘ynash serveri (Cloudflare Worker); manzili `src/page.html` dagi `CSPU_NET` ga yoziladi |
 | `build.py` | `python3 build.py` — `index.html` va `app.js` ni yig‘adi; `python3 build.py --offline` — hammasi bitta `CSPU-3D.html` faylda |
 
 ## Ma’lumot manbalari

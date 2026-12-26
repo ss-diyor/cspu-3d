@@ -157,5 +157,5 @@ const plane = (() => {
   /* the map's "go there": appear in the air over that place */
   o.warp = (x, z) => { o.x = x; o.z = z; o.y = Math.max(o.y, 170); o.th = o.ph = 0; o.V.set(Math.sin(o.h) * 92, 0, Math.cos(o.h) * 92); o.flying = true; o.gref = 0; o.gam = 0; o.thr = Math.max(o.thr, .7); o.rpm = .8; o.dead = 0; o.auto = 0; nAt = [1e9, 0]; };
   for (const [id, d] of [['thrUp', 1], ['thrDn', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); o.btn = d; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => o.btn = 0); }
-  o.kit = { S, paint, add, grid, foil, wing, cap, two, discT, cl, lamp }; o.around = around; o.puff = puff; o.step = step; o.touch = touch; drive.all.push(o); drive.park(); o.reset(); return o;
+  o.kit = { S, paint, add, grid, foil, wing, cap, two, discT, cl, lamp }; o.around = around; o.puff = puff; o.step = step; o.touch = touch; o.net = { pit, hull, blade: bl, disc }; drive.all.push(o); drive.park(); o.reset(); return o;
 })();

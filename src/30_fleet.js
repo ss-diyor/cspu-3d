@@ -31,6 +31,7 @@ const fleet = (() => {
   function flash(o) { const l = service.on(traffic.time || 0, 0), r = service.on(traffic.time || 0, .5), n = o.siren ? 1.8 + 3 * NIGHT.uNi.value : 0; for (const k in o.bars) o.bars[k].emissiveIntensity = k === 'barW' ? (o.siren ? .15 + .8 * NIGHT.uNi.value : 0) : n * (k === 'barA' || k === 'barP' ? l : r); }
   const own = [F.fire, F.amb, F.arm];
   F.live = () => { const o = drive.on && drive.v; for (const v of own) { v.dash.visible = o === v && !!drive.cam; if (v.dash.visible) v.rul.rotation.z = -v.st * 3; } if (o && o.bars) flash(o); };
+  F.flash = flash;
   F.siren = () => { const o = drive.on && drive.v; if (o && o.siren !== undefined) { o.siren = !o.siren; document.body.classList.toggle('siren', o.siren); flash(o); } };
   addEventListener('keydown', e => { if (e.code === 'KeyF' && walk.on && !bigMap.on && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) F.siren(); });
   drive.park(); return F;
