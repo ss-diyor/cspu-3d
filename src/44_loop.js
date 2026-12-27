@@ -66,7 +66,7 @@ function frame(now) {
   if (bigMap.on || missions.open) { party.away(); fps.clear(); if (bigMap.on) net.big(); return; }                 // the map covers everything
   fps.tick(dt);
   net.tick(Math.min(dt, .1));
-  if (walk.on) { walkTick(dt); gun.tick(Math.min(dt, .1)); tank.step(Math.min(dt, .1)); party.frame(Math.min(dt, .1)); waveFlag(now / 1000); draw(); net.tags(); return; }
+  if (walk.on) { walkTick(dt); gun.tick(Math.min(dt, .1)); tank.step(Math.min(dt, .1)); robot.step(Math.min(dt, .1)); party.frame(Math.min(dt, .1)); waveFlag(now / 1000); draw(); net.tags(); return; }
   party.away(); if (flight) {
     let t = Math.min(1, (now - flight.start) / flight.dur); const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     camera.position.lerpVectors(flight.p0, flight.p1, e); controls.target.lerpVectors(flight.t0, flight.t1, e);
@@ -90,8 +90,8 @@ document.getElementById('ldText').textContent = `${PARTS.toLocaleString('ru-RU')
 setTimeout(() => document.getElementById('loading').classList.add('done'), 500);
 if (STATIC) {
   window.__info = () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, col: NB });
-  window.__t = { ship, SHIP, team, rope, ROPE, rail, TRK, HT, tank, helpUI, start, net, party, gun, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
-  window.__life = life; window.__stp = dt => { walkTick(dt); gun.tick(Math.min(dt, .1)); tank.step(Math.min(dt, .1)); party.frame(Math.min(dt, .1)); }; window.__slow = () => { slow = 1; watchSpeed(.1); return [post.ao, post.low, pixelRatio, grass.mesh.geometry.instanceCount]; }; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
+  window.__t = { robot, ship, SHIP, team, rope, ROPE, rail, TRK, HT, tank, helpUI, start, net, party, gun, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
+  window.__life = life; window.__stp = dt => { walkTick(dt); gun.tick(Math.min(dt, .1)); tank.step(Math.min(dt, .1)); robot.step(Math.min(dt, .1)); party.frame(Math.min(dt, .1)); }; window.__slow = () => { slow = 1; watchSpeed(.1); return [post.ao, post.low, pixelRatio, grass.mesh.geometry.instanceCount]; }; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
   window.__render = (opts) => { opts = opts || {};
     if (opts.floor !== undefined) setFloor(opts.floor);
     if (opts.scene !== undefined) { select(opts.scene, false); const v = viewFor(S[opts.scene]); camera.position.copy(v.pos); controls.target.copy(v.tgt); }

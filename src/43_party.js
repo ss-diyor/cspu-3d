@@ -3,7 +3,7 @@ const party = (() => {
   const $ = i => document.getElementById(i), PI = Math.PI, cl = THREE.MathUtils.clamp, [car, moto] = drive.all, P = {}, HORN = 3, WAVE = 4;
 
   /* ---------- my own figure ---------- */
-  let me = null, meI = -1, tp = net.store('tp') === '1', px = 0, pz = 0, vel = 0, dir, airT = 0, R = 0, own = null; const RIDERS = [moto, ...boats.list], bare = new THREE.BufferGeometry();
+  let me = null, meI = -1, tp = net.store('tp') === '1', px = 0, pz = 0, vel = 0, dir, airT = 0, R = 0, own = null; const RIDERS = [moto, robot, ...boats.list], bare = new THREE.BufferGeometry();
   function dress() {
     if (meI === net.fig) return me; meI = net.fig; if (me) me.g.removeFromParent(); me = figures.make(meI); me.g.visible = false; LAYERS.ground.g.add(me.g);
     for (const o of RIDERS) { const s = net.sitAt(o); if (o.man) o.man.g.removeFromParent(); o.rider.geometry = bare; o.man = figures.make(meI); o.man.g.position.set(...s); o.rider.add(o.man.g); figures.pose(o.man, 'sit', 0, 1); }
@@ -43,7 +43,7 @@ const party = (() => {
   /* ---------- riding along ---------- */
   /* places beside the driver, in the frame of the driver's seat or of the vehicle: x, height over the driver's seat, z, turn */
   const DECK = [[[.8, 0, -1.25], [0, 0, -3.65]], [[1.05, 0, -.4], [-1, 0, -3.75], [1, 0, -3.75]], [[2.15, -.1, -1.5, -PI / 2], [2.15, -.1, -3.2, -PI / 2], [2.15, -.1, -4.8, -PI / 2], [-2.2, -.1, -6.1]]];
-  const seats = o => o === moto ? 1 : o.boat ? DECK[boats.list.indexOf(o)].length : o === para ? 0 : o === plane ? 3 : o === heli ? 1 : o.p ? (o.p.ab ? 0 : 9) : o === fleet.fire ? 5 : 3, BUSN = 4;
+  const seats = o => o === moto || o.legs ? 1 : o.boat ? DECK[boats.list.indexOf(o)].length : o === para ? 0 : o === plane ? 3 : o === heli ? 1 : o.p ? (o.p.ab ? 0 : 9) : o === fleet.fire ? 5 : 3, BUSN = 4;
   const G = P.G = { name: 'yoʻlovchi', pax: true, host: 0, seat: 0, kind: 0, len: 8, w: 4, ty: 0, x: 0, y: 0, z: 0, h: 0, v: 0, V: new THREE.Vector3(), lamp: {}, tail: {}, call: '', flying: false };
   const taken = (id, but) => [...net.peers.values()].filter(q => q.id !== but && q.now && q.now.kind === net.PAL && q.now.a === id).map(q => q.now.b);
   /* a free seat with this friend: [friend, seat] or null */
@@ -83,14 +83,14 @@ const party = (() => {
   /* people on scooters, boats and in buses can be seen; other cars have dark windows */
   function place(f, o, seat, parent, scale) {
     if (f.g.parent !== parent) parent.add(f.g); f.g.scale.setScalar(scale); let q, r = 0;
-    if (!o) { const e = buses.SEATS[seat % 5]; q = [e[0] * .86, e[1] - .82, e[2] - .1]; } else if (o.moto) q = [0, 1.72, -1.16]; else { const s = net.sitAt(o), d = DECK[boats.list.indexOf(o)][seat]; q = [d[0], s[1] + d[1], d[2]]; r = d[3] || 0; } f.g.position.set(...q); f.g.rotation.set(0, r, 0);
+    if (!o) { const e = buses.SEATS[seat % 5]; q = [e[0] * .86, e[1] - .82, e[2] - .1]; } else if (o.legs) q = o.paxAt; else if (o.moto) q = [0, 1.72, -1.16]; else { const s = net.sitAt(o), d = DECK[boats.list.indexOf(o)][seat]; q = [d[0], s[1] + d[1], d[2]]; r = d[3] || 0; } f.g.position.set(...q); f.g.rotation.set(0, r, 0);
   }
-  const hall = p => { if (!p) return null; const s = p.now; if (s.kind === net.BUS) return p.bus && p.bus.g.visible ? [null, p.bus.b, .5] : null; const t = p.ride, o = net.VEH[s.kind]; return t && t.o === o && t.g.visible && (o.moto || o.boat) ? [o, t.g.children[o.g.children.indexOf(o.b)] || t.g, 1] : null; };
+  const hall = p => { if (!p) return null; const s = p.now; if (s.kind === net.BUS) return p.bus && p.bus.g.visible ? [null, p.bus.b, .5] : null; const t = p.ride, o = net.VEH[s.kind]; return t && t.o === o && t.g.visible && (o.moto || o.boat || o.legs) ? [o, t.g.children[o.g.children.indexOf(o.b)] || t.g, 1] : null; };
   function people(dt) {
     for (const p of net.peers.values()) {
       const n = p.now; if (!n) continue; const pal = n.kind === net.PAL, id = pal ? n.a : 0;
       if (id !== (p.on || 0)) { if (id === net.id) net.line(p, 'yoningizga oʻtirdi'); else if (p.on === net.id) net.line(p, 'tushdi'); p.on = id; }
-      let at = null, seat = 0; if (pal) { const h = net.peers.get(id); if (h) { p.x = h.x; p.y = h.y; p.z = h.z; at = hall(h); } else if (id === net.id && drive.on) { const o = drive.v; p.x = o.x; p.z = o.z; p.y = o.y + HT(o.x, o.z); at = o.pax ? (buses.ride && buses.ride.u ? [null, buses.ride.u.b, .5] : null) : o.moto || o.boat ? [o, o.b, 1] : null; } seat = n.b + (at && !at[0] ? 2 : 0); } else if (n.kind === net.BUS) { at = hall(p); seat = 1; }
+      let at = null, seat = 0; if (pal) { const h = net.peers.get(id); if (h) { p.x = h.x; p.y = h.y; p.z = h.z; at = hall(h); } else if (id === net.id && drive.on) { const o = drive.v; p.x = o.x; p.z = o.z; p.y = o.y + HT(o.x, o.z); at = o.pax ? (buses.ride && buses.ride.u ? [null, buses.ride.u.b, .5] : null) : o.moto || o.boat || o.legs ? [o, o.b, 1] : null; } seat = n.b + (at && !at[0] ? 2 : 0); } else if (n.kind === net.BUS) { at = hall(p); seat = 1; }
       if (!at || metro.on) { if (p.sit) p.sit.g.visible = false; continue; } if (!p.sit || p.sit.i !== p.c) { if (p.sit) p.sit.g.removeFromParent(); p.sit = figures.make(p.c); } p.sit.g.visible = true; place(p.sit, at[0], seat, at[1], at[2]); figures.pose(p.sit, at[0] && at[0].moto ? 'sit' : 'rest', 0, dt);
     }
     const mine = drive.on && drive.v === G ? hall(net.peers.get(G.host)) : null; if (mine && !drive.cam) { if (!own || own.i !== net.fig) { if (own) own.g.removeFromParent(); own = figures.make(net.fig); } own.g.visible = true; place(own, mine[0], G.seat + (mine[0] ? 0 : 2), mine[1], mine[2]); figures.pose(own, mine[0] && mine[0].moto ? 'sit' : 'rest', 0, dt); } else if (own) own.g.visible = false;
