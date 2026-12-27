@@ -14,6 +14,6 @@ async function asset(name, tick) {
   return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
 }
 const jsonOf = b => JSON.parse(new TextDecoder().decode(b)), LATER = {};                       // Tashkent and the trees of the mountains are on their way while the campus is being built
-const [CITY, MTN, BUS, TREES0] = await (async () => { const N = ['city', 'mtn', 'bus', 'trees0'], t = () => progress(N, 'Xarita yuklanmoqda…'), p = N.map(n => asset(n, t)), r = await Promise.all(p); for (const n of ['tash', 'trees1']) { LATER[n] = asset(n, () => LATER.tick && LATER.tick()); LATER[n].catch(() => {}); } return [jsonOf(r[0]), jsonOf(r[1]), jsonOf(r[2]), r[3]]; })();
+const [CITY, MTN, BUS, TREES0, RAILD] = await (async () => { const N = ['city', 'mtn', 'bus', 'trees0', 'rail'], t = () => progress(N, 'Xarita yuklanmoqda…'), p = N.map(n => asset(n, t)), r = await Promise.all(p); for (const n of ['tash', 'trees1']) { LATER[n] = asset(n, () => LATER.tick && LATER.tick()); LATER[n].catch(() => {}); } return [jsonOf(r[0]), jsonOf(r[1]), jsonOf(r[2]), r[3], jsonOf(r[4])]; })();
 SAY.textContent = 'Shahar qurilmoqda…'; await new Promise(f => setTimeout(f, 0));
 

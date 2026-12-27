@@ -19,6 +19,8 @@ const helpUI = (() => {
       [['Chapdagi doira', 'gaz, orqaga va burilish'], ['Tormoz', 'sekinlash'], ['Tushish', 'pristanga yoki qirgʻoqqa'], ['Kamera, Signal', 'oʻng tomondagi tugmalar']]],
     ['Avtobus va metro', [['E', 'bekatda avtobusga chiqish, tushish, metroga kirish'], ['Enter', 'kutish yoki keyingi bekatga tez yetish'], ['Q', 'bekatda boshqa yoʻnalishni tanlash'], ['Left Right', 'avtobusda oʻrindiqni almashtirish'], ['C', 'avtobusda ichki yoki tashqi koʻrinish']],
       [['Metro yoki avtobus tugmasi', 'bekat yonida chiqadi'], ['Yoʻnalish qatori', 'bosib, avtobusni tanlash']], 'Metro poyezdiga eshigi ochilganda yurib kirasiz. Kirish joyi qizil M belgisi bilan koʻrsatilgan.'],
+    ['Poyezd', [['O', 'poyezdlar jadvali'], ['E', 'poyezdga chiqish, tushish, oʻrindiqqa oʻtirish'], ['W A S D', 'vagonda yurish'], ['Enter', 'poyezdni kutish yoki keyingi bekatga tez yetish'], ['Q', 'bekatda poyezdni tanlash'], ['C', 'vagon ichi, tashqaridan, haydovchi kabinasi']],
+      [['Poyezd qatori', 'bosib, poyezd kelguncha kutasiz'], ['Doira', 'vagonda yurish'], ['Kamera', 'vagon ichi, tashqaridan, haydovchi kabinasi']], 'Ochiq eshikdan yurib kirsangiz ham boʻladi. Poyezdlar haqiqiy jadval bilan yuradi, bekatlar xaritada koʻk chiziqda.'],
     ['Transport chaqirish', [['1', 'mashina'], ['2', 'skuter'], ['3', 'yengil samolyot'], ['4', 'motorli qayiq'], ['5', 'kater'], ['6', 'yaxta'], ['7', 'oʻt oʻchirish mashinasi'], ['8', 'tez yordam'], ['9', 'patrul mashinasi'], ['0', 'zirhli mashina'], ['-', 'vertolyot'], ['=', 'qiruvchi samolyot'], ['Z', 'tank'], ['V', 'hammasining roʻyxati']],
       [['Mashina belgisi', 'yuqori paneldagi roʻyxatdan tanlaysiz']], 'Transport yoningizga tushadi. Qayiqlar faqat Chorvoq qirgʻogʻida chaqiriladi.'],
     ['Doʻstlar', [['K', 'xona ochish va xonaga kirish'], ['L', 'xabar yozish'], ['X', 'qoʻl siltash'], ['E', 'doʻst mashinasi yonida: yoniga oʻtirish'], ['U', 'poygaga qoʻshilish'], ['I', 'poygani rad etish']],
@@ -48,7 +50,7 @@ const helpUI = (() => {
   /* on the start screen */
   M.show = v => { M.on = v; B.classList.toggle('ctl', v); if (v) { M.pick(cur < 0 ? 0 : cur); $('#ctX').focus(); } };
   /* in the game: what you are riding now comes first */
-  const now = () => { const c = B.classList, v = drive.on && drive.v; return c.contains('para') ? 5 : c.contains('heli') ? 4 : c.contains('fly') ? 3 : metro.on || buses.ride ? 7 : v && v.boat ? 6 : v === tank ? 2 : v ? 1 : 0; };
-  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && walk.on) M.pick(now()); });
+  const now = () => { const c = B.classList, v = drive.on && drive.v; return c.contains('para') ? 5 : c.contains('heli') ? 4 : c.contains('fly') ? 3 : TRK.rail && TRK.rail.ride ? 8 : metro.on || buses.ride ? 7 : v && v.boat ? 6 : v === tank ? 2 : v ? 1 : 0; };
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && walk.on && !(TRK.rail && TRK.rail.open)) M.pick(now()); });
   $('#ctX').onclick = () => M.on ? M.show(false) : lockPointer(); H.classList.toggle('touch-help', coarse); M.pick(0); M.now = now; return M;
 })();

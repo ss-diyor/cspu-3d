@@ -37,7 +37,7 @@ const net = (() => {
   let last = '', lastT = -1e9, airT = 0; const EU = new THREE.Euler(0, 0, 0, 'YXZ');
   function mine() {
     if (!walk.on) return [AWAY, 0, 0, 0, 0, 0, 0, 0, 0, 0]; const p = walk.p; if (metro.on) { const [x, z, yaw, t, e] = metro.mine(); return [METRO, R2(p.x), 0, R2(p.z), R2(x), R2(z), +near01(0, yaw).toFixed(3), R2(t), e, 0]; } if (drive.on && drive.v === party.G) { const G = party.G; return [PAL, R2(G.x), R2(G.y + HT(G.x, G.z)), R2(G.z), G.host, G.seat, 0, R2(G.v), 0, 0]; }
-    if (drive.on) { const o = drive.v, g = o.g; if (o.pax) { const [e, f, b] = buses.mine(); if (b) EU.setFromQuaternion(b.quaternion, 'YXZ'); else EU.set(0, o.h, 0); return [BUS, R2(o.x), b ? R2(b.position.y) : R2(o.y + HT(o.x, o.z)), R2(o.z), +EU.x.toFixed(3), +EU.y.toFixed(3), +EU.z.toFixed(3), R2(o.v), e, f]; }
+    if (drive.on) { const o = drive.v, g = o.g; if (TRK.rail && o === TRK.rail.o) { const q = TRK.rail.mine(); if (q) return q.map((v, i) => i === 6 ? +v.toFixed(3) : R2(v)); } if (o.pax) { const [e, f, b] = buses.mine(); if (b) EU.setFromQuaternion(b.quaternion, 'YXZ'); else EU.set(0, o.h, 0); return [BUS, R2(o.x), b ? R2(b.position.y) : R2(o.y + HT(o.x, o.z)), R2(o.z), +EU.x.toFixed(3), +EU.y.toFixed(3), +EU.z.toFixed(3), R2(o.v), e, f]; }
       if (o === para) { EU.set(-o.th, o.h, o.ph); return [VEH.indexOf(o), R2(o.x), R2(o.y + HT(o.x, o.z)), R2(o.z), R2(EU.x), R2(EU.y), R2(EU.z), R2(o.v), o.open ? 1 : 0, 0]; }
       EU.setFromQuaternion(g.quaternion, 'YXZ'); return [VEH.indexOf(o), R2(g.position.x), R2(g.position.y), R2(g.position.z), +EU.x.toFixed(3), +EU.y.toFixed(3), +EU.z.toFixed(3), R2(o.v), R2(o.air ? o.rpm || 0 : o.st || 0), o.siren ? 1 : o.gk !== undefined ? (o.gk > .5 ? 1 : 0) : 0]; }
     return [-1, R2(p.x), R2(p.y + HT(p.x, p.z)), R2(p.z), R2(walk.pitch), +(walk.yaw % (2 * PI)).toFixed(3), 0, 0, walk.swim ? 2 : airT > .12 ? 1 : 0, 0];
@@ -93,15 +93,15 @@ const net = (() => {
       else if (p.fig) p.fig.g.visible = false;
       if (VEH[kind]) { const t = d < (VEH[kind].air ? 9000 : 4200) && !hid ? twin(p, kind) : p.tw.get(kind); if (t) { if (p.ride !== t) { if (p.ride) p.ride.g.visible = false; p.ride = t; t.k = 0; } move(p, t, s, dt); t.g.visible = d < (t.o.air ? 9000 : 4200) && !hid; } }
       if (kind === BUS && d < 2600 && !hid) { if (!p.bus) p.bus = buses.ghost(); buses.follow(p.bus, p.x, p.y, p.z, p.q, s.v, s.e, s.f > 0, dt); } else if (p.bus) p.bus.g.visible = false;
-      if (kind === METRO && metro.on) under(p, s, dt); else if (p.figM) { p.figM.g.visible = false; p.at = null; }
+      if (kind === METRO && metro.on || kind === 94 && !hid) under(p, s, dt); else if (p.figM) { p.figM.g.visible = false; p.at = null; }
       for (const t of p.tw.values()) if (t !== p.ride && t.g.visible && (t.idle += dt) > 240) t.g.visible = false; else if (t !== p.ride && t.man) t.man.g.visible = false;
     }
     party.tick(dt); if ((listT -= dt) < 0) { listT = .5; if (M.open) people(); }
   }
   /* a friend in the metro: on my platform, or in a car that I can see. He stands in the frame of that platform or car */
   function under(p, s, dt) {
-    const n = p.now; if (n.kind !== METRO) return; const k = Math.min(1, 9 * dt); let m = p.ml; if (!m || m.e !== n.e || Math.hypot(m.x - n.a, m.z - n.b) > 24) m = p.ml = { x: n.a, z: n.b, e: n.e, v: 0, d: 0 }; const dx = (n.a - m.x) * k, dz = (n.b - m.z) * k; m.x += dx; m.z += dz; m.v += (Math.hypot(dx, dz) / Math.max(dt, .001) - m.v) * Math.min(1, 10 * dt);
-    const F = metro.friend(m.e, m.x, m.z); p.at = F; const f = p.figM && p.figM.i === p.c ? p.figM : (p.figM && p.figM.g.removeFromParent(), p.figM = figures.make(p.c, 'p')); f.g.visible = !!F; if (!F) return; const home = metro.under ? metro.scn : scene; if (f.g.parent !== home) home.add(f.g); if (m.v > .4) m.d = Math.atan2(dx, dz); figures.stand(f, F[0], F[1], F[2], n.c + F[3] + PI, m.v, m.d + F[3], 0, 0, dt);
+    const n = p.now, rl = n.kind === 94; if (n.kind !== METRO && !rl) return; const k = Math.min(1, 9 * dt); let m = p.ml; if (!m || m.e !== n.e || Math.hypot(m.x - n.a, m.z - n.b) > 24) m = p.ml = { x: n.a, z: n.b, e: n.e, v: 0, d: 0 }; const dx = (n.a - m.x) * k, dz = (n.b - m.z) * k; m.x += dx; m.z += dz; m.v += (Math.hypot(dx, dz) / Math.max(dt, .001) - m.v) * Math.min(1, 10 * dt);
+    const F = rl ? TRK.rail && TRK.rail.friend(m.e, m.x, m.z) : metro.friend(m.e, m.x, m.z); p.at = F; const f = p.figM && p.figM.i === p.c ? p.figM : (p.figM && p.figM.g.removeFromParent(), p.figM = figures.make(p.c, 'p')); f.g.visible = !!F; if (!F) return; const home = metro.under && !rl ? metro.scn : scene; if (f.g.parent !== home) home.add(f.g); if (m.v > .4) m.d = Math.atan2(dx, dz); if (rl && n.f > 0) { f.g.position.set(F[0], F[1] + .9, F[2]); f.g.rotation.set(0, F[3] + (n.f > 1 ? PI : 0), 0); figures.pose(f, 'sit', 0, dt, 0); return; } figures.stand(f, F[0], F[1], F[2], n.c + F[3] + PI, m.v, m.d + F[3], 0, 0, dt);
   }
   function move(p, t, s, dt) {
     const o = t.o, g = t.g; if (t.tur && !o.track) gun.friend(p, t, dt); if (t.lamp) t.lamp.emissiveIntensity = 9 * NIGHT.uNi.value; if (t.tail) t.tail.emissiveIntensity = 1.8 * NIGHT.uNi.value; g.position.set(p.x, p.y, p.z); g.quaternion.copy(p.q); if (o.track) tank.friend(p, t, s, dt); t.idle = 0; if (t.man) t.man.g.visible = true;
@@ -115,14 +115,14 @@ const net = (() => {
   function tags() {
     if (!M.on) return; const mt = metro.on, hide = bigMap.on || missions.open || !walk.on && fp.on, W = innerWidth, H = innerHeight, c = camera.position, cy = c.y + LIFT;
     for (const p of M.peers.values()) { const e = p.tag.e, s = p.s; if (hide || !s || s.kind === AWAY || s.kind === PAL || drive.v === party.G && party.G.host === p.id || (s.kind === METRO ? !(mt && p.at) : mt)) { e.style.display = 'none'; continue; } const o = VEH[s.kind], up = o === para ? 11 : o ? Math.max(o.high || 0, o.moto ? 4.2 : o.boat ? 6 : o.air ? 8 : 4.4) : s.kind === BUS ? 8 : 3.95, at = mt ? p.at : null, X = at ? at[0] : p.x, Y = at ? at[1] : p.y, Z = at ? at[2] : p.z, d = Math.hypot(X - c.x, Y - (metro.under ? c.y : cy), Z - c.z); A.set(X, Y + (at ? 3.95 : up) + d * .004, Z).project(camera); if (A.z > 1 || Math.abs(A.x) > 1.05 || Math.abs(A.y) > 1.1) { e.style.display = 'none'; continue; }
-      e.style.display = ''; e.style.transform = `translate(${((A.x + 1) / 2 * W).toFixed(1)}px,${((1 - A.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`; const with1 = party.names(p.id), nm = p.n + (with1 ? ' + ' + with1 : ''), txt = d > 90 && !mt ? say(d) : s.kind === BUS ? 'avtobusda' : ''; if (p.tag.b.textContent !== nm) p.tag.b.textContent = nm; if (p.tag.i.textContent !== txt) p.tag.i.textContent = txt; e.classList.toggle('far', d > 240); e.classList.toggle('said', p.said > 0); }
+      e.style.display = ''; e.style.transform = `translate(${((A.x + 1) / 2 * W).toFixed(1)}px,${((1 - A.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`; const with1 = party.names(p.id), nm = p.n + (with1 ? ' + ' + with1 : ''), txt = d > 90 && !mt ? say(d) : s.kind === BUS ? 'avtobusda' : s.kind === 94 ? 'poyezdda' : ''; if (p.tag.b.textContent !== nm) p.tag.b.textContent = nm; if (p.tag.i.textContent !== txt) p.tag.i.textContent = txt; e.classList.toggle('far', d > 240); e.classList.toggle('said', p.said > 0); }
   }
   /* round map in the corner: called by drawMap with its own turn and scale */
   function mini(x, px, pz, sc) { if (!M.on) return; const c = Math.cos(walk.yaw), q = Math.sin(walk.yaw); for (const p of M.peers.values()) { if (!p.s || p.kind === AWAY) continue; const a = (p.x - px) * sc, b = (p.z - pz) * sc, e = a * c - b * q, f = a * q + b * c, l = Math.hypot(e, f), k = Math.min(1, 150 / (l || 1)); x.setTransform(1, 0, 0, 1, 170 + e * k, 170 + f * k); x.fillStyle = p.color; x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, k < 1 ? 8 : 11, 0, 7); x.stroke(); x.fill(); } }
   function big() { if (!M.on) return; for (const p of M.peers.values()) { const ok = p.S.length && p.kind !== AWAY; p.dot.style.display = ok ? '' : 'none'; if (!ok) continue; follow(p, .016); const [a, b] = bigMap.toS(p.x, p.z); p.dot.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } }
 
   /* --- same time of day for everybody --- */
-  let D = null, busy = false; const dayNow = () => D ? (D.h + (D.run ? (ms() - D.at) / 60000 : 0)) % 24 : 0, dist = (a, b) => { const d = Math.abs(a - b) % 24; return Math.min(d, 24 - d); };
+  let D = null, busy = false; const dayNow = () => D ? (D.h + (ms() - D.at) / (D.run ? 6e4 : 36e5)) % 24 : 0, dist = (a, b) => { const d = Math.abs(a - b) % 24; return Math.min(d, 24 - d); };
   const to0 = day.to; day.to = h => { to0(h); if (!busy) sendDay(); };
   function sendDay() { if (!M.on || missions.on) return; D = { h: day.goal ?? day.h, run: !!day.run, at: ms() }; put('d' + D.h.toFixed(3) + ',' + (D.run ? 1 : 0)); }
   function setDay(h, r) { D = { h, run: !!r, at: ms() }; if (missions.on) return; busy = true; day.run = !!r; $('tmRun').checked = !!r; if (dist(day.goal ?? day.h, h) > .05) day.to(h); busy = false; }
@@ -174,5 +174,5 @@ const net = (() => {
   addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || bigMap.on || missions.open || ['plName', 'plRoom', 'chIn'].includes(e.target.id)) return; if (e.code === 'KeyK') { e.preventDefault(); panel(); } else if (e.code === 'KeyL' && walk.on && M.on && !M.open) { e.preventDefault(); chat(true); } else if (e.code === 'Escape' && M.open) { e.stopImmediatePropagation(); panel(false); } }, true);
   addEventListener('pagehide', () => { const w = ws; ws = null; if (w) try { w.close(1000); } catch (e) {} });
   ui(); if (want) { note(`${want} xonasiga taklif qilindingiz. Ismingizni yozing va kiring`); setTimeout(() => panel(true), STATIC ? 0 : 900); }
-  return Object.assign(M, { BUS, METRO, PAL, AWAY, COL, ms, sitAt, line, say, note, store, extra: (...a) => put('s' + EXTRA + ',' + a.map(R2).join(',')), tick, tags, mini, big, go, leave, panel, VEH, connect(c, n, f) { if (n) M.name = n; if (f !== undefined) M.fig = f; connect(c); } });
+  return Object.assign(M, { sendDay, BUS, METRO, PAL, AWAY, COL, ms, sitAt, line, say, note, store, extra: (...a) => put('s' + EXTRA + ',' + a.map(R2).join(',')), tick, tags, mini, big, go, leave, panel, VEH, connect(c, n, f) { if (n) M.name = n; if (f !== undefined) M.fig = f; connect(c); } });
 })();

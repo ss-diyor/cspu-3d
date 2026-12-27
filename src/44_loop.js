@@ -14,7 +14,7 @@ function draw() {
   if (walk.on || fp.on) aimShadow(c.x, c.z, drive.on && drive.v.air && flatY > 45 ? (flatY > 220 ? 600 : 300) : 150); else { const t = controls.target; aimShadow(t.x, t.z, THREE.MathUtils.clamp(Math.hypot(c.x - t.x, flatY - t.y, c.z - t.z) * 0.75, 130, 600)); }
   farCam.fov = camera.fov; farCam.aspect = camera.aspect; if (camera.view && camera.view.enabled) { const v = camera.view; farCam.setViewOffset(v.fullWidth, v.fullHeight, v.offsetX, v.offsetY, v.width, v.height); } else farCam.clearViewOffset();
   farCam.position.set(c.x / 2000, c.y / 2000, c.z / 2000); farCam.quaternion.copy(camera.quaternion); farCam.updateProjectionMatrix();
-  renderer.info.autoReset = false; renderer.info.reset(); post.begin(); renderer.clear(); renderer.render(farScene, farCam); renderer.clearDepth(); renderer.render(scene, camera); { const ao = post.ao; if (metro.tr) post.ao = false; post.end(camera); post.ao = ao; } c.y = flatY;
+  renderer.info.autoReset = false; renderer.info.reset(); post.begin(); renderer.clear(); renderer.render(farScene, farCam); renderer.clearDepth(); renderer.render(scene, camera); { const ao = post.ao; if (metro.tr || TRK.rail && TRK.rail.ride && !TRK.rail.view()) post.ao = false; post.end(camera); post.ao = ao; } c.y = flatY;
 }
 /* if the device cannot keep up, lower the resolution step by step */
 let slow = 0;
@@ -90,7 +90,7 @@ document.getElementById('ldText').textContent = `${PARTS.toLocaleString('ru-RU')
 setTimeout(() => document.getElementById('loading').classList.add('done'), 500);
 if (STATIC) {
   window.__info = () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, col: NB });
-  window.__t = { HT, tank, helpUI, start, net, party, gun, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
+  window.__t = { rail, TRK, HT, tank, helpUI, start, net, party, gun, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
   window.__life = life; window.__stp = dt => { walkTick(dt); gun.tick(Math.min(dt, .1)); tank.step(Math.min(dt, .1)); party.frame(Math.min(dt, .1)); }; window.__slow = () => { slow = 1; watchSpeed(.1); return [post.ao, post.low, pixelRatio, grass.mesh.geometry.instanceCount]; }; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
   window.__render = (opts) => { opts = opts || {};
     if (opts.floor !== undefined) setFloor(opts.floor);

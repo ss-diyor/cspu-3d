@@ -14,6 +14,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Toshkent** — karta Qibray orqali butun Toshkentgacha davom etadi (qo‘shilgan hudud taxminan 560 km²): 364 mingga yaqin bino, 75 mingga yaqin yo‘l va yo‘lak bo‘lagi, bog‘lar, kanallar, temir yo‘l, xalqaro aeroportning ikkita yo‘lagi. Shahar atrofingizda 750 metrli bo‘laklab quriladi, orqangizda qolgani xotiradan o‘chadi. Xaritada TIQXMMI, JIDU, NewUU (Hamid Olimjon metrosi yonidagi bino), teleminora, Chorsu va boshqa joylar belgilangan; ko‘cha harakati va yo‘l strelkalari Toshkentda ham ishlaydi
 - **Uch universitet, ichiga kirib ko‘rish mumkin** — TIQXMMI (madaniyat saroyi, bosh korpus va axborot-resurs markazi, IT Park, oshxona, 5-o‘quv binosi, ikki sport zali, mexanika, gidrotexnika va yog‘ochga ishlov berish laboratoriyalari), JIDU (bosh bino, B binosi, sport markazi va basseyn, axborot-resurs markazi, oshxona) va NewUU (Movarounnahr ko‘chasidagi bino, aylana zal, laboratoriyalar). Jami 16 bino, har birida qavatlar, zinapoyalar, jihozlangan xonalar bor. Kampus yaqinlashganingizda quriladi.
 - **Metro** — to‘rtta yo‘nalish va 50 ta bekat o‘zining haqiqiy joyida. Qizil **M** belgisi yonida `E` bilan pastga tushiladi, poyezdga eshigi ochilganda yurib kiriladi, keyingi bekatda yurib chiqiladi; `Enter` — poyezdni kutish yoki keyingi bekatga tez yetish. O‘tish bekatlari ishlaydi. Halqa yo‘li va Chilonzor yo‘lining Choshtepa — Chinor qismi ko‘prik ustida: oynadan shahar ko‘rinadi, poyezdlar ko‘chadan ham ko‘rinib turadi
+- **Poyezdlar** — Toshkent (Janubiy vokzal) – Xo‘jakent elektropoyezdlari va Chinorkent ekspresslari 77,6 km yo‘lda, 25 ta bekatda [tashtrans.uz](https://tashtrans.uz) ning 2026-yil dekabr jadvali bo‘yicha yuradi (7205 va 7206 faqat shanba va yakshanba). Ochiq eshikdan yurib kiriladi, olti vagon bo‘ylab yuriladi, `E` — o‘tirish va tushish, `C` — vagon ichi, tashqaridan, haydovchi kabinasi, `Enter` — poyezdni kutish yoki keyingi bekat, `O` — jadval. O‘yin soati endi haqiqiy tezlikda yuradi, poyezdlar shu soatga qaraydi. Temir yo‘l kesishmalarida to‘siq tushadi va mashinalar kutadi; xonadagi do‘stlar bitta poyezdga chiqa oladi
 - **Haqiqiy relyef** — vodiy, qirlar va qorli tog‘lar 30 metrli ochiq balandlik ma’lumotidan qurilgan (taxminan 53 × 53 km); yo‘l, uy, daraxt va mashinalar yer shakliga ergashadi, tepalikda mashina sekinlashadi, samolyot tog‘ga urilishi mumkin
 - **Chorvoq** — G‘azalkentdan Xo‘jakent orqali to‘g‘ongacha yo‘l, baland ustunli ko‘priklar va yo‘l o‘tkazgichlar, 168 metrli tosh to‘g‘on (ustida yurish va haydash mumkin), suv oluvchi inshoot, GES, butun suv ombori, plyajlar va sohil qishloqlari: Yusufxona, Burchmullo, Sijjak, Nanay va boshqalar
 - **Qayiqlar** — suv omborining to‘g‘on orqasidagi yog‘och pristanida motorli qayiq (45 km/soat), tezkor kater (90 km/soat) va kabinali yaxta (50 km/soat) turadi; ularni butun suv ombori bo‘ylab haydash va pristan yoki qirg‘oqqa tushish mumkin (telefonda ham). Xaritada: «Qayiqlar pristani»
@@ -48,6 +49,8 @@ Samolyotda: `W` / `S` — gaz, `A` / `D` — burilish, `↓` — burnini ko‘ta
 
 Qiruvchi va aerodrom samolyotlarida boshqaruv shu bilan bir xil: yo‘lakda to‘liq gaz, uchish tezligiga yetganda `↓`; qiruvchida `W` bosib turilsa forsaj yonadi. Shassi va qanotchalar o‘zi ochilib-yopiladi.
 
+Poyezdda: `W A S D` — vagonda yurish, `E` — o‘tirish, turish va tushish, `Enter` — keyingi bekat, `C` — ko‘rinish, `O` — jadval.
+
 Darvoza oldida: `E` — ochish va yopish.
 
 Vertolyotda: `W` / `S` — balandlik, `↑` / `↓` — oldinga va orqaga, `A` / `D` — burilish, `←` / `→` — yonga, `Probel` — to‘xtash, `C` — kabina.
@@ -68,7 +71,7 @@ Avval Chirchiq xaritasi (taxminan 2,5 MB) yuklanadi va kampus ko‘rinadi, Toshk
 |---|---|
 | `src/NN_*.js` | dastur qismlari, raqam tartibida bitta modulga qo‘shiladi (masalan `11_city.js` — shahar, `34_metro.js` — metro, `36_uni*.js` — universitetlar) |
 | `src/page.html` | sahifa va uning ko‘rinishi |
-| `data/*.bin` | siqilgan xarita: `city` (Chirchiq — Chorvoq va relyef), `trees0`, `trees1` (daraxtlar), `tash` (Toshkent), `bus`, `mtn` |
+| `data/*.bin` | siqilgan xarita: `city` (Chirchiq — Chorvoq va relyef), `trees0`, `trees1` (daraxtlar), `tash` (Toshkent), `rail` (temir yo‘l, bekatlar, jadval), `bus`, `mtn` |
 | `server/` | birga o‘ynash serveri (Cloudflare Worker); manzili `src/page.html` dagi `CSPU_NET` ga yoziladi |
 | `build.py` | `python3 build.py` — `index.html` va `app.js` ni yig‘adi; `python3 build.py --offline` — hammasi bitta `CSPU-3D.html` faylda |
 
@@ -76,10 +79,13 @@ Avval Chirchiq xaritasi (taxminan 2,5 MB) yuklanadi va kampus ko‘rinadi, Toshk
 - Toshkent binolari, ko‘chalari va hududlari: [Overture Maps Foundation](https://overturemaps.org) 2026-12-16.0 (OpenStreetMap, Microsoft ML Buildings va boshqalar), ODbL litsenziyasi; metro yo‘llari va bekatlari: OpenStreetMap
 - Ko‘chalar, binolar, suv, elektr tarmog‘i: © [OpenStreetMap mualliflari](https://www.openstreetmap.org/copyright), ODbL litsenziyasi
 - Avtobus yo‘nalishlari: [tashtrans.uz](https://tashtrans.uz/marshruti-chirchika/); bekatlar joyi OpenStreetMap bo‘yicha
+- Poyezdlar jadvali: [tashtrans.uz](https://tashtrans.uz), 2026-yil dekabr; temir yo‘l izi, platformalar va kesishmalar: OpenStreetMap; bekatlar ko‘rinishi ochiq suratlarga qarab chizilgan
 - Relyef: [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (AWS Open Data)
 
 ## Taxminiy qismlar
 Toshkentda binolarning o‘rni va shakli xaritadan olingan, fasadi, rangi, daraxtlar va qavati ko‘rsatilmagan binolar balandligi taxminiy. Yo‘l o‘tkazgichlar va tunnellarning aniq balandligi ma’lumotda yo‘q: ular taxminan 6 metr balandlik yoki chuqurlikda. Metro bekatlarining ichki bezagi, poyezd modeli, kirish pavilyonlari joyi va qatnov jadvali o‘ylab topilgan. Teleminora va Chorsu gumbazi sodda model.
+
+Poyezd o‘z dizaynimiz, hech qaysi kompaniyaning belgisi yo‘q. Janubiy, Shimoliy, Chirchiq, Xo‘jakent, Salor va Chinorkent bekatlari suratlarga o‘xshatib qurilgan, kichik bekatlarning binosi, platformalar balandligi va relslar balandligi taxminiy. Poyezdlar bitta izli joylarda faqat uchrashuv yo‘llarida bir-birini o‘tkazadi, shuning uchun ba’zi bekatlardan jadvalga nisbatan 1–3 daqiqa kech jo‘naydi.
 
 Universitetlar binolarining shakli xaritadan olingan. TIQXMMI ko‘rinishi va xonalari [rasmiy virtual tur](https://virtualtour.tiiame.uz/), JIDU ko‘rinishi universitetning binolar haqidagi hujjati, NewUU ko‘rinishi ochiq suratlar asosida qurilgan; suratlarning o‘zi ishlatilmagan. Xonalarning qavatlar bo‘yicha aniq joylashuvi, oddiy auditoriyalar raqami va kafedra nomlari taxminiy.
 
