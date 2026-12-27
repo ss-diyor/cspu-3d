@@ -270,7 +270,7 @@ body.bigmap #hm,body.missions #hm{visibility:hidden} #home span{font-weight:800;
 /* ---- tank ---- */
 #mgBtn{display:none;position:fixed;right:270px;bottom:58px;width:66px;height:66px;border:0;border-radius:50%;background:#2b3440;color:#fff;font-weight:800;font-size:11.5px;z-index:9;touch-action:none;user-select:none} body.walk.touch.tank #mgBtn{display:block} body.walk.touch.tank #rideSiren{right:348px;bottom:62px;background:#5c6773} body.bigmap #mgBtn{display:none!important} @media (orientation:portrait){ #mgBtn{right:32px;bottom:318px} body.walk.touch.tank #rideSiren{right:36px;bottom:396px} }
 body.tank #gunHeat{width:96px;margin-left:-48px} body.tank #gunHeat i{background:#7ed491} body.tank #cross{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;box-sizing:border-box}
-body.robot.walk #cross{display:block!important} body.robot.bigmap #cross,body.robot.missions #cross{display:none!important}
+body.robot.walk:not(.titan) #cross{display:block!important} body.robot.bigmap #cross,body.robot.missions #cross{display:none!important}
 #rbBar{display:none;position:fixed;left:50%;top:calc(50% + 28px);margin-left:-60px;width:120px;height:7px;border-radius:4px;background:rgba(16,22,32,.55);z-index:8;pointer-events:none} #rbBar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#7ed491,#ffc62e 70%,#ff7a3c)} #rbBar b{position:absolute;left:50%;top:11px;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:15px;font-weight:800;text-shadow:0 0 4px #000,0 0 3px #000}
 .rbB{display:none;position:fixed;width:62px;height:62px;border:0;border-radius:50%;background:#2b3440;color:#fff;font-weight:800;font-size:12.5px;z-index:9;touch-action:none;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.3)} body.walk.touch.robot .rbB{display:block} body.bigmap .rbB{display:none!important} #rbRope{right:192px;bottom:56px;background:#c98a2b} #rbArm{right:264px;bottom:56px} #rbArm.lit{background:#1f8f5f} #rbHi{right:336px;bottom:56px;width:52px;height:52px;font-size:11.5px} body.walk.touch.robot #rideSiren{right:194px;bottom:128px;width:52px;height:52px;font-size:11.5px;background:#5c6773}
 @media (orientation:portrait){ #rbRope{right:112px;bottom:238px} #rbArm{right:32px;bottom:238px} #rbHi{right:37px;bottom:312px} body.walk.touch.robot #rideSiren{right:117px;bottom:312px} body.touch.robot #rideTip{bottom:384px!important} }
@@ -295,7 +295,7 @@ body.walk:not(.locked):not(.touch) #wkHelp{top:calc(50% + 20px);height:min(620px
 <script>window.CSPU_NET='https://cspu-3d.diyorbeksultanov-ss.workers.dev';/* address of the server for playing together (see server/) */</script>
 <link rel="preload" href="data/city.bin?v=b8e6cc92" as="fetch" crossorigin>
 <link rel="preload" href="data/trees0.bin?v=29a21098" as="fetch" crossorigin>
-<link rel="modulepreload" href="app.js?v=f0ad3656">
+<link rel="modulepreload" href="app.js?v=f06549ca">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -390,6 +390,6 @@ $('hmStops').addEventListener('click',e=>{const q=e.target.closest('button');if(
 <div id="loading"><div class="ld"><div class="bricks"><span></span><span></span><span></span><span></span></div><div id="ldText">Yuklanmoqda…</div></div></div>
 
 <script>window.ASSETS_LIST={"bus":["75c60f37",17178],"city":["b8e6cc92",2136618],"mtn":["e943cedc",3810],"rail":["57463271",17896],"tash":["419405e9",3786591],"trees0":["29a21098",111166],"trees1":["c6d639b1",509955]}</script>
-<script type="module" src="app.js?v=f0ad3656"></script>
+<script type="module" src="app.js?v=f06549ca"></script>
 </body>
 </html>

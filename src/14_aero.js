@@ -2,7 +2,7 @@
    s runs along the runway from its south-western end, t away from it; one unit is half a metre */
 const aero = (() => {
   const PI = Math.PI, O = [-10184, 1053], rot = Math.atan2(-.6692, .7433), c = Math.cos(rot), sn = Math.sin(rot), w = (s, t) => [O[0] + s * c + t * sn, O[1] - s * sn + t * c], loc = (x, z) => [(x - O[0]) * c - (z - O[1]) * sn, (x - O[0]) * sn + (z - O[1]) * c];
-  const S0 = 2090, S1 = 3800, T0 = 128, T1 = 448, LINE = 262, NOSE = Math.atan2(-sn, -c), slots = [], V12 = [3500, 299], A = { w, loc, rot, slots, V12, S0, S1, T0, T1, NOSE };
+  const S0 = 2090, S1 = 3800, T0 = 128, T1 = 448, LINE = 262, NOSE = Math.atan2(-sn, -c), slots = [], V12 = [3500, 299], TITAN = [3660, 330], A = { w, loc, rot, slots, V12, TITAN, S0, S1, T0, T1, NOSE };
   A.on = (x, z) => { const [s, t] = loc(x, z); return s > S0 && s < S1 && t > T0 && t < T1 + 60 || t > 0 && t <= T0 && [2210, 2960, 3710].some(q => Math.abs(s - q) < 34); };
   A.site = (x, z) => { const [s, t] = loc(x, z); return s > S0 - 40 && s < S1 + 220 && t > T0 - 60 && t < 760; };
   A.clear = (x, z) => { const [s, t] = loc(x, z); return A.site(x, z) || s > -80 && s < 4920 && t > -110 && t < 130; };
@@ -19,6 +19,8 @@ const aero = (() => {
     line('yellow', [[2150, T], [2150, LINE + 30]], .6); for (const [s, b, l] of SL) { line('yellow', [[s, T], [s, LINE + l * 1.5]], .6); line('yellow', [[s - 5, LINE + 6], [s + 5, LINE + 6]], .8); for (const k of [-1, 1]) line('mark', [[s + k * (b + 7), LINE - 6], [s + k * (b + 7), LINE + Math.min(l * 2 + 6, T1 - LINE - 8)]], .45); }
     /* pad of the great helicopter: circle, the reach of its two rotors, lead-in line */
     { const [s, t] = V12, ring = (a, b, r, n, wd, f, col) => { for (let k = 0; k < n; k++) line(col, Array.from({ length: 5 }, (_, i) => { const q = (k + i / 4 * f) * 2 * PI / n; return [a + Math.cos(q) * r, b + Math.sin(q) * r]; }), wd); }; line('yellow', [[s, T], [s, t - 48]], .6); ring(s, t, 48, 24, .9, 1.02, 'yellow'); for (const k of [-1, 1]) ring(s + k * 32, t, 37.5, 30, .5, .55, 'mark'); line('yellow', [[s - 5, t - 23.2], [s + 5, t - 23.2]], .8); for (const k of [-1, 1]) line('yellow', [[s + k * 13.1 - 3, t + 2.6], [s + k * 13.1 + 3, t + 2.6]], .8); }
+    /* pad of the giant: ring and eight-pointed star */
+    { const [s, t] = TITAN, P = (r, n, a0 = 0) => Array.from({ length: n + 1 }, (_, i) => [s + Math.cos(a0 + i * 2 * PI / n) * r, t + Math.sin(a0 + i * 2 * PI / n) * r]); line('yellow', P(46, 48), 1); line('mark', P(42, 48), .5); for (const a of [PI / 4, 0]) line('mark', P(40, 4, a), .8); line('yellow', [[s, T], [s, t - 46]], .6); }
     line('mark', [[S0 + 4, T1 - 2], [S1 - 4, T1 - 2]], .8); for (let s = S0 + 20; s < S1 - 20; s += 22) line('mark', [[s, T1 + 23], [s + 11, T1 + 23]], .5);
     /* land side: forecourt, car park, road to the street that is already there */
     R4('pave', 2330, 2990, 452 + 40, 640); R4('lot', 2380, 2860, 640, 760); for (let s = 2390; s <= 2850; s += 11.5) for (const [a, b] of [[646, 664], [736, 754]]) line('mark', [[s, a], [s, b]], .4); for (const [a, b] of [[690, 700]]) for (let s = 2400; s < 2840; s += 24) line('mark', [[s, (a + b) / 2], [s + 10, (a + b) / 2]], .5);
