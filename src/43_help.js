@@ -1,12 +1,14 @@
 /* ============================== controls: a drawn keyboard that lights the keys of the chosen situation. One panel for the start screen and for the pause in the game ============================== */
 const helpUI = (() => {
-  const H = document.getElementById('wkHelp'), B = document.body, M = { on: false }, L = { Mouse: 'Sichqoncha', MouseL: 'Chap tugma', Space: 'Probel', Shift: 'Shift', Enter: 'Enter', Esc: 'Esc', Up: '↑', Down: '↓', Left: '←', Right: '→', '-': '−' };
+  const H = document.getElementById('wkHelp'), B = document.body, M = { on: false }, L = { Mouse: 'Sichqoncha', MouseL: 'Chap tugma', MouseR: 'Oʻng tugma', Space: 'Probel', Shift: 'Shift', Enter: 'Enter', Esc: 'Esc', Up: '↑', Down: '↓', Left: '←', Right: '→', '-': '−' };
   /* name, picture of keys and what they do, the same for a phone */
   const G = [
     ['Piyoda', [['W A S D', 'yurish va suzish'], ['Mouse', 'atrofga qarash'], ['Shift', 'yugurish, suvda tez suzish'], ['Space', 'sakrash'], ['E', 'transportga minish, darvozani ochish va yopish'], ['C', 'oʻzingizni orqadan koʻrish'], ['X', 'qoʻl siltash'], ['R', 'darvozaga qaytish']],
       [['Chapdagi doira', 'yurish, chetigacha surilsa yugurish'], ['Ekranni surish', 'atrofga qarash'], ['Sakrash', 'sakrash'], ['Kamera', 'oʻzingizni orqadan koʻrish'], ['Minish', 'transport yoki eshik yonida chiqadi']]],
     ['Mashina', [['W', 'gaz'], ['S', 'tormoz va orqaga'], ['A D', 'burilish'], ['Space', 'qoʻl tormozi'], ['E', 'tushish'], ['C', 'kamera'], ['H', 'signal'], ['F', 'sirena (tez yordam, oʻt oʻchirish, patrul)'], ['MouseL', 'zirhli mashinada pulemyotdan otish'], ['G', 'belgilangan joygacha yoʻl strelkalari']],
       [['Chapdagi doira', 'oldinga gaz, orqaga tormoz, yonga burilish'], ['Tormoz', 'qoʻl tormozi'], ['Tushish', 'mashinadan tushish'], ['Kamera, Signal, Sirena', 'oʻng tomondagi tugmalar']]],
+    ['Tank', [['W S', 'oldinga va orqaga'], ['A D', 'burilish, turgan joyida ham'], ['Mouse', 'minora va toʻpni nishonga burish'], ['MouseL', 'toʻpdan otish'], ['MouseR', 'pulemyotdan otish'], ['C', 'nishongoh, gʻildirak yaqinlashtiradi'], ['F', 'tutun pardasi'], ['Space', 'tormoz'], ['E', 'tushish']],
+      [['Chapdagi doira', 'yurish va burilish'], ['Ekranni surish', 'minorani burish'], ['Otish', 'toʻp'], ['Pulemyot', 'bosib turilsa otadi'], ['Tutun', 'tutun pardasi'], ['Kamera', 'nishongoh']], 'Toʻp har otishdan keyin 3 soniyada qayta oʻqlanadi. Minora sekin buriladi: halqa yashil boʻlsa, toʻp nishonga yetgan.'],
     ['Samolyot', [['W S', 'gazni oshirish va kamaytirish'], ['Down', 'burnini koʻtarish, uchish'], ['Up', 'burnini tushirish'], ['A D', 'burilish'], ['Space', 'tormoz, havoda ham'], ['C', 'kabina yoki tashqi koʻrinish'], ['E', 'yerda tushish, osmonda parashut bilan sakrash']],
       [['Gaz + va Gaz −', 'tezlik'], ['Doira pastga', 'burnini koʻtarish, uchish'], ['Doira yonga', 'burilish'], ['Tormoz', 'sekinlash'], ['Sakrash', 'osmonda parashut bilan sakrash']], 'Yoʻlakda gazni toʻliq oching, tezlik yetganda burnini koʻtaring.'],
     ['Vertolyot', [['W S', 'koʻtarilish va pasayish'], ['Up Down', 'oldinga va orqaga'], ['Left Right', 'yonga'], ['A D', 'burilish'], ['Space', 'havoda toʻxtash'], ['C', 'kabina'], ['E', 'yerda tushish, osmonda parashut bilan sakrash']],
@@ -17,7 +19,7 @@ const helpUI = (() => {
       [['Chapdagi doira', 'gaz, orqaga va burilish'], ['Tormoz', 'sekinlash'], ['Tushish', 'pristanga yoki qirgʻoqqa'], ['Kamera, Signal', 'oʻng tomondagi tugmalar']]],
     ['Avtobus va metro', [['E', 'bekatda avtobusga chiqish, tushish, metroga kirish'], ['Enter', 'kutish yoki keyingi bekatga tez yetish'], ['Q', 'bekatda boshqa yoʻnalishni tanlash'], ['Left Right', 'avtobusda oʻrindiqni almashtirish'], ['C', 'avtobusda ichki yoki tashqi koʻrinish']],
       [['Metro yoki avtobus tugmasi', 'bekat yonida chiqadi'], ['Yoʻnalish qatori', 'bosib, avtobusni tanlash']], 'Metro poyezdiga eshigi ochilganda yurib kirasiz. Kirish joyi qizil M belgisi bilan koʻrsatilgan.'],
-    ['Transport chaqirish', [['1', 'mashina'], ['2', 'skuter'], ['3', 'yengil samolyot'], ['4', 'motorli qayiq'], ['5', 'kater'], ['6', 'yaxta'], ['7', 'oʻt oʻchirish mashinasi'], ['8', 'tez yordam'], ['9', 'patrul mashinasi'], ['0', 'zirhli mashina'], ['-', 'vertolyot'], ['=', 'qiruvchi samolyot'], ['V', 'hammasining roʻyxati']],
+    ['Transport chaqirish', [['1', 'mashina'], ['2', 'skuter'], ['3', 'yengil samolyot'], ['4', 'motorli qayiq'], ['5', 'kater'], ['6', 'yaxta'], ['7', 'oʻt oʻchirish mashinasi'], ['8', 'tez yordam'], ['9', 'patrul mashinasi'], ['0', 'zirhli mashina'], ['-', 'vertolyot'], ['=', 'qiruvchi samolyot'], ['Z', 'tank'], ['V', 'hammasining roʻyxati']],
       [['Mashina belgisi', 'yuqori paneldagi roʻyxatdan tanlaysiz']], 'Transport yoningizga tushadi. Qayiqlar faqat Chorvoq qirgʻogʻida chaqiriladi.'],
     ['Doʻstlar', [['K', 'xona ochish va xonaga kirish'], ['L', 'xabar yozish'], ['X', 'qoʻl siltash'], ['E', 'doʻst mashinasi yonida: yoniga oʻtirish'], ['U', 'poygaga qoʻshilish'], ['I', 'poygani rad etish']],
       [['Ikki kishi belgisi', 'yuqori panelda: xona, ism va poyga'], ['Minish', 'doʻst mashinasi yonida chiqadi']]],
@@ -46,7 +48,7 @@ const helpUI = (() => {
   /* on the start screen */
   M.show = v => { M.on = v; B.classList.toggle('ctl', v); if (v) { M.pick(cur < 0 ? 0 : cur); $('#ctX').focus(); } };
   /* in the game: what you are riding now comes first */
-  const now = () => { const c = B.classList, v = drive.on && drive.v; return c.contains('para') ? 4 : c.contains('heli') ? 3 : c.contains('fly') ? 2 : metro.on || buses.ride ? 6 : v && v.boat ? 5 : v ? 1 : 0; };
+  const now = () => { const c = B.classList, v = drive.on && drive.v; return c.contains('para') ? 5 : c.contains('heli') ? 4 : c.contains('fly') ? 3 : metro.on || buses.ride ? 7 : v && v.boat ? 6 : v === tank ? 2 : v ? 1 : 0; };
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && walk.on) M.pick(now()); });
   $('#ctX').onclick = () => M.on ? M.show(false) : lockPointer(); H.classList.toggle('touch-help', coarse); M.pick(0); M.now = now; return M;
 })();

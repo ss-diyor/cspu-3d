@@ -173,7 +173,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 document.addEventListener('mousemove', e => {
   if (!walk.on || !walk.locked) return;
-  walk.yaw -= e.movementX * 0.0022; walk.pitch = THREE.MathUtils.clamp(walk.pitch - e.movementY * 0.0022, -1.45, 1.45);
+  const k = 0.0022 * (walk.sens || 1); walk.yaw -= e.movementX * k; walk.pitch = THREE.MathUtils.clamp(walk.pitch - e.movementY * k, -1.45, 1.45);
 });
 function walkPointerDown(e) { walk.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (!walk.locked && !coarse) lockPointer(); }
 function walkPointerMove(e) {

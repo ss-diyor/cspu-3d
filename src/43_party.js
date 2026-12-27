@@ -118,7 +118,7 @@ const party = (() => {
   function refuse() { if (!r) return; r.no = true; card(''); }
   P.hear = (p, [k, id, a, b, c, d]) => {
     if (k === HORN) { const o = net.VEH[p.now && p.now.kind]; audio.horn({ x: p.x, z: p.z, ty: o ? o.horn || 0 : 0 }); return; } if (k === WAVE) { for (const f of manOf(p)) if (f) f.wave = 2.4; p.said = 2.6; p.tag.s.textContent = '👋'; return; }
-    if (k === 6) return gun.hear(p, id, a, b);
+    if (k === 6) return gun.hear(p, id, a, b); if (k === 7) return tank.hear(p, id, a, b, c, d);
     if (k === 1) { if (!COURSE[a] || !(b > -5000 && b < 60000)) return; if (!r || r.id !== id) { if (busy() && r.me) return; r = fresh(id, p.id, a, net.ms() + b); if (b < lead(a)) r.no = true; else { net.line(p, `poygaga chorlayapti: ${COURSE[a][1]} (${COURSE[a][2]})`); audio.tone(880, .14, .18); audio.tone(1175, .2, .16, .14); } } else if (Math.abs(net.ms() + b - r.at) > 160) r.at = net.ms() + b; return; }
     if (!r || r.id !== id) return; if (k === 5) { if (p.id === r.owner && !r.up) { r = null; card(''); garage.say('Poyga bekor qilindi: hech kim qoʻshilmadi'); } return; }
     if (k === 2 && a >= 1 && a <= 4) { const w = part(p.id) || {}; const old = w.st; r.who.set(p.id, Object.assign(w, { n: p.n, st: a, i: b, d: c, t: d })); if (a === 1 && old !== 1 && p.id !== r.owner) net.line(p, 'poygaga qoʻshildi'); if (a === 3 && old !== 3) net.line(p, `marraga yetdi: ${fmt(d)}`); }

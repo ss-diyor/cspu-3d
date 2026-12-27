@@ -62,10 +62,10 @@ const net = (() => {
   }
 
   /* --- copies of the vehicles, so that my own ones stay free --- */
-  const VEH = [...drive.all, para].filter((o, i, a) => a.indexOf(o) === i);
+  const VEH = [...drive.all.filter(o => o !== tank), para, tank].filter((o, i, a) => a.indexOf(o) === i);
   function twin(p, k) {
     let t = p.tw.get(k); if (t) return t; const o = VEH[k]; if (!o) return null; if (o.p && !o.made) jets.make(o); const g = o.g.clone(true), at = new Map(), walkBoth = (a, b) => { at.set(a, b); a.children.forEach((c, i) => walkBoth(c, b.children[i])); }; walkBoth(o.g, g); const C = q => at.get(q), n = o.net || {}, hide = q => { const c = C(q); if (c) c.visible = false; }, show = q => { const c = C(q); if (c) c.visible = true; };
-    t = { o, g, spin: 0, wh: (o.wh || []).map(([w, q, f]) => [C(w), C(q), f]), fork: C(o.fork), prop: [], disc: [] }; if (o.tur) { t.tur = C(o.tur); t.arm = C(o.arm); t.flash = C(gun.flash); t.flash.visible = false; } g.visible = true; g.rotation.order = 'YXZ'; hide(o.pit); hide(n.pit); hide(o.dash); hide(o.rider); (o.hull || n.hull || []).forEach(show); if (o.b && C(o.b)) { C(o.b).position.y = 0; C(o.b).rotation.set(0, 0, 0); }
+    t = { o, g, spin: 0, wh: (o.wh || []).map(([w, q, f]) => [C(w), C(q), f]), fork: C(o.fork), prop: [], disc: [] }; if (o.tur) { t.tur = C(o.tur); t.arm = C(o.arm); t.flash = C(o.flash || gun.flash); t.flash.visible = false; } g.visible = true; g.rotation.order = 'YXZ'; hide(o.pit); hide(n.pit); hide(o.dash); hide(o.rider); (o.hull || n.hull || []).forEach(show); if (o.b && C(o.b)) { C(o.b).position.y = 0; C(o.b).rotation.set(0, 0, 0); }
     const own = q => { const m = C(q); if (m && m.material) m.material = m.material.clone(); return m; }; if (n.blade) t.prop.push([C(n.blade), 'z', C(n.blade)]); if (n.disc) t.disc.push([own(n.disc), .85]); if (n.rot) { t.prop.push([C(n.rot), 'y'], [C(n.tail), 'x']); t.disc.push([own(n.tdisc), .8]); }
     if (o.fan) for (const q of o.fan) t.prop.push([C(q), 'z']); if (o.p) { for (const [q, bl, d] of o.disc) { t.prop.push([C(q), 'z', C(bl)]); t.disc.push([own(d), .8]); } t.gear = o.gears.map(([q]) => C(q)); t.flame = (o.flame || []).map(C); hide(o.vap); for (const q of t.gear) q.rotation.set(0, 0, 0); }
     if (o === para) { t.soft = o.g.children.slice(0, 2).map(C); t.can = C(o.g.children[2]); t.k = 0; } seat(p, t);
@@ -104,7 +104,7 @@ const net = (() => {
     const F = metro.friend(m.e, m.x, m.z); p.at = F; const f = p.figM && p.figM.i === p.c ? p.figM : (p.figM && p.figM.g.removeFromParent(), p.figM = figures.make(p.c, 'p')); f.g.visible = !!F; if (!F) return; const home = metro.under ? metro.scn : scene; if (f.g.parent !== home) home.add(f.g); if (m.v > .4) m.d = Math.atan2(dx, dz); figures.stand(f, F[0], F[1], F[2], n.c + F[3] + PI, m.v, m.d + F[3], 0, 0, dt);
   }
   function move(p, t, s, dt) {
-    const o = t.o, g = t.g; if (t.tur) gun.friend(p, t, dt); if (t.lamp) t.lamp.emissiveIntensity = 9 * NIGHT.uNi.value; if (t.tail) t.tail.emissiveIntensity = 1.8 * NIGHT.uNi.value; g.position.set(p.x, p.y, p.z); g.quaternion.copy(p.q); t.idle = 0; if (t.man) t.man.g.visible = true;
+    const o = t.o, g = t.g; if (t.tur && !o.track) gun.friend(p, t, dt); if (t.lamp) t.lamp.emissiveIntensity = 9 * NIGHT.uNi.value; if (t.tail) t.tail.emissiveIntensity = 1.8 * NIGHT.uNi.value; g.position.set(p.x, p.y, p.z); g.quaternion.copy(p.q); if (o.track) tank.friend(p, t, s, dt); t.idle = 0; if (t.man) t.man.g.visible = true;
     if (t.wh.length) { t.spin += s.v * dt / (o.wr || (o.moto ? .52 : .64)); for (const [w, q, f] of t.wh) { q.rotation.x = t.spin; if (f) w.rotation.y = s.e; } if (t.fork) t.fork.rotation.y = s.e * .8; if (o.bars && s.f && drive.v !== o) fleet.flash({ bars: o.bars, siren: true }); }
     if (o === para) { t.k = s.e ? Math.min(1, t.k + dt / 1.6) : 0; const k = t.k * t.k * (3 - 2 * t.k); for (const q of t.soft) q.visible = false; t.can.visible = s.e > 0; t.can.position.set(0, 2.6, 0); t.can.rotation.set(0, 0, 0); t.can.scale.set(.1 + .9 * Math.pow(k, 1.4), .55 + .45 * Math.min(1, k * 2.2), .22 + .78 * k); figures.pose(t.man, s.e ? 'hang' : 'fall', 0, dt); }
     else if (t.man) figures.pose(t.man, 'sit', 0, dt);
