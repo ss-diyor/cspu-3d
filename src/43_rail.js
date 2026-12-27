@@ -154,6 +154,7 @@ const rail = (() => {
   /* ---------- the electric train: six cars, of my own drawing. In a car x goes across, y up from the rail, z along the line ---------- */
   const CAR = 44, FL = 2.4, HW = 3.45, DZ = 14.5, BOG = 14.5, uIn = { value: 0 }, uLed = { value: 1 };
   const PAINT = realize(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .34, metalness: .1, clearcoat: .8, clearcoatRoughness: .08, side: THREE.DoubleSide }), 0, { key: 'railpaint', keepR: true, frag: 'sR = .34;' }), INNER = realize(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }), 0, { key: 'railin', keepR: true, uniforms: { uIn2: uIn }, fhead: 'uniform float uIn2;\n', frag: 'sR = .8; sE = uIn2; sEc = diffuseColor.rgb;' }), TGL = new THREE.MeshPhysicalMaterial({ color: '#1d2a33', transparent: true, opacity: .5, roughness: .04, metalness: .2, envMapIntensity: 1.3, side: THREE.DoubleSide, depthWrite: false }), HEADL = S('#cfd8dd', .1, .3, { emissive: '#fff6e0', emissiveIntensity: .6 }), REARL = S('#8d0f0f', .2, .1, { emissive: '#ff1a10', emissiveIntensity: .5 }), INL = S('#f6f6f1', .6, 0, { emissive: '#fff8ea', emissiveIntensity: .5 });
+  R.kit = { VC, ST, INNER, GLS, LAMPM, NIGHTT, tex };
   const C = { bl: '#1c55a8', wh: '#eef0f1', rd: '#c4222b', gr: '#35935a', dk: '#17191c', rf: '#c3c9cd', un: '#3a3e42', wa: '#e2ded3', fl: '#83878b', st: '#345a94', sh: '#c9ccd0', ye: '#e7b41c', me: '#b4babf' };
   const BAY = 3.5, B0 = -12.25, NB = 7;
   const body = (head) => {
