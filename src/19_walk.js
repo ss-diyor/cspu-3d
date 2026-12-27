@@ -12,6 +12,7 @@ for (let i = 0; i < NB; i++) {
 }
 COL.length = 0;
 const STAMP = new Uint32Array(NB), HH = [[BK, HASH], [BF, HASHF]]; let stampN = 1;
+let CARGO = null;               // crates that the robot carries about (41_robot)
 let PR = 0.55; const PH = 3.4, EYE = 3.2, STEP = 0.95;
 /* height of the roof over a point, counted like everything else from the ground there; 0 without a roof */
 const hipY = (h, x, z) => { const dx = x - h[0], dz = z - h[1], a = h[4] - Math.abs(dx * h[2] - dz * h[3]), b = h[5] - Math.abs(dx * h[3] + dz * h[2]); return a < 0 || b < 0 ? -1e9 : h[6] + h[7] * Math.min(a, b); };
@@ -31,6 +32,7 @@ function hitTop(x, fy, z, h = PH) {
   if (TRK.rail !== null) { const t = TRK.rail.hit(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
   if (ROPE.r !== null) { const t = ROPE.r.hit(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
   if (SHIP.r !== null) { const t = SHIP.r.hit(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
+  if (CARGO !== null) { const t = CARGO(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
   if (fy > 6) { const r = roofY(x, z); if (r > y0 && r - 1.6 < y1) top = top === null ? r : Math.max(top, r); }
   const g = groundAt(x, z, fy); if (g > y0) top = top === null ? g : Math.max(top, g);
   const dk = deckAt(x, z, fy); if (dk !== null && dk > y0 && (deckSolid || dk - 3.4 < y1)) top = top === null ? dk : Math.max(top, dk);

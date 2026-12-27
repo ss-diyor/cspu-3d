@@ -60,32 +60,43 @@ const robot = (() => {
   for (const [k, n] of [['coxa', 6], ['femur', 6], ['tibia', 6], ['foot', 6], ['barrel', 12], ['piston', 12]]) inst(o.b, geo[k], metal, n, k);
   const blot = o.s.material.clone(); inst(o.g, new THREE.PlaneGeometry(1.5, 1.5).rotateX(-PI / 2), blot, 6, 'blot').renderOrder = 1;
 
+  /* what carries the robot at x, z when it is at height y (from the ground there): ground, bridge, and high up a roof or a crate, not more than `up` above it */
+  const surf = (x, z, y, up = 1, hi = up) => {
+    let g = drive.floor(x, z, y); const d = deckAt(x, z, y); if (d !== null && d > g && d < y + (deckSolid ? 4 : up)) g = d;
+    if (y > g + 1.5) { const pr = PR; PR = .2; const t = hitTop(x, y - 2.4, z, 2.4 + up); PR = pr; if (t !== null && t > g && t <= y + up) g = t; const r = roofY(x, z); if (r > g && r <= y + hi) g = r; } return g;
+  };
   /* ---------- where a foot can stand: ground, bridge, or something low to step on. Real height or null ---------- */
   const soil = (x, z, y) => {
-    const H = HT(x, z), y0 = y - H; let g = drive.floor(x, z, y0); const d = deckAt(x, z, y0); if (d !== null && d > g && d < y0 + (deckSolid ? 4 : 1.4)) g = d; if (Math.abs(g - y0) > 4.2 || g < .5 && g > -.2 && inDeep(x, z)) return null; const pr = PR; PR = .28; let t = hitTop(x, g + .05, z, 1.95);
+    const H = HT(x, z), y0 = y - H; let g = surf(x, z, y0, 1.4, 2.9); if (Math.abs(g - y0) > 4.2 || g < .5 && g > -.2 && inDeep(x, z)) return null; const pr = PR; PR = .28; let t = hitTop(x, g + .05, z, 1.95);
     if (t !== null) { if (t > g + 2 || t > y0 + 2.3 || hitTop(x, t + .04, z, 1.3) !== null) { PR = pr; return null; } g = t; } PR = pr; return g + H;
   };
-  const QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), UP = new V3(0, 1, 0), XX = new V3(1, 0, 0), M4 = new THREE.Matrix4(), IM = new THREE.Matrix4(), ONE = new V3(1, 1, 1), P1 = new V3(), P2 = new V3(), SC = new V3();
+  const QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), UP = new V3(0, 1, 0), XX = new V3(1, 0, 0), ZZ = new V3(0, 0, 1), M4 = new THREE.Matrix4(), IM = new THREE.Matrix4(), ONE = new V3(1, 1, 1), P1 = new V3(), P2 = new V3(), SC = new V3();
   /* state of one robot, mine or a friend's */
-  const gait = g => { const b = g.children[o.g.children.indexOf(o.b)], f = (p, n) => p.children.find(q => q.name === n); return { g, b, m: Object.fromEntries(['coxa', 'femur', 'tibia', 'foot', 'barrel', 'piston'].map(k => [k, f(b, k)])), blot: f(g, 'blot'), f: LEG.map(() => ({ x: 0, y: 0, z: 0, a: [0, 0, 0], b: [0, 0, 0], t: -1, d: .3, up: .8, n: 0 })), x: NaN, ph: 0, vx: 0, vz: 0, om: 0, by: 0, rx: 0, rz: 0, mv: 0, hh: H0 }; };
+  const gait = g => { const b = g.children[o.g.children.indexOf(o.b)], f = (p, n) => p.children.find(q => q.name === n); return { g, b, m: Object.fromEntries(['coxa', 'femur', 'tibia', 'foot', 'barrel', 'piston'].map(k => [k, f(b, k)])), blot: f(g, 'blot'), f: LEG.map(() => ({ x: 0, y: 0, z: 0, a: [0, 0, 0], b: [0, 0, 0], t: -1, d: .3, up: .8, n: 0, ov: null, l: null })), x: NaN, ph: 0, vx: 0, vz: 0, om: 0, by: 0, rx: 0, rz: 0, mv: 0, hh: H0, bo: H0, sway: null, grip: 0, tilt: 0, cling: 0 }; };
   /* place of foot i for a body at x, z with heading h: near a wall it is drawn in */
   function spot(i, x, y, z, h, w, dx, dz) {
     const s = Math.sin(h), c = Math.cos(h), [hx, hz, fx, fz] = LEG[i]; for (const k of [1, .84, .68, .52]) { const l = hx + (fx * w - hx) * k, f = hz + (fz * w - hz) * k, X = x + s * f + c * l + dx * k, Z = z + c * f - s * l + dz * k, Y = soil(X, Z, y); if (Y !== null) return [X, Y, Z]; }
     const l = hx + (fx - hx) * .6, f = hz + (fz - hz) * .6; return [x + s * f + c * l, y, z + c * f - s * l];
   }
   /* one step in time. x, y, z: the ground under the body in real height; dz: how high it still hangs in the air; want: hip height */
-  function live(G, x, y, z, h, dz, want, sq, dt, land) {
+  function live(G, x, y, z, h, dz, want, sq, dt, land, air) {
     const F = G.f, fresh = !(hyp(x - G.x, z - G.z) < 14) || Math.abs(y - G.y) > 12, s = Math.sin(h), c = Math.cos(h); G.hh += (want - G.hh) * Math.min(1, 5 * dt); const wide = 1 + (H0 - G.hh) * .09;
     if (fresh) { G.vx = G.vz = G.om = G.mv = 0; G.hh = want; } else if (dt > 1e-4) { const k = Math.min(1, 12 * dt), t = Math.atan2(Math.sin(h - G.h), Math.cos(h - G.h)); G.vx += ((x - G.x) / dt - G.vx) * k; G.vz += ((z - G.z) / dt - G.vz) * k; G.om += (t / dt - G.om) * k; }
     G.x = x; G.y = y; G.z = z; G.h = h;
-    if (dz > .25) { F.forEach((f, i) => { const l = LEG[i][2] * .86, q = LEG[i][3] * .86; f.x = x + s * q + c * l; f.z = z + c * q - s * l; f.y = y + dz + .1 + Math.min(.5, dz * .03); f.t = -1; f.b = [f.x, y, f.z]; }); G.by = y + dz + H0 + .2; G.rx = G.rz = 0; G.fell = true; }
+    /* legs used as hands, or raised for a greeting: they follow a given point and carry nothing */
+    const hands = () => F.forEach((f, i) => { if (!f.ov) return; f.t = -1; f.was = true; const k = fresh ? 1 : Math.min(1, 11 * dt); f.x += (f.ov[0] - f.x) * k; f.y += (f.ov[1] - f.y) * k; f.z += (f.ov[2] - f.z) * k; f.b = [f.x, y, f.z]; });
+    if (!air) G.tilt = G.cling = 0;
+    if (air) {      // a leap: the legs push off, fold, and reach for the ground again
+      G.tilt += (G.cling - G.tilt) * Math.min(1, 6 * dt); const ta = G.tilt * 1.42, ts = Math.sin(ta), tc = Math.cos(ta), [R, Q, S1] = G.cling > .3 ? [.92, .1, 0] : air > 11 ? [.82, -1.0, -.9] : air > -7 ? [.64, 1.1, .1] : [1.06, -.5, .5], k = Math.min(1, 8 * dt); F.forEach((f, i) => { if (f.ov) return; if (!f.l) { const dx = f.x - x, dq = f.z - z; f.l = [dx * c - dq * s, f.y - y, dx * s + dq * c]; } const l = f.l; l[0] += (LEG[i][2] * R - l[0]) * k; l[1] += (Q - l[1]) * k; l[2] += (LEG[i][3] * R + S1 - l[2]) * k; const q = l[2] * tc + (H0 - l[1]) * ts, u = H0 + l[2] * ts - (H0 - l[1]) * tc; f.x = x + s * q + c * l[0]; f.z = z + c * q - s * l[0]; f.y = y + u; f.t = -1; f.b = [f.x, y, f.z]; });
+      if (!G.fell) G.bo = G.by - y; G.bo += (H0 - G.bo) * Math.min(1, 5 * dt); G.by = y + G.bo; G.rx += (cl(-air * .011, -.36, .32) - G.rx) * Math.min(1, 5 * dt); G.rz *= 1 - Math.min(1, 4 * dt); G.mv *= 1 - Math.min(1, 6 * dt); G.fell = true; G.leapt = true; hands();
+    } else if (dz > .25) { F.forEach((f, i) => { const l = LEG[i][2] * .86, q = LEG[i][3] * .86; f.x = x + s * q + c * l; f.z = z + c * q - s * l; f.y = y + dz + .1 + Math.min(.5, dz * .03); f.t = -1; f.b = [f.x, y, f.z]; }); G.by = y + dz + H0 + .2; G.rx = G.rz = 0; G.fell = true; }
     else {
-      if (fresh || G.fell) { G.fell = false; F.forEach((f, i) => { const q = spot(i, x, y, z, h, wide, 0, 0); [f.x, f.y, f.z] = f.b = q; f.t = -1; }); if (fresh) G.by = F.reduce((a, f) => a + f.y, 0) / 6 + G.hh; }
+      if (fresh || G.fell) { const soft = G.leapt && !fresh; G.fell = G.leapt = false; F.forEach((f, i) => { f.l = null; if (f.ov) return; const q = spot(i, x, y, z, h, wide, 0, 0); if (soft) { f.a = [f.x, f.y, f.z]; f.b = q; f.t = 0; f.d = .07; f.n = 1; } else { [f.x, f.y, f.z] = f.b = q; f.t = -1; } }); if (soft && !(G.vx * G.vx + G.vz * G.vz < 1)) G.vx = G.vz = 0; if (fresh) G.by = F.reduce((a, f) => a + f.y, 0) / 6 + G.hh; }
       const v = hyp(G.vx, G.vz), u = Math.max(v, Math.abs(G.om) * 4.6), go = u > .35, k = Math.min(1, u / 15), sw = mix(.28, .4, Math.min(1, u / 9)), L = mix(1.7, 3.7, k), T = Math.min(1.7, L / ((1 - sw) * Math.max(u, .4)));
       const was = G.ph; if (go) G.ph = (G.ph + dt / T) % 1; G.mv += ((go ? 1 : 0) - G.mv) * Math.min(1, 8 * dt);
       const start = (f, d) => { if (f.t >= 0) return; f.t = 0; f.d = d; f.a = [f.x, f.y, f.z]; f.n = 0; }, step1 = G.ph < was ? G.ph + 1 : G.ph;
-      let busy = false; F.forEach(f => busy = busy || f.t >= 0);
-      F.forEach((f, i) => {
+      hands(); F.forEach(f => { if (!f.ov && f.was) { f.was = false; start(f, .36); } }); let busy = false; F.forEach(f => busy = busy || f.t >= 0);
+      F.forEach((f, i) => { if (f.ov) return;
         const [hx, hz, fx, fz] = LEG[i], hX = x + s * fz * wide + c * fx * wide, hZ = z + c * fz * wide - s * fx * wide, far = hyp(f.x - hX, f.z - hZ);
         if (f.t < 0) { if (go) { const a = OFF[i] < was ? OFF[i] + 1 : OFF[i]; if (step1 > was && a >= was && a < step1) start(f, Math.max(.11, sw * T)); else if (far > L * .5 + 1.5) start(f, .16); } else if (!busy && TRI[i] === G.tri && far > .3) start(f, .34); }
         if (f.t >= 0) {
@@ -95,17 +106,17 @@ const robot = (() => {
       });
       if (!go && !busy) G.tri = 1 - (G.tri || 0);
       /* the body hangs between the feet */
-      let Y = 0, a = 0, b = 0, aa = 0, bb = 0; F.forEach((f, i) => { const q = f.t >= 0 ? f.b[1] : f.y; Y += q / 6; }); F.forEach((f, i) => { const q = (f.t >= 0 ? f.b[1] : f.y) - Y, l = LEG[i][2], w = LEG[i][3]; a += q * w; aa += w * w; b += q * l; bb += l * l; });
+      let Y = 0, a = 0, b = 0, aa = 0, bb = 0; const N = F.filter(f => !f.ov).length || 1; F.forEach((f, i) => { if (f.ov) return; const q = f.t >= 0 ? f.b[1] : f.y; Y += q / N; }); F.forEach((f, i) => { if (f.ov) return; const q = (f.t >= 0 ? f.b[1] : f.y) - Y, l = LEG[i][2], w = LEG[i][3]; a += q * w; aa += w * w; b += q * l; bb += l * l; });
       const e = Math.min(1, 8 * dt), t1 = fresh ? 1 : e; G.by += (Math.max(Y, y - .6) + G.hh - G.by) * t1; G.rx += (-Math.atan(a / aa) * .85 - G.rx) * t1; G.rz += (Math.atan(b / bb) * .85 - G.rz) * t1;
     }
-    const m = G.mv, w = 2 * PI * G.ph, B = G.b; B.position.set(Math.sin(w) * .05 * m, G.by - (y + dz) - H0 + (sq || 0) * 1.5 + Math.cos(2 * w) * .045 * m, 0); B.rotation.set(G.rx + Math.sin(2 * w) * .008 * m, Math.sin(w) * .02 * m, G.rz + Math.cos(w) * .018 * m); B.updateMatrix(); IM.copy(B.matrix).invert();
+    const m = G.mv, w = 2 * PI * G.ph, B = G.b, W = G.sway || [0, 0, 0, 0], tl = G.tilt * 1.42; B.position.set(W[0] + Math.sin(w) * .05 * m, G.by - (y + dz) - H0 + (sq || 0) * 1.5 + W[1] + Math.cos(2 * w) * .045 * m + H0 * (1 - Math.cos(tl)), H0 * Math.sin(tl));/* tilted it turns about the hips, not about the ground */ B.rotation.set(G.rx * (1 - G.tilt) - G.tilt * 1.42 + Math.sin(2 * w) * .008 * m, W[2] + Math.sin(w) * .02 * m, G.rz + W[3] + Math.cos(w) * .018 * m); B.updateMatrix(); IM.copy(B.matrix).invert();
     /* two-part legs: the knee lies above the line from hip to foot */
     F.forEach((f, i) => {
       const dx = f.x - x, dq = f.z - z; P1.set(dx * c - dq * s, f.y - (y + dz), dx * s + dq * c).applyMatrix4(IM); const [hx, hz] = LEG[i], X = P1.x - hx, Z = P1.z - hz, r = Math.max(.2, hyp(X, Z) - CX), dy = P1.y + .14 - H0, psi = Math.atan2(X, Z), sy = Math.sin(psi), cy = Math.cos(psi), D = cl(hyp(r, dy), 1.5, FE + TI - .02), al = Math.atan2(dy, r) + Math.acos(cl((FE * FE + D * D - TI * TI) / (2 * FE * D), -1, 1)), kr = CX + Math.cos(al) * FE, ky = Math.sin(al) * FE, be = Math.atan2(dy - ky, r + CX - kr);
       const at = (n, k, r, y, a) => { QA.setFromAxisAngle(UP, psi); QB.setFromAxisAngle(XX, -a); G.m[n].setMatrixAt(k, M4.compose(P2.set(hx + sy * r, H0 + y, hz + cy * r), QA.multiply(QB), ONE)); }, on = (r, y, a, u, v) => [r + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v];
-      at('coxa', i, 0, 0, 0); at('femur', i, CX, 0, al); at('tibia', i, kr, ky, be); QA.setFromRotationMatrix(IM); G.m.foot.setMatrixAt(i, M4.compose(P2.set(P1.x, P1.y, P1.z), QA, ONE));
+      at('coxa', i, 0, 0, 0); at('femur', i, CX, 0, al); at('tibia', i, kr, ky, be); QA.setFromRotationMatrix(IM); if (f.ov && G.grip > .02) QA.multiply(QB.setFromAxisAngle(ZZ, -Math.sign(LEG[i][2]) * PI / 2 * G.grip)); G.m.foot.setMatrixAt(i, M4.compose(P2.set(P1.x, P1.y, P1.z), QA, ONE));
       const jack = (k, A, E) => { const a = Math.atan2(E[1] - A[1], E[0] - A[0]); at('barrel', k, A[0], A[1], a); at('piston', k, E[0], E[1], a); }; jack(i, [-.25, .8], on(CX, 0, al, 1.25, .62)); jack(i + 6, on(CX, 0, al, 1.38, .66), on(kr, ky, be, -.48, .26));
-      const q = cl(1 - (f.y - (f.t >= 0 ? f.b[1] : f.y) + dz) * .5, .2, 1); G.blot.setMatrixAt(i, M4.compose(P2.set(dx * c - dq * s, (f.t >= 0 ? mix(f.a[1], f.b[1], cl(f.t, 0, 1)) : f.y) - y - dz + .05, dx * s + dq * c), QB.identity(), SC.setScalar(q)));
+      const q = cl(1 - (f.y - (f.t >= 0 ? f.b[1] : f.y) + dz) * .5, .2, 1); G.blot.setMatrixAt(i, M4.compose(P2.set(dx * c - dq * s, (f.t >= 0 ? mix(f.a[1], f.b[1], cl(f.t, 0, 1)) : f.y) - y - dz + .05, dx * s + dq * c), QB.identity(), SC.setScalar(f.ov || air ? .001 : q)));
     });
     for (const k in G.m) G.m[k].instanceMatrix.needsUpdate = true; G.blot.instanceMatrix.needsUpdate = true;
   }
@@ -113,9 +124,10 @@ const robot = (() => {
   /* ---------- can the body be here: walls and trees stop it, kerbs, benches and steep slopes do not ---------- */
   const CORE = [-2.9, -1.45, 0, 1.45, 2.9].flatMap(f => [-1.35, 0, 1.35].map(l => [f, l])), OUT = [[3.9, 2.9], [3.9, -2.9], [0, 3.5], [0, -3.5], [-3.9, 2.9], [-3.9, -2.9], [4.1, 0], [-4.1, 0]];
   o.block = (x, z, h) => {
-    const s = Math.sin(h), c = Math.cos(h), s0 = Math.sin(o.h), c0 = Math.cos(o.h), jump = hyp(x - o.x, z - o.z) > 6, on = (X, Z) => { if (!jump) return drive.seat(o, X, Z); const g = drive.floor(X, Z, o.y), d = deckAt(X, Z, o.y); return d !== null && d > g && d < o.y + 1.4 ? d : g; }, B = on(x, z) + HT(x, z), clr = Math.max(.7, G.hh - .85); if (!jump && Math.abs(B - o.y - HT(o.x, o.z)) > 2.2) return 1;
+    const s = Math.sin(h), c = Math.cos(h), s0 = Math.sin(o.h), c0 = Math.cos(o.h), jump = hyp(x - o.x, z - o.z) > 6, on = (X, Z) => surf(X, Z, jump ? o.y : o.y + HT(o.x, o.z) - HT(X, Z), 1.4, 2.7), B = on(x, z) + HT(x, z), clr = Math.max(.7, G.hh - .85); if (!jump && B - o.y - HT(o.x, o.z) > 2.2) return 1;      // up a wall it cannot walk; down from an edge it jumps
+    if (o.load && !jump && o.load(x, z, h, B)) return 1;
     for (const [L, core] of [[CORE, 1], [OUT, 0]]) for (const [f, l] of L) {
-      const X = x + s * f + c * l, Z = z + c * f - s * l, H = HT(X, Z), y = on(X, Z), X0 = o.x + s0 * f + c0 * l, Z0 = o.z + c0 * f - s0 * l; if (!inPoly(X, Z, LIMIT) || Math.abs(y + H - B) - hyp(f, l) * .85 > 1.2 || y < .5 && y > -.5 && inDeep(X, Z)) return 1;
+      const X = x + s * f + c * l, Z = z + c * f - s * l, H = HT(X, Z), y = on(X, Z), X0 = o.x + s0 * f + c0 * l, Z0 = o.z + c0 * f - s0 * l; if (!inPoly(X, Z, LIMIT) || (jump ? Math.abs(y + H - B) : y + H - B) - hyp(f, l) * .85 > 1.2 || y < .5 && y > -.5 && inDeep(X, Z)) return 1;
       { const y1 = core ? clr : 2.1, h1 = core ? 6 - clr : 1.6, B0 = o.y + HT(o.x, o.z); if (hitTop(X, B - H + y1, Z, h1) !== null && (jump || hitTop(X0, B0 - HT(X0, Z0) + y1, Z0, h1) === null)) return 1; }      // sat down on something: it can still walk off if (traffic.at(X, Z, y) && !traffic.at(X0, Z0, o.y)) return 2; for (const q of drive.all) if (q !== o && !drive.away(q) && drive.inBox(q, X, Z, .3) && !drive.inBox(q, X0, Z0, .3)) return 1;
     } return 0;
   };
@@ -128,16 +140,16 @@ const robot = (() => {
   const quiet = () => {};
   o.step = dt => {
     if (o.hid || dt <= 0) return; const on = drive.v === o, dz = o.dz || 0; o.rider.visible = on && !drive.cam; if (on || dz > 0 || o.dv || Math.abs(o.sq || 0) > .003 || hyp(o.x - lx, o.z - lz) > .01) awake = 2.5; lx = o.x; lz = o.z; if ((awake -= dt) < 0) return;
-    const low = on && (walk.keys.has('Space') || walk.brake), want = dz > .25 ? H0 : on ? low ? LOW : o.tall ? HIGH : H0 : LOW + .25; o.low = low; o.g.quaternion.setFromAxisAngle(UP, o.h);
-    live(G, o.x, o.y + HT(o.x, o.z), o.z, o.h, dz, want, o.sq, dt, drive.cam && on ? (f, u) => audio.stomp(3, .4 + Math.min(.4, u * .02)) : land); const e = G.by - (o.y + HT(o.x, o.z)) - H0; o.eye[1] = 5.3 + e; o.ch = 4.6 + e * .8; o.st = R2(G.hh);
+    if (o.wish) o.wish(dt, on); const low = on && (walk.keys.has('KeyZ') || o.charge > 0 || o.dive), want = dz > .25 ? H0 : on ? o.charge > 0 ? mix(H0, LOW - .1, Math.min(1, o.charge * 1.4)) : o.soft > 0 ? LOW : low ? LOW : o.tall ? HIGH : H0 : LOW + .25; o.low = low; o.gk = o.lp ? 1 : 0; o.g.quaternion.setFromAxisAngle(UP, o.h);
+    live(G, o.x, o.y + HT(o.x, o.z), o.z, o.h, dz, want, o.sq, dt, drive.cam && on ? (f, u) => audio.stomp(3, .4 + Math.min(.4, u * .02)) : land, o.lp ? o.lp.vy || .01 : 0); if (o.show) o.show(dt, on); const e = G.by - (o.y + HT(o.x, o.z)) - H0; o.eye[1] = 5.3 + e; o.ch = 4.6 + e * .8; o.st = R2(G.hh);
   };
   const R2 = v => Math.round(v * 100) / 100;
-  o.after = () => { o.g.quaternion.setFromAxisAngle(UP, o.h); o.s.material.opacity *= .62; };
-  o.enter = () => { B.classList.add('robot', 'cansiren'); $('rideSiren').textContent = 'Baland'; $('jumpBtn').textContent = 'Choʻkish'; o.vs = 0; }; o.exit = () => { B.classList.remove('robot', 'cansiren'); $('rideSiren').textContent = 'Sirena'; o.rider.visible = false; o.om = o.vs = 0; awake = 3; };
-  o.reset = () => { o.hid = true; o.g.visible = false; o.x = o.z = 9e5; o.v = o.st = o.lean = o.dip = o.y = o.om = o.vs = 0; o.tall = false; G.x = NaN; };
-  const lift = () => { if (drive.on && drive.v === o) { o.tall = !o.tall; audio.hiss(); garage.say(o.tall ? 'Robot koʻtarildi' : 'Oddiy balandlik'); } };
+  o.after = () => { o.g.quaternion.setFromAxisAngle(UP, o.h); o.s.material.opacity *= .62; if (o.lp) { o.s.position.y = surf(o.x, o.z, o.y) - o.y + .05; o.s.material.opacity *= Math.max(.25, 1 - Math.abs(o.s.position.y) / 40); } };
+  o.enter = () => { B.classList.add('robot', 'cansiren'); $('rideSiren').textContent = 'Baland'; $('jumpBtn').textContent = 'Sakrash'; o.vs = 0; }; o.exit = () => { B.classList.remove('robot', 'cansiren'); $('rideSiren').textContent = 'Sirena'; o.rider.visible = false; o.om = o.vs = o.charge = 0; o.dive = false; if (o.left) o.left(); awake = 3; };
+  o.reset = () => { o.hid = true; o.g.visible = false; o.x = o.z = 9e5; o.v = o.st = o.lean = o.dip = o.y = o.om = o.vs = 0; o.tall = o.dive = false; o.lp = null; o.charge = o.soft = 0; if (o.clear) o.clear(); G.x = NaN; };
+  const lift = () => { if (drive.on && drive.v === o) { if (coarse && o.tall) { o.tall = false; o.dive = true; } else if (o.dive) o.dive = false; else o.tall = !o.tall; audio.hiss(); garage.say(o.tall ? 'Robot koʻtarildi' : o.dive ? 'Robot choʻkdi' : 'Oddiy balandlik'); } };
   addEventListener('keydown', e => { if (e.code === 'KeyF' && walk.on && !bigMap.on && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) lift(); }); $('rideSiren').addEventListener('click', lift);
   /* a friend's robot walks here with its own feet; it tells only where its body is and how high it stands */
-  o.friend = (p, t, s, dt) => { const A = t.gait || (t.gait = gait(t.g)), h = 2 * Math.atan2(p.q.y, p.q.w), near = hyp(p.x - walk.p.x, p.z - walk.p.z) < 160; t.g.quaternion.setFromAxisAngle(UP, h); live(A, p.x, p.y, p.z, h, 0, cl(s.e || H0, LOW, HIGH), 0, Math.min(dt, .1), near ? land : quiet); };
-  o.LEG = LEG; drive.all.push(o); drive.park(); return o;
+  o.friend = (p, t, s, dt) => { const A = t.gait || (t.gait = gait(t.g)), h = 2 * Math.atan2(p.q.y, p.q.w), near = hyp(p.x - walk.p.x, p.z - walk.p.z) < 160; if (dt > 0) { A.vy = mix(A.vy || 0, cl((p.y - (A.py ?? p.y)) / dt, -50, 50), Math.min(1, 10 * dt)); A.py = p.y; } if (o.pal) o.pal(p, t, A, h, dt); t.g.quaternion.setFromAxisAngle(UP, h); live(A, p.x, p.y, p.z, h, 0, cl(s.e || H0, LOW, HIGH), 0, Math.min(dt, .1), near ? land : quiet, s.f > 0 ? A.vy || .01 : 0); };
+  Object.assign(o, { LEG, surf, H0, LOW, HIGH, CORE, paint: { metal, soft, T, M, rod, ball, line }, lp: null, charge: 0, soft: 0, gk: 0 }); drive.all.push(o); drive.park(); return o;
 })();
