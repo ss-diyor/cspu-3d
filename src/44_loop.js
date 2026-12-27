@@ -32,6 +32,7 @@ function resize() {
   if (typeof walk !== 'undefined' && walk.on) { camera.fov = w < 700 ? 80 : 72; camera.near = 0.2; camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
   if (typeof fp !== 'undefined' && fp.on) { camera.fov = fp.fov * (w < 700 ? 1.15 : 1); camera.near = 0.1; camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
   camera.near = 1.5;
+  if (document.body.classList.contains('home')) { camera.setViewOffset(w, h, w > 820 ? -w * .13 : 0, h * (w > 820 ? .07 : -.17), w, h); camera.updateProjectionMatrix(); return; }
   let shift = 0, vshift = 0; const open = info.classList.contains('show');
   if (w > 820) shift = (300 - (open ? 336 : 0)) / 2;
   else if (open) vshift = h * 0.2;
@@ -71,12 +72,12 @@ function frame(now) {
     camera.position.lerpVectors(flight.p0, flight.p1, e); controls.target.lerpVectors(flight.t0, flight.t1, e);
     if (t >= 1) flight = null;
   }
-  if (fp.on) fpTick(now); else controls.update();
+  if (start.on) start.tick(Math.min(dt, .1)); else if (fp.on) fpTick(now); else controls.update();
   waveFlag(now / 1000);
   if (marker.visible) marker.material.opacity = 0.25 + Math.sin(now / 300) * 0.12;
   draw(); net.tags();
   const w = innerWidth, h = innerHeight;
-  if (!fp.on) for (const s of S) {
+  if (!fp.on && !start.on) for (const s of S) {
     if (s.el.classList.contains('hide')) continue;
     v3.copy(s.anchor).project(camera);
     const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
@@ -84,12 +85,12 @@ function frame(now) {
     if (vis) s.el.style.left = ((v3.x + 1) / 2 * w) + 'px', s.el.style.top = ((1 - v3.y) / 2 * h - 4) + 'px';
   }
 }
-lap('ready'); setFloor(curFloor); document.body.classList.remove('early'); { const b = document.getElementById('boot'); if (b) b.remove(); }
+lap('ready'); start.ready(); setFloor(curFloor); document.body.classList.remove('early'); { const b = document.getElementById('boot'); if (b) b.remove(); }
 document.getElementById('ldText').textContent = `${PARTS.toLocaleString('ru-RU')} ta qism tayyor`;
 setTimeout(() => document.getElementById('loading').classList.add('done'), 500);
 if (STATIC) {
   window.__info = () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, col: NB });
-  window.__t = { net, party, gun, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
+  window.__t = { start, net, party, gun, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
   window.__life = life; window.__stp = dt => { walkTick(dt); gun.tick(Math.min(dt, .1)); party.frame(Math.min(dt, .1)); }; window.__slow = () => { slow = 1; watchSpeed(.1); return [post.ao, post.low, pixelRatio, grass.mesh.geometry.instanceCount]; }; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
   window.__render = (opts) => { opts = opts || {};
     if (opts.floor !== undefined) setFloor(opts.floor);

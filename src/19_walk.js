@@ -142,7 +142,7 @@ function enterWalk() {
   if (fp.on) exitFP(false);
   stopTour();
   walk.saved = { pos: camera.position.clone(), tgt: controls.target.clone() };
-  walk.on = true; flight = null; controls.enabled = false;
+  start.hide(); walk.on = true; flight = null; controls.enabled = false;
   document.body.classList.add('walk'); if (coarse) document.body.classList.add('touch');
   for (const n of LAYER_NAMES) LAYERS[n].g.visible = true; renderer.shadowMap.needsUpdate = true;
   marker.visible = false; info.classList.remove('show');
@@ -158,7 +158,7 @@ function exitWalk() {
   controls.enabled = true;
   mood('out');
   camera.position.copy(walk.saved.pos); controls.target.copy(walk.saved.tgt);
-  resize(); setFloor('all');
+  resize(); setFloor('all'); if (start.used) start.show();
 }
 function lockPointer() {
   if (coarse) return;

@@ -7,7 +7,7 @@ import glob,hashlib,base64,json,os,subprocess,sys,shutil
 D=os.path.dirname(os.path.abspath(__file__)); a=[x for x in sys.argv[1:] if not x.startswith('-')]; out=os.path.abspath(a[0]) if a else D; os.makedirs(out+'/data',exist_ok=True)
 def src(f):
     n=os.path.basename(f)[:-3]; t=open(f,encoding='utf-8').read(); return (f"await breath('{n[3:]}');\n" if n[:2]>'21' else '')+t      # after the first picture the page keeps moving between the modules
-js=''.join(src(f) for f in sorted(glob.glob(D+'/src/[0-9]*.js'))); page=open(D+'/src/page.html',encoding='utf-8').read()
+js=''.join(src(f) for f in sorted(glob.glob(D+'/src/[0-9]*.js'))); page=open(D+'/src/page.html',encoding='utf-8').read().replace('{{unbounded}}',base64.b64encode(open(D+'/src/unbounded.woff2','rb').read()).decode())
 raw=os.environ.get('RAW')
 def small(t):
     for e in ([os.environ.get('ESBUILD','')] if os.environ.get('ESBUILD') else [])+['esbuild']:

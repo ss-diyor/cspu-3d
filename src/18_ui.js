@@ -126,7 +126,7 @@ document.querySelectorAll('.fb').forEach(b => b.onclick = () => {
   if (f === 'all') { info.classList.remove('show'); marker.visible = false; flyTo(HOME); }
   else flyTo({ pos: new THREE.Vector3(24, base(f) + 190, 150), tgt: new THREE.Vector3(3, base(f), -22) });
 });
-document.getElementById('home').onclick = () => { stopTour(); if (fp.on) exitFP(false); setFloor('all'); info.classList.remove('show'); marker.visible = false; flyTo(HOME); };
+document.getElementById('home').onclick = () => start.show();
 document.getElementById('togglePlaces').onclick = () => document.getElementById('places').classList.toggle('open');
 
 /* auto tour */
