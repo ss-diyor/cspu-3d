@@ -43,7 +43,7 @@ const party = (() => {
   /* ---------- riding along ---------- */
   /* places beside the driver, in the frame of the driver's seat or of the vehicle: x, height over the driver's seat, z, turn */
   const DECK = [[[.8, 0, -1.25], [0, 0, -3.65]], [[1.05, 0, -.4], [-1, 0, -3.75], [1, 0, -3.75]], [[2.15, -.1, -1.5, -PI / 2], [2.15, -.1, -3.2, -PI / 2], [2.15, -.1, -4.8, -PI / 2], [-2.2, -.1, -6.1]]];
-  const seats = o => o === moto || o.legs ? 1 : o.boat ? DECK[boats.list.indexOf(o)].length : o === para ? 0 : o === plane ? 3 : o === heli ? 1 : o.p ? (o.p.ab ? 0 : 9) : o === fleet.fire ? 5 : 3, BUSN = 4;
+  const seats = o => o === moto || o.legs ? 1 : o.boat ? DECK[boats.list.indexOf(o)].length : o === para ? 0 : o === plane ? 3 : o === heli ? 1 : o === giant ? 12 : o.p ? (o.p.ab ? 0 : 9) : o === fleet.fire ? 5 : 3, BUSN = 4;
   const G = P.G = { name: 'yoʻlovchi', pax: true, host: 0, seat: 0, kind: 0, len: 8, w: 4, ty: 0, x: 0, y: 0, z: 0, h: 0, v: 0, V: new THREE.Vector3(), lamp: {}, tail: {}, call: '', flying: false };
   const taken = (id, but) => [...net.peers.values()].filter(q => q.id !== but && q.now && q.now.kind === net.PAL && q.now.a === id).map(q => q.now.b);
   /* a free seat with this friend: [friend, seat] or null */
@@ -54,7 +54,7 @@ const party = (() => {
   /* standing next to a friend's vehicle that is not moving fast */
   P.door = best => {
     if (!net.on || !net.peers.size || drive.on || metro.on || missions.on && !missions.cur.team) return null; const w = walk.p; let r = null, m = Math.min(5.2, best);
-    for (const p of net.peers.values()) { const n = p.now; if (!n || n.kind < 0 || n.kind > net.BUS || Math.abs(n.v) > 7 || Math.hypot(p.x - w.x, p.z - w.z) > 70) continue; const o = net.VEH[n.kind], bus = n.kind === net.BUS; if (!o && !bus || bus && !n.f) continue; if (Math.abs(p.y - w.y - HT(w.x, w.z)) > 4) continue; const h = E.setFromQuaternion(p.q, 'YXZ').y, dx = w.x - p.x, dz = w.z - p.z, s = Math.sin(h), c = Math.cos(h), d = Math.hypot(Math.max(0, Math.abs(dx * s + dz * c) - (bus ? 24 : o.len) / 2), Math.max(0, Math.abs(dx * c - dz * s) - (bus ? 6.4 : o.w) / 2)); if (d < m) { const f = P.free(p); if (f) { m = d; r = f; } } } return r;
+    for (const p of net.peers.values()) { const n = p.now; if (!n || n.kind < 0 || n.kind > net.BUS || Math.abs(n.v) > 7 || Math.hypot(p.x - w.x, p.z - w.z) > 70) continue; const o = net.VEH[n.kind], bus = n.kind === net.BUS; if (!o && !bus || bus && !n.f) continue; if (Math.abs(p.y - w.y - HT(w.x, w.z)) > 4) continue; const h = E.setFromQuaternion(p.q, 'YXZ').y, dx = w.x - p.x, dz = w.z - p.z, s = Math.sin(h), c = Math.cos(h), d = Math.hypot(Math.max(0, Math.abs(dx * s + dz * c) - (bus ? 24 : o.len) / 2), Math.max(0, Math.abs(dx * c - dz * s) - (bus ? 6.4 : o.w) / 2)) - (o && o.arm || 0); if (d < m) { const f = P.free(p); if (f) { m = d; r = f; } } } return r;
   };
   P.board = ([p, i]) => { const o = net.VEH[p.now.kind]; Object.assign(G, { host: p.id, seat: i, kind: p.now.kind, o, len: o ? o.len : 24, w: o ? o.w : 6.4, v: 0, x: p.x, z: p.z, y: p.y - HT(p.x, p.z), h: E.setFromQuaternion(p.q, 'YXZ').y }); G.V.set(0, 0, 0); G.cam0 = drive.cam; drive.cam = o ? 0 : 1; G.t = 0; drive.enter(G); garage.say(`${p.n} bilan ketyapsiz`); };
   G.enter = () => document.body.classList.add('guest'); G.exit = () => { document.body.classList.remove('guest'); drive.cam = G.cam0 || 0; audio.engine(false, false, 0, 0, false, 1); audio.boat(false, 0, 0, 0); if (own) own.g.visible = false; if (camera.near !== .2) { camera.near = .2; camera.updateProjectionMatrix(); } };
@@ -100,7 +100,7 @@ const party = (() => {
   /* ---------- sounds of their machines ---------- */
   function sounds() {
     const near = [], far = []; for (const p of net.peers.values()) { const n = p.now; if (!n || metro.on) continue; if (n.kind === net.BUS) { near.push({ x: p.x, z: p.z, v: Math.abs(n.v), ty: 2, h: 0, t0: 0 }); continue; } const o = net.VEH[n.kind]; if (!o || o === para) continue; const v = Math.abs(n.v); if (drive.v === G && G.host === p.id && !o.air) { if (n.f && o.siren !== undefined) near.push({ x: p.x, z: p.z, v, ty: o.ty, h: G.h, t0: 0, siren: true }); continue; }
-      if (o.air) { if (n.e > .03) far.push({ k: o === heli ? 'heli' : o === plane || o.p && o.p.prop ? 'prop' : 'jet', x: p.x, y: p.y, z: p.z, v, r: n.e }); } else if (o.boat || o.moto) far.push({ k: o.moto ? 'moto' : 'boat', n: boats.list.indexOf(o), x: p.x, y: p.y, z: p.z, v, r: 0 }); else near.push({ x: p.x, z: p.z, v, ty: o.ty, h: E.setFromQuaternion(p.q, 'YXZ').y, t0: 0, siren: !!n.f && o.siren !== undefined }); }
+      if (o.air) { if (n.e > .03) far.push({ k: o === heli || o === giant ? 'heli' : o === plane || o.p && o.p.prop ? 'prop' : 'jet', x: p.x, y: p.y, z: p.z, v, r: n.e }); } else if (o.boat || o.moto) far.push({ k: o.moto ? 'moto' : 'boat', n: boats.list.indexOf(o), x: p.x, y: p.y, z: p.z, v, r: 0 }); else near.push({ x: p.x, z: p.z, v, ty: o.ty, h: E.setFromQuaternion(p.q, 'YXZ').y, t0: 0, siren: !!n.f && o.siren !== undefined }); }
     audio.extra = near; audio.pals(far);
   }
 

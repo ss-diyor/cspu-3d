@@ -12,7 +12,7 @@ const start = (() => {
     { n: 'Chorvoq', f: 'Chorvoqdan', x: -55696, z: -50766, c: [-230, 55, 150], t: [60, 4, -10], h: 18.3, go: 'Qayiqlar', s: 'Pristandan boshlaysiz. Qayiq, kater va yaxta sizni kutib turibdi.' }];
   let sel = window.HMAT ?? 2, shown = 2, T = 0, busy = 0; const still = matchMedia('(prefers-reduced-motion:reduce)').matches, stops = [...$('hmStops').children];
   function mark() { const p = P[sel]; stops.forEach((b, i) => { b.setAttribute('aria-checked', i === sel); b.tabIndex = i === sel ? 0 : -1; }); $('hmText').textContent = p.s; $('hmFrom').textContent = p.f; }
-  function place(i) { shown = i; const p = P[i]; T = 0; flight = null; if (!net.on && !missions.on) { day.h = p.h; day.goal = null; day.apply(true); } M.tick(0); if (p.n === 'Aerodrom') for (let k = 0; k < jets.list.length; k++) jets.live(1); LIFT = HT(controls.target.x, controls.target.z); }
+  function place(i) { shown = i; const p = P[i]; T = 0; flight = null; if (!net.on && !missions.on) { day.h = p.h; day.goal = null; day.apply(true); } M.tick(0); if (p.n === 'Aerodrom') { for (let k = 0; k < jets.list.length; k++) jets.live(1); giant.live(.01); } LIFT = HT(controls.target.x, controls.target.z); }
   M.tick = dt => { T += still ? 0 : dt; const p = P[shown], a = (p.a || .16) * Math.sin(T * .055), k = innerWidth > 820 ? 1 : 1.35, c = Math.cos(a) * k, s = Math.sin(a) * k, x = p.c[0] - p.t[0], z = p.c[2] - p.t[2]; controls.target.set(p.x + p.t[0], p.t[1], p.z + p.t[2]); camera.position.set(controls.target.x + x * c + z * s, p.t[1] + (p.c[1] - p.t[1]) * k, controls.target.z - x * s + z * c); camera.lookAt(controls.target); };
   /* to another place: the picture goes dark until that place is built */
   function go(i, now) {
