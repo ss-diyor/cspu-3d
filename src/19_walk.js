@@ -154,17 +154,20 @@ function exitWalk() {
   if (!walk.on) return;
   metro.quit(); missions.quit(); missions.menu(false); drive.off(); walk.on = false; bigMap.clear(); walk.keys.clear(); walk.joy.x = walk.joy.y = 0;
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
-  document.body.classList.remove('walk', 'touch', 'locked');
+  document.body.classList.remove('walk', 'touch', 'locked', 'free');
   controls.enabled = true;
   mood('out');
   camera.position.copy(walk.saved.pos); controls.target.copy(walk.saved.tgt);
   resize(); setFloor('all'); if (start.used) start.show();
 }
 function lockPointer() {
-  if (coarse) return;
+  if (coarse) return; document.body.classList.remove('free');
   try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
 }
+/* the browser refused to hold the mouse: play on, looking around by dragging */
+document.addEventListener('pointerlockerror', () => { if (walk.on) document.body.classList.add('free'); });
 document.addEventListener('pointerlockchange', () => {
+  document.body.classList.remove('free');
   walk.locked = document.pointerLockElement === canvas;
   document.body.classList.toggle('locked', walk.locked);
 });

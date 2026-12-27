@@ -4,6 +4,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 
 ## Imkoniyatlar
 - **Bosh sahifa** — orqada jonli shahar, pastda Toshkentdan Chorvoqqacha bo‘lgan yo‘lning haqiqiy relyef chizig‘i. Undan boshlanish joyi tanlanadi: Toshkent markazi, Teleminora, Chirchiq, Aerodrom, G‘azalkent yoki Chorvoq (`←` `→` — joyni almashtirish, `Enter` — o‘ynash). “Davom etish” oxirgi turgan joyingizdan boshlaydi
+- **Boshqaruv oynasi** — tugmalar vaziyatlarga bo‘lingan (piyoda, mashina, samolyot, vertolyot, parashut, qayiq, avtobus va metro va boshqalar), chizilgan klaviaturada kerakli tugmalar yonadi; o‘yinda `Esc` bilan ochiladi va hozirgi transportni o‘zi tanlaydi
 - **3D model** — aylantirish, yaqinlashtirish, qavatlarni (1–4) birma-bir ochish
 - **Turdagi 20 ta joy** va **360° ichki ko‘rinish**
 - **Do‘stlar bilan o‘ynash** (`K`) — xona ochib, havolasini yuborasiz: do‘stlaringiz ism yozib, shu shaharga kiradi (bir xonaga 10 kishigacha). Bir-biringizni kubikli figura ko‘rinishida (8 xil kiyim), mashina, skuter, qayiq, samolyot, vertolyot va parashutda ko‘rasiz; ismlar va xaritadagi nuqtalar, do‘st yoniga bir bosishda o‘tish, chat (`L`), hammaga bir xil kun vaqti. Do‘st transportiga yo‘lovchi bo‘lib o‘tirish (`E`), xona ichida poyga (8 yo‘l, umumiy start va natijalar jadvali), avtobus va metroda birga yurish, qo‘l siltash (`X`), o‘zingizni orqadan ko‘rish (`C`). Ko‘cha harakati har kimda o‘ziniki, poygada mashinalar bir-biriga urilmaydi. Server kerak: `server/` papkasi (Cloudflare, bepul tarif), qo‘llanma — `server/README.md`
