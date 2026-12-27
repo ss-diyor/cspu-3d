@@ -7,10 +7,11 @@ async function asset(name, tick) {
   if (!window.DecompressionStream) { SAY.textContent = 'Brauzeringiz eskirgan. Uni yangilang yoki yangi Chrome, Edge, Firefox yoki Safari bilan oching.'; throw new Error('DecompressionStream'); }
   let b; const e = document.getElementById('d-' + name);
   if (e) { const t = atob(e.textContent.trim()); b = new Uint8Array(t.length); for (let i = 0; i < b.length; i++) b[i] = t.charCodeAt(i); e.remove(); got[name] = FILES[name][1]; }
-  else for (let k = 0; ; k++) try {
-    const r = await fetch(`data/${name}.bin?v=${FILES[name][0]}`); if (!r.ok) throw new Error(name + ' ' + r.status); const L = [], rd = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; L.push(value); n += value.length; got[name] = n; if (tick) tick(); }
-    b = new Uint8Array(n); n = 0; for (const v of L) { b.set(v, n); n += v.length; } break;
-  } catch (err) { if (k > 3) { for (const e of [SAY, document.getElementById('boot')]) if (e) e.textContent = 'Xarita yuklanmadi. Internet aloqasini tekshirib, sahifani yangilang.'; throw err; } await new Promise(f => setTimeout(f, 700 * (k + 1))); }
+  else for (let k = 0, w; ; k++) try {
+    const ac = new AbortController(), wait = () => { clearTimeout(w); w = setTimeout(() => ac.abort(), 20000); }; wait();                                       // no byte for 20 s: ask again
+    const r = await fetch(`data/${name}.bin?v=${FILES[name][0]}`, { signal: ac.signal }); if (!r.ok) throw new Error(name + ' ' + r.status); const L = [], rd = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; wait(); L.push(value); n += value.length; got[name] = n; if (tick) tick(); }
+    b = new Uint8Array(n); n = 0; for (const v of L) { b.set(v, n); n += v.length; } clearTimeout(w); break;
+  } catch (err) { clearTimeout(w); if (k > 3) { for (const e of [SAY, document.getElementById('boot')]) if (e) e.textContent = 'Xarita yuklanmadi. Internet aloqasini tekshirib, sahifani yangilang.'; throw err; } await new Promise(f => setTimeout(f, 700 * (k + 1))); }
   return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
 }
 const jsonOf = b => JSON.parse(new TextDecoder().decode(b)), LATER = {};                       // Tashkent and the trees of the mountains are on their way while the campus is being built

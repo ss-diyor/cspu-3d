@@ -65,7 +65,7 @@ Transportda: `E` — minish va tushish, `W` — gaz, `S` — tormoz va orqaga, `
 Qayiqda: `E` — minish va tushish, `W` — gaz, `S` — sekinlash va orqaga, `A` / `D` — burilish, `Probel` — tormoz, `C` — kamera, `H` — signal.
 
 ## Ishga tushirish
-Sayt bir nechta fayldan iborat: `index.html` (sahifa), `app.js` (dastur), `data/` (xarita bo‘laklari). three.js CDN’dan yuklanadi. GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*. Kompyuterda sinash uchun shu papkada `python3 -m http.server` buyrug‘ini ishga tushirib, `http://localhost:8000` ni oching.
+Sayt bir nechta fayldan iborat: `index.html` (sahifa), `app.js` (dastur), `data/` (xarita bo‘laklari). three.js (r160, MIT litsenziyasi, `lib/`) `app.js` ichiga qo‘shilgan, o‘yin boshqa saytdan hech narsa kutmaydi. GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*. Kompyuterda sinash uchun shu papkada `python3 -m http.server` buyrug‘ini ishga tushirib, `http://localhost:8000` ni oching.
 
 Avval Chirchiq xaritasi (taxminan 2,5 MB) yuklanadi va kampus ko‘rinadi, Toshkent va tog‘lardagi daraxtlar fonda keladi. Bino, yo‘l, daraxt va chiroqlar faqat yaqinlashganda quriladi, uzoqlashganda xotiradan o‘chiriladi. Qurilma sekin ishlasa, sahifa tasvir sifatini o‘zi pasaytiradi.
 
