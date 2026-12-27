@@ -62,6 +62,8 @@ function shore() {
 }
 /* the boat station behind the dam: floating stage on pontoons with berths for the three boats you can drive */
 const MARINA = (() => { const x = -55707, z = -50795, rot = 1.808, c = Math.cos(rot), s = Math.sin(rot), w = (a, b) => [x + a * c + b * s, z - a * s + b * c]; return { x, z, rot, w, slots: [[...w(-50, 31.2), rot], [...w(-35.2, 24.2), rot], [...w(-22.6, 21.6), rot]], poly: [w(-62, -13.5), w(62, -13.5), w(62, 13.5), w(-62, 13.5)], walkA: [-55868, -50736], walkB: [-55713, -50795] }; })();
+/* the cruise ship lies at its own quay north of the boats; place in the frame of the station. What is there: 43_ship.js */
+const SHIP = { r: null, a: 459, b: 127 };
 const pierRoad = r => r.cls === 7 && r.a > -55890 && r.b < -55690 && r.c > -50810 && r.d < -50720;
 function marina() {
   const M = MARINA, f = new F('ground', M.x, 0, M.z, M.rot), gh = { ghost: true }, TOP = .9, WD = ['#C9A578', '#C09B6C', '#CDAB80'], tr = f.as(LOD_TRIM); f.up = tr.up = DAM.lake;

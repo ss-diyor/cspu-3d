@@ -23,6 +23,8 @@ const helpUI = (() => {
       [['Poyezd qatori', 'bosib, poyezd kelguncha kutasiz'], ['Doira', 'vagonda yurish'], ['Kamera', 'vagon ichi, tashqaridan, haydovchi kabinasi']], 'Ochiq eshikdan yurib kirsangiz ham boʻladi. Poyezdlar haqiqiy jadval bilan yuradi, bekatlar xaritada koʻk chiziqda.'],
     ['Osma yoʻl', [['W A S D', 'ochiq eshikdan kirish, kabinada yurish'], ['E', 'kabinaga chiqish, tushish, oʻtirish va turish'], ['Enter', 'keyingi stansiyaga tez yetish'], ['C', 'kabina ichi, tashqaridan, arqon ustidan'], ['Mouse', 'atrofga qarash']],
       [['Chiqish', 'ochiq kabina yonida chiqadi'], ['Tez yetish', 'keyingi stansiyaga'], ['Kamera', 'kabina ichi, tashqaridan, arqon ustidan']], 'Chinorkent majmuasi Chorvoq yoʻlida, xaritada qizil chiziq bilan. Kabinalar stansiyada sekinlashib, eshigini oʻzi ochadi.'],
+    ['Kruiz kemasi', [['W A S D', 'palubalarda yurish; rulda: tezlik va rul'], ['E', 'lift, rulga oʻtish, ruldan ketish'], ['1', 'liftda: 1–9 joyni tanlash'], ['Space', 'rulda: toʻxtash'], ['Enter', 'rulda: pristanga bogʻlash'], ['C', 'kema ichi, tashqaridan, tepadan oldinga'], ['H', 'gudok']],
+      [['Doira', 'yurish; rulda: tezlik va rul'], ['Kema tugmasi', 'lift va rul yonida'], ['Kamera', 'kema ichi yoki tashqaridan']], 'Kema Chorvoqdagi pristanda, trap orqali kirasiz. Rul 8-palubada, kapitan koʻprigida. Ruldan ketsangiz, avtopilot kursni ushlab turadi.'],
     ['Transport chaqirish', [['1', 'mashina'], ['2', 'skuter'], ['3', 'yengil samolyot'], ['4', 'motorli qayiq'], ['5', 'kater'], ['6', 'yaxta'], ['7', 'oʻt oʻchirish mashinasi'], ['8', 'tez yordam'], ['9', 'patrul mashinasi'], ['0', 'zirhli mashina'], ['-', 'vertolyot'], ['=', 'qiruvchi samolyot'], ['Z', 'tank'], ['V', 'hammasining roʻyxati']],
       [['Mashina belgisi', 'yuqori paneldagi roʻyxatdan tanlaysiz']], 'Transport yoningizga tushadi. Qayiqlar faqat Chorvoq qirgʻogʻida chaqiriladi.'],
     ['Doʻstlar', [['K', 'xona ochish va xonaga kirish'], ['L', 'xabar yozish'], ['X', 'qoʻl siltash'], ['E', 'doʻst mashinasi yonida: yoniga oʻtirish'], ['U', 'poyga yoki topshiriqqa qoʻshilish'], ['I', 'chaqiruvni rad etish'], ['1', 'jamoada: 1–7 bilan yoʻl aytish']],
@@ -52,7 +54,7 @@ const helpUI = (() => {
   /* on the start screen */
   M.show = v => { M.on = v; B.classList.toggle('ctl', v); if (v) { M.pick(cur < 0 ? 0 : cur); $('#ctX').focus(); } };
   /* in the game: what you are riding now comes first */
-  const now = () => { const c = B.classList, v = drive.on && drive.v; return c.contains('para') ? 5 : c.contains('heli') ? 4 : c.contains('fly') ? 3 : TRK.rail && TRK.rail.ride ? 8 : ROPE.r && ROPE.r.ride ? 9 : metro.on || buses.ride ? 7 : v && v.boat ? 6 : v === tank ? 2 : v ? 1 : 0; };
+  const now = () => { const c = B.classList, v = drive.on && drive.v; return c.contains('para') ? 5 : c.contains('heli') ? 4 : c.contains('fly') ? 3 : TRK.rail && TRK.rail.ride ? 8 : ROPE.r && ROPE.r.ride ? 9 : SHIP.r && SHIP.r.aboard ? 10 : metro.on || buses.ride ? 7 : v && v.boat ? 6 : v === tank ? 2 : v ? 1 : 0; };
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && walk.on && !(TRK.rail && TRK.rail.open)) M.pick(now()); });
   $('#ctX').onclick = () => M.on ? M.show(false) : lockPointer(); H.classList.toggle('touch-help', coarse); M.pick(0); M.now = now; return M;
 })();
