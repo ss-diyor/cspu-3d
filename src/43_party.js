@@ -53,7 +53,7 @@ const party = (() => {
   P.call = f => `${f[0].n.replace(/[&<>]/g, '')} bilan ketish: ${nameOf(f[0].now.kind)}`;
   /* standing next to a friend's vehicle that is not moving fast */
   P.door = best => {
-    if (!net.on || !net.peers.size || drive.on || metro.on || missions.on) return null; const w = walk.p; let r = null, m = Math.min(5.2, best);
+    if (!net.on || !net.peers.size || drive.on || metro.on || missions.on && !missions.cur.team) return null; const w = walk.p; let r = null, m = Math.min(5.2, best);
     for (const p of net.peers.values()) { const n = p.now; if (!n || n.kind < 0 || n.kind > net.BUS || Math.abs(n.v) > 7 || Math.hypot(p.x - w.x, p.z - w.z) > 70) continue; const o = net.VEH[n.kind], bus = n.kind === net.BUS; if (!o && !bus || bus && !n.f) continue; if (Math.abs(p.y - w.y - HT(w.x, w.z)) > 4) continue; const h = E.setFromQuaternion(p.q, 'YXZ').y, dx = w.x - p.x, dz = w.z - p.z, s = Math.sin(h), c = Math.cos(h), d = Math.hypot(Math.max(0, Math.abs(dx * s + dz * c) - (bus ? 24 : o.len) / 2), Math.max(0, Math.abs(dx * c - dz * s) - (bus ? 6.4 : o.w) / 2)); if (d < m) { const f = P.free(p); if (f) { m = d; r = f; } } } return r;
   };
   P.board = ([p, i]) => { const o = net.VEH[p.now.kind]; Object.assign(G, { host: p.id, seat: i, kind: p.now.kind, o, len: o ? o.len : 24, w: o ? o.w : 6.4, v: 0, x: p.x, z: p.z, y: p.y - HT(p.x, p.z), h: E.setFromQuaternion(p.q, 'YXZ').y }); G.V.set(0, 0, 0); G.cam0 = drive.cam; drive.cam = o ? 0 : 1; G.t = 0; drive.enter(G); garage.say(`${p.n} bilan ketyapsiz`); };
@@ -110,20 +110,21 @@ const party = (() => {
   P.race = () => r; const rc = $('rcCard'), hud = $('rcHud'), part = id => r.who.get(id), nm = id => id === net.id ? net.name : (net.peers.get(id) || r.who.get(id) || { n: '?' }).n, colr = id => net.COL[(id - 1) % net.COL.length];
   const fresh = (id, owner, c, at) => ({ id, owner, c, at, who: new Map(), me: false, up: false, over: false, first: 0, sent: 0, told: 0 }), busy = () => r && !r.over && (r.me || net.ms() < r.at + 2000);
   P.announce = c => {
-    if (!net.on) return; if (busy()) return net.note('Hozir bitta poyga ketyapti. U tugagach yangisini boshlang', 1); if (!net.peers.size) return net.note('Poyga uchun xonada kamida ikki kishi kerak', 1);
+    if (!net.on) return; if (P.team && P.team.busy()) return net.note('Hozir jamoaviy topshiriq ketyapti', 1); if (busy()) return net.note('Hozir bitta poyga ketyapti. U tugagach yangisini boshlang', 1); if (!net.peers.size) return net.note('Poyga uchun xonada kamida ikki kishi kerak', 1);
     r = fresh(1 + Math.floor(Math.random() * 99998), net.id, c, net.ms() + 16000); tell(); join(); net.line({ id: net.id, n: net.name }, `poygaga chorlayapti: ${COURSE[c][1]} (${COURSE[c][2]})`); net.panel(false);
   };
   const tell = () => { r.told = net.ms(); net.extra(1, r.id, r.c, Math.round(r.at - net.ms())); }, mineNow = () => { const w = part(net.id); r.sent = net.ms(); if (w) net.extra(2, r.id, w.st, w.i, Math.round(w.d), w.t); };
   function join() { if (!r || r.me || r.over || net.ms() > r.at - lead(r.c)) return; r.me = true; r.who.set(net.id, { n: net.name, st: 1, i: 0, d: 0, t: 0 }); mineNow(); audio.tone(660, .12, .16); if (walk.on && !drive.on) setTimeout(() => { if (r && r.me && !r.up) missions.build(missions.list[idx(r.c)]); }, 350); }
   function refuse() { if (!r) return; r.no = true; card(''); }
-  P.hear = (p, [k, id, a, b, c, d]) => {
+  P.hear = (p, v) => {
+    const [k, id, a, b, c, d] = v;
     if (k === HORN) { const o = net.VEH[p.now && p.now.kind]; audio.horn({ x: p.x, z: p.z, ty: o ? o.horn || 0 : 0 }); return; } if (k === WAVE) { for (const f of manOf(p)) if (f) f.wave = 2.4; p.said = 2.6; p.tag.s.textContent = '👋'; return; }
-    if (k === 6) return gun.hear(p, id, a, b); if (k === 7) return tank.hear(p, id, a, b, c, d); if (k === 8) return TRK.rail && TRK.rail.hear(id); if (k === 9) return ROPE.r && ROPE.r.hear(id);
+    if (k === 6) return gun.hear(p, id, a, b); if (k === 7) return tank.hear(p, id, a, b, c, d); if (k === 8) return TRK.rail && TRK.rail.hear(id); if (k === 9) return ROPE.r && ROPE.r.hear(id); if (k >= 10 && k < 20) return P.team && P.team.hear(p, v);
     if (k === 1) { if (!COURSE[a] || !(b > -5000 && b < 60000)) return; if (!r || r.id !== id) { if (busy() && r.me) return; r = fresh(id, p.id, a, net.ms() + b); if (b < lead(a)) r.no = true; else { net.line(p, `poygaga chorlayapti: ${COURSE[a][1]} (${COURSE[a][2]})`); audio.tone(880, .14, .18); audio.tone(1175, .2, .16, .14); } } else if (Math.abs(net.ms() + b - r.at) > 160) r.at = net.ms() + b; return; }
     if (!r || r.id !== id) return; if (k === 5) { if (p.id === r.owner && !r.up) { r = null; card(''); garage.say('Poyga bekor qilindi: hech kim qoʻshilmadi'); } return; }
     if (k === 2 && a >= 1 && a <= 4) { const w = part(p.id) || {}; const old = w.st; r.who.set(p.id, Object.assign(w, { n: p.n, st: a, i: b, d: c, t: d })); if (a === 1 && old !== 1 && p.id !== r.owner) net.line(p, 'poygaga qoʻshildi'); if (a === 3 && old !== 3) net.line(p, `marraga yetdi: ${fmt(d)}`); }
   };
-  P.bye = p => { if (r && !r.over) { const w = part(p.id); if (w && in3(w.st)) w.st = 4; if (p.id === r.owner && !r.up && net.ms() < r.at - lead(r.c)) { r = null; card(''); } } };
+  P.bye = p => { if (P.team) P.team.bye(p); if (r && !r.over) { const w = part(p.id); if (w && in3(w.st)) w.st = 4; if (p.id === r.owner && !r.up && net.ms() < r.at - lead(r.c)) { r = null; card(''); } } };
   const order = () => [...r.who].sort(([, a], [, b]) => (a.st === 4) - (b.st === 4) || (b.st === 3) - (a.st === 3) || (a.st === 3 ? a.t - b.t : b.i - a.i || a.d - b.d));
   P.rank = () => { if (!r) return ''; const o = order(), k = o.findIndex(([id]) => id === net.id); return `${k + 1}-oʻrin, ${o.length} kishidan`; };
   P.left = () => { if (!r || !r.me) return; const w = part(net.id); if (w && in3(w.st)) { w.st = 4; mineNow(); } };
