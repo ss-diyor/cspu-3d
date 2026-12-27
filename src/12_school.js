@@ -1,14 +1,14 @@
 /* ============================== Boʻstonliq tumani ixtisoslashtirilgan maktabi, Gʻazalkent ==============================
    outline from the map, facade, hall and first-floor lobby from photos and videos; classrooms, canteen and assembly hall are a plausible guess
    local axes: +z looks at Birlik street, +x to the right for someone who faces the entrance; ground floor at SY, one storey = SH */
-const SC = new F('ground', -30205.85, 0, -26364.6, 0.706022), SY = 1.2, SH = 6, SCT = SY + 3 * SH, SC_NAME = 'Boʻstonliq tumani ixtisoslashtirilgan maktabi';
+const SC = new F('ground', -30205.85, 0, -26364.6, 0.706022), SY = 1.2, SH = 6, SCT = SY + 3 * SH, SC_NAME = 'Boʻstonliq tumani IM';
 const scLocal = (x, z) => { const a = x - SC.ox, b = z - SC.oz; return [a * SC.c - b * SC.s, a * SC.s + b * SC.c]; };
 const scSite = (x, z) => { const [u, v] = scLocal(x, z); return u > -190 && u < 140 && v > -112 && v < 66; };
 const scIn = (u, v) => Math.abs(u) < 25 && v > -100 && v < 0 || Math.abs(u) < 48.5 && v > -52 && v < -23 || Math.abs(u) > 48 && Math.abs(u) < 77 && v > -76 && v < 29;
 const insideSchool = (x, y, z) => { if (y < SY - .3 || y > SCT || Math.abs(x - SC.ox) > 160) return false; return scIn(...scLocal(x, z)); };
 function scWhere(x, y, z) {
   const [u, v] = scLocal(x, z), fl = Math.max(0, Math.min(2, Math.floor((y - SY + .8) / SH))), q = ` · ${fl + 1}-qavat`;
-  if (!insideSchool(x, y, z)) return Math.abs(u) < 14 && v > 46 && v < 74 ? 'Maktab darvozasi' : v > 0 ? 'Maktab hovlisi' : 'Boʻstonliq ixtisoslashtirilgan maktabi';
+  if (!insideSchool(x, y, z)) return Math.abs(u) < 14 && v > 46 && v < 74 ? 'Maktab darvozasi' : v > 0 ? 'Maktab hovlisi' : SC_NAME;
   if (Math.abs(u) > 48) return Math.abs(Math.abs(u) - 62.5) < 2.6 ? 'Maktab daxlizi' + q : Math.abs(u) < 60 && v > 14 ? 'Zinapoya' + q : Math.abs(u) < 60 && v > -38 && v < -28 ? 'Maktab daxlizi' + q : 'Sinf xonasi' + q;
   if (Math.abs(u) > 25) return 'Dam olish joyi' + q;
   if (v < -52) return fl ? 'Faollar zali' + q : 'Oshxona' + q; if (v < -23) return u > 13 && v < -37 ? 'Zinapoya' + q : fl === 2 && v < -37 ? 'Kutubxona' + q : 'Maktab daxlizi' + q;

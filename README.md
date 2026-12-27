@@ -3,7 +3,7 @@
 Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda ishlaydigan realistik 3D model, haqiqiy o‘lchamda (1 birlik = 0,5 m). Ichki xonalar [cspu.uz virtual turi](https://cspu.uz/virtual-tur/yangi-bino) asosida yaratilgan. Lego ko‘rinishidagi versiyasi: [cspu-lego](https://github.com/ss-diyor/cspu-lego).
 
 ## Imkoniyatlar
-- **Bosh sahifa** — orqada jonli shahar, pastda Toshkentdan Chorvoqqacha bo‘lgan yo‘lning haqiqiy relyef chizig‘i. Undan boshlanish joyi tanlanadi: Toshkent markazi, Teleminora, Chirchiq, Aerodrom, G‘azalkent yoki Chorvoq (`←` `→` — joyni almashtirish, `Enter` — o‘ynash). “Davom etish” oxirgi turgan joyingizdan boshlaydi
+- **Bosh sahifa** — orqada jonli shahar, pastda Toshkentdan Chorvoqqacha bo‘lgan yo‘lning haqiqiy relyef chizig‘i. Undan boshlanish joyi tanlanadi: Toshkent markazi, Teleminora, Chirchiq, Aerodrom, G‘azalkent, Bo‘stonliq tumani IM yoki Chorvoq (`←` `→` — joyni almashtirish, `Enter` — o‘ynash). “Davom etish” oxirgi turgan joyingizdan boshlaydi
 - **Boshqaruv oynasi** — tugmalar vaziyatlarga bo‘lingan (piyoda, mashina, samolyot, vertolyot, parashut, qayiq, avtobus va metro va boshqalar), chizilgan klaviaturada kerakli tugmalar yonadi; o‘yinda `Esc` bilan ochiladi va hozirgi transportni o‘zi tanlaydi
 - **3D model** — aylantirish, yaqinlashtirish, qavatlarni (1–4) birma-bir ochish
 - **Turdagi 20 ta joy** va **360° ichki ko‘rinish**
