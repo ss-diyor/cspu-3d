@@ -107,7 +107,7 @@ const traffic = (() => {
   return T;
 })();
 const FLIP = new THREE.Quaternion(0, 1, 0, 0);
-/* ============================== sound: everything is synthesised, no files; only in walk mode ============================== */
+/* ============================== sound: synthesised, only the legs of the robot are a recording (24_servo); only in walk mode ============================== */
 const audio = (() => {
   let A = null, out, N = {}, on = true, steps = 0, bird = 0, slowT = 0, water = 1e9, voices = []; try { on = localStorage.getItem('cspu3d-sound') !== '0'; } catch (e) {}
   /* half a minute of soft noise with a seamless joint; every voice plays it twice at its own speeds, so no pattern ever comes back */
@@ -175,6 +175,12 @@ const audio = (() => {
   X.tracks = (act, v) => { if (!A || (!N.trk && !act)) return; if (!N.trk) { const s = A.createBufferSource(), f = A.createBiquadFilter(), am = A.createGain(), g = A.createGain(), l = A.createOscillator(), lg = A.createGain(); s.buffer = N.buf; s.loop = true; s.loopEnd = N.end; f.type = 'bandpass'; f.frequency.value = 850; f.Q.value = .8; am.gain.value = .5; lg.gain.value = .5; l.type = 'square'; l.frequency.value = 4; l.connect(lg).connect(am.gain); g.gain.value = 0; s.connect(f).connect(am).connect(g).connect(out); s.start(); l.start(); N.trk = { l: l.frequency, g: g.gain, f: f.frequency, r: loop(N.buf, 'lowpass', 95, .8) }; } const T = N.trk, a = act && walk.on && v > .4; to(T.l, 2 + v * .85, .08); to(T.f, 620 + v * 16, .1); to(T.g, a ? Math.min(.16, .03 + v * .004) : 0, .08); to(T.r.g, act && walk.on ? .16 + Math.min(.5, v * .014) : 0, .15); };
   /* the robot: a foot comes down, the oil hisses in its legs */
   X.stomp = (d, k) => { if (!A || !on || !walk.on || d > 160) return; const v = k / (1 + d * .05); burst(74 + Math.random() * 16, 1, .75 * v, .15, 'lowpass'); burst(760 + Math.random() * 420, 4, .22 * v, .06); burst(2500 + Math.random() * 700, 1.2, .07 * v, .13); };
+  /* its hydraulics: the recording runs in two parts, one for each set of three legs; who is the robot, on < 0: it stands still */
+  const SV = new Map(); let svB = null; X.servo = (who, on1, d = 0, u = 0) => {
+    if (!A) return; const t = A.currentTime, s = SV.get(who), hush = (q, k) => { if (q && q.g) { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, k); q.n.stop(t + k * 6); q.g = null; } }; if (on1 < 0 || !on || !walk.on || d > 170) { if (s) { hush(s, .07); s.end = 0; } return; }
+    if (svB === null) { svB = 0; A.decodeAudioData(Uint8Array.from(atob(SERVO), c => c.charCodeAt(0)).buffer).then(b => svB = b, () => {}); } if (!svB) return; const v = Math.min(2.4, 1.7 + u * .05) / (1 + d * .06), rate = Math.min(1.45, .92 + u * .035); if (s && t < s.end) { if (s.g) s.g.gain.setTargetAtTime(v, t, .1); return; }
+    const p = s ? 1 - s.p : 0, [a, b] = p ? [1.34, 1.99] : [.35, 1.36], n = A.createBufferSource(), g = A.createGain(), l = (b - a) / rate; if (s) hush(s, .05); n.buffer = svB; n.playbackRate.value = rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .03); g.gain.setTargetAtTime(0, t + l, .05); n.connect(g).connect(out); n.start(t, a, b - a + .3); SV.set(who, { n, g, p, end: t + l - .06 }); X.servos = (X.servos || 0) + 1;
+  }; X.servoReady = () => svB; X.engGain = () => N.eng ? N.eng.g.value : null;
   /* the giant sets a foot down: low blow, long rumble */
   X.quake = (d, k) => { if (!A || !on || !walk.on || d > 1400) return; const v = k / (1 + d * .008); burst(38 + Math.random() * 8, .9, 1.5 * v, .5, 'lowpass'); burst(95, 1.2, .8 * v, .22, 'lowpass'); burst(520 + Math.random() * 160, 2.5, .12 * v, .12); burst(60, .7, .5 * v, 1.0, 'lowpass'); };
   X.hiss = () => { if (A && on && walk.on) { burst(2300, .8, .16, .5); burst(420, 2, .2, .3); } };
