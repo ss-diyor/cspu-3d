@@ -50,9 +50,11 @@ const post = (() => {
   { const gl = renderer.getContext(), blit = gl.blitFramebuffer; gl.blitFramebuffer = (a, b, c, d, e, f, g, h, mask, how) => blit.call(gl, a, b, c, d, e, f, g, h, mask & ~gl.STENCIL_BUFFER_BIT, how); }
   P.light = () => { main.samples = 2; main.dispose(); P.w = 0; };
   P.begin = () => { renderer.getDrawingBufferSize(sz); if (sz.x !== P.w || sz.y !== P.h) { P.w = sz.x; P.h = sz.y; main.setSize(P.w, P.h); half.setSize(Math.ceil(P.w / 2), Math.ceil(P.h / 2)); glow.forEach(g => g.setSize(Math.ceil(P.w / 6), Math.ceil(P.h / 6))); } renderer.setRenderTarget(main); };
+  P.main = main; P.glow = glow[1]; P.quad = quad; P.nv = null;                  // P.nv: another way to develop the picture, see 43_night
   P.end = c => {
-    if (P.ao) { aoM.uniforms.pi.value.copy(c.projectionMatrixInverse); aoM.uniforms.pr.value.copy(c.projectionMatrix); aoM.uniforms.px.value.set(1 / P.w, 1 / P.h); renderer.setRenderTarget(half); renderer.render(sA, cam); }
+    if (P.ao && !P.nv) { aoM.uniforms.pi.value.copy(c.projectionMatrixInverse); aoM.uniforms.pr.value.copy(c.projectionMatrix); aoM.uniforms.px.value.set(1 / P.w, 1 / P.h); renderer.setRenderTarget(half); renderer.render(sA, cam); }
     const u = brM.uniforms; u.t.value = main.texture; u.k.value = 1; u.d.value.set(3 / P.w, 0); renderer.setRenderTarget(glow[0]); renderer.render(sB, cam); u.t.value = glow[0].texture; u.k.value = 0; u.d.value.set(0, 6 / P.h); renderer.setRenderTarget(glow[1]); renderer.render(sB, cam);
+    if (P.nv) return P.nv(cam, c);
     outM.uniforms.px.value.set(2 / P.w, 2 / P.h); outM.uniforms.ao.value = P.ao ? 1 : 0; renderer.setRenderTarget(null); renderer.render(sO, cam);
   };
   return P;
