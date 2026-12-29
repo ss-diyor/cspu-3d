@@ -185,6 +185,7 @@ const audio = (() => {
   }; X.servoReady = () => svB; X.engGain = () => N.eng ? N.eng.g.value : null;
   /* the giant sets a foot down: low blow, long rumble */
   X.quake = (d, k) => { if (!A || !on || !walk.on || d > 1400) return; const v = k / (1 + d * .008); burst(38 + Math.random() * 8, .9, 1.5 * v, .5, 'lowpass'); burst(95, 1.2, .8 * v, .22, 'lowpass'); burst(520 + Math.random() * 160, 2.5, .12 * v, .12); burst(60, .7, .5 * v, 1.0, 'lowpass'); };
+  X.jetpack = k => { if (!A || (!N.jp && k < .01)) return; if (!N.jp) N.jp = [loop(N.buf, 'lowpass', 260, 1.1), loop(N.buf, 'bandpass', 1500, .7)]; const a = walk.on ? k : 0; to(N.jp[0].g, a * .55, .05); to(N.jp[1].g, a * .13, .05); to(N.jp[1].f.frequency, 900 + 900 * k, .1); };
   X.hiss = () => { if (A && on && walk.on) { burst(2300, .8, .16, .5); burst(420, 2, .2, .3); } };
   X.thump = k => { if (A && on && walk.on) burst(110, .8, Math.min(1.1, .25 + k * .035), .22, 'lowpass'); };
   const big = c => c.ty === 2 || !!(traffic.TYPES[c.ty] || {}).heavy;

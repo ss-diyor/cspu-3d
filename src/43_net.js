@@ -40,7 +40,7 @@ const net = (() => {
     if (drive.on) { const o = drive.v === HOLD.o ? HOLD.at : drive.v === sling.W ? heli : drive.v, g = o.g; if (SHIP.r && o === SHIP.r.o) { const q = SHIP.r.mine(); if (q) return q.map((v, i) => i === 6 ? +v.toFixed(3) : R2(v)); } if (ROPE.r && o === ROPE.r.o) { const q = ROPE.r.mine(); if (q) return q.map((v, i) => i === 6 ? +v.toFixed(3) : R2(v)); } if (TRK.rail && o === TRK.rail.o) { const q = TRK.rail.mine(); if (q) return q.map((v, i) => i === 6 ? +v.toFixed(3) : R2(v)); } if (o.pax) { const [e, f, b] = buses.mine(); if (b) EU.setFromQuaternion(b.quaternion, 'YXZ'); else EU.set(0, o.h, 0); return [BUS, R2(o.x), b ? R2(b.position.y) : R2(o.y + HT(o.x, o.z)), R2(o.z), +EU.x.toFixed(3), +EU.y.toFixed(3), +EU.z.toFixed(3), R2(o.v), e, f]; }
       if (o === para) { EU.set(-o.th, o.h, o.ph); return [VEH.indexOf(o), R2(o.x), R2(o.y + HT(o.x, o.z)), R2(o.z), R2(EU.x), R2(EU.y), R2(EU.z), R2(o.v), o.open ? 1 : 0, 0]; }
       EU.setFromQuaternion(g.quaternion, 'YXZ'); return [VEH.indexOf(o), R2(g.position.x), R2(g.position.y), R2(g.position.z), +EU.x.toFixed(3), +EU.y.toFixed(3), +EU.z.toFixed(3), R2(o.v), R2(o.air ? o.rpm || 0 : o.st || 0), o === heli ? sling.flag() : o.hold ? HOLD.flag(o) : o.siren ? 1 : o.gk !== undefined ? (o.gk > 1.5 ? 2 : o.gk > .5 ? 1 : 0) : 0]; }
-    return [-1, R2(p.x), R2(p.y + HT(p.x, p.z)), R2(p.z), R2(walk.pitch), +(walk.yaw % (2 * PI)).toFixed(3), 0, 0, walk.swim ? 2 : airT > .12 ? 1 : 0, 0];
+    return [-1, R2(p.x), R2(p.y + HT(p.x, p.z)), R2(p.z), R2(walk.pitch), +(walk.yaw % (2 * PI)).toFixed(3), 0, 0, walk.swim ? 2 : bag.jet.on ? 3 : airT > .12 ? 1 : 0, bag.flag()];
   }
   /* ten times a second while a friend is near, less often when all are far away, nothing while alone */
   function send() {
@@ -89,7 +89,7 @@ const net = (() => {
     airT = walk.ground ? 0 : airT + dt; if (!M.on || !M.peers.size) return; clock(dt); const c = walk.on ? walk.p : camera.position, hid = metro.on || !walk.on && fp.on;
     for (const p of M.peers.values()) {
       const s = follow(p, dt); p.said = Math.max(0, (p.said || 0) - dt); if (!s) continue; const kind = s.kind, d = Math.hypot(p.x - c.x, p.z - c.z), foot = kind === -1; if (foot || !VEH[kind]) { if (p.ride) { const t = p.ride; p.ride = null; if (t.titan) titan.unfriend(t); if (t.o.air || t.o === para || t.o.titan || foot && Math.hypot(t.g.position.x - p.x, t.g.position.z - p.z) > 60) t.g.visible = false; else t.idle = 0; } }
-      if (foot && d < 900 && !hid) { if (!p.fig) { p.fig = figures.make(p.c); LAYERS.ground.g.add(p.fig.g); } const f = p.fig; f.g.visible = true; figures.stand(f, p.x, p.y, p.z, 2 * Math.atan2(p.q.y, p.q.w) + PI, p.vel, p.dir, s.e, s.look, dt); }
+      if (foot && d < 900 && !hid) { if (!p.fig) { p.fig = figures.make(p.c); LAYERS.ground.g.add(p.fig.g); } const f = p.fig; f.g.visible = true; figures.stand(f, p.x, p.y, p.z, 2 * Math.atan2(p.q.y, p.q.w) + PI, p.vel, p.dir, s.e, s.look, dt); bag.wear(f, s.f, dt); }
       else if (p.fig) p.fig.g.visible = false;
       if (VEH[kind]) { const t = d < (VEH[kind].air || VEH[kind].far ? 9000 : 4200) && !hid ? twin(p, kind) : p.tw.get(kind); if (t) { if (p.ride !== t) { if (p.ride) p.ride.g.visible = false; p.ride = t; t.k = 0; } move(p, t, s, dt); t.g.visible = d < (t.o.air || t.o.far ? 9000 : 4200) && !hid; if (t.titan && !t.g.visible) titan.unfriend(t); } }
       if (kind === BUS && d < 2600 && !hid) { if (!p.bus) p.bus = buses.ghost(); buses.follow(p.bus, p.x, p.y, p.z, p.q, s.v, s.e, s.f > 0, dt); } else if (p.bus) p.bus.g.visible = false;

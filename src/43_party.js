@@ -20,11 +20,11 @@ const party = (() => {
   /* after my own step, before the picture */
   P.frame = dt => {
     if (!me && !(tp || drive.on || net.on)) return; dress(); const p = walk.p, d = Math.hypot(p.x - px, p.z - pz) / Math.max(dt, .001); if (d > .3) dir = Math.atan2(p.x - px, p.z - pz); px = p.x; pz = p.z; vel += ((d > 200 ? 0 : d) - vel) * Math.min(1, 12 * dt); airT = walk.ground ? 0 : airT + dt;
-    const show = tp && !drive.on && !metro.on; if (show) { behind(dt); me.g.visible = R > 1.5; if (me.g.visible) figures.stand(me, p.x, p.y + HT(p.x, p.z), p.z, walk.yaw + PI, vel, dir, walk.swim ? 2 : airT > .12, walk.pitch, dt); } else { me.g.visible = false; R = 0; }
+    const show = tp && !drive.on && !metro.on && !bag.look; if (show) { behind(dt); me.g.visible = R > 1.5; if (me.g.visible) figures.stand(me, p.x, p.y + HT(p.x, p.z), p.z, walk.yaw + PI, vel, dir, walk.swim ? 2 : bag.jet.on ? 3 : airT > .12, walk.pitch, dt); } else { me.g.visible = false; R = 0; }
     const o = drive.on ? drive.v : null; if (o && o.man && o !== para && o.rider.visible) figures.pose(o.man, 'sit', 0, dt);
     if (o === para) { for (const q of soft) q.visible = false; para.man.g.visible = !drive.cam; if (!drive.cam) figures.pose(para.man, para.open ? 'hang' : 'fall', 0, dt); } else if (para.man) para.man.g.visible = false;
   };
-  P.away = () => { if (me) me.g.visible = false; };
+  Object.defineProperty(P, 'body', { get: () => me }); P.away = () => { if (me) me.g.visible = false; };
   P.view = v => { tp = v ?? !tp; net.store('tp', tp ? '1' : '0'); R = 0; if (!tp && me) me.g.visible = false; };
   const free0 = e => walk.on && !bigMap.on && !missions.open && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey;
   addEventListener('keydown', e => {

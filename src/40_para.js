@@ -25,6 +25,8 @@ const para = (() => {
   o.jump = () => {
     const D = drive, v = D.v; if (v === o) { deploy(); return; } const f = v.surf ? v.surf(v.x, v.z, v.y) : D.floor(v.x, v.z), ag = v.y - f; if (ag < MIN) { o.no = 2; return; }
     const V = v.V.clone(), keep = { rpm: v.rpm, th: v.th, ph: v.ph, thr: v.thr }, yaw = D.look || 0; D.on = false; v.exit(); Object.assign(v, keep, { ghost: 13, flying: true, v: V.length() }); v.V.copy(V); o.x = v.x + Math.cos(v.h) * 3; o.z = v.z - Math.sin(v.h) * 3; o.y = v.y + (v === plane ? .5 : v.wing ? -2 : 1) + HT(v.x, v.z) - HT(o.x, o.z); o.h = v.h; o.V.copy(V); o.V.y = Math.min(o.V.y, 0) - 1; o.open = false; o.k = o.t = o.th = o.ph = o.r = o.fb = 0; o.flying = true; fold = 0; D.cam = 0; D.enter(o); D.look = yaw; };
+  /* from a jetpack: opens at once */
+  o.from = (x, y, z, h, vx, vy, vz) => { o.x = x; o.y = y; o.z = z; o.h = h; o.V.set(vx, Math.min(vy, -1), vz); o.open = false; o.k = o.th = o.ph = o.r = o.fb = 0; o.t = .6; o.flying = true; fold = 0; drive.cam = 0; drive.enter(o); deploy(); };
   function deploy() { if (o.open || o.t < .5) return; o.open = true; o.k = 0; o.ko = o.V.y; audio.cloth(); drive.shake = .25; }
   function land(sink, at) {
     const D = drive, soft = sink < 8.6; o.flying = false; const water = inWater(o.x, o.z) && at < .5; let q = [o.x, at + .1, o.z]; if (water) { q = null; for (let r = 4; r < 9000 && !q; r += r < 120 ? 4 : 24) for (let i = 0; i < 24; i++) { const X = o.x + Math.cos(i * PI / 12) * r, Z = o.z + Math.sin(i * PI / 12) * r; if (inPoly(X, Z, LIMIT) && !inWater(X, Z) && !inWater(X + 3, Z) && !inWater(X - 3, Z) && !inWater(X, Z + 3) && !inWater(X, Z - 3) && hitTop(X, .05, Z, 4) === null) { q = [X, .1, Z]; break; } } q = q || [SPAWN.x, SPAWN.y, SPAWN.z]; }

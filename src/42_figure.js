@@ -84,6 +84,7 @@ const figures = (() => {
     const q = { ll: 0, lr: 0, kl: 0, kr: 0, al: 0, ar: 0, el: 0, er: 0, zl: .06, zr: .06, sp: .04, tx: 0, ty: 0, rx: 0, ry: 0, y: null, hd: pitch };
     if (mode === 'walk') { q.ll = -s * a; q.lr = s * a; q.kl = (.08 + Math.max(0, c) * (.75 + .85 * run)) * w; q.kr = (.08 + Math.max(0, -c) * (.75 + .85 * run)) * w; q.al = s * a * .95; q.ar = -s * a * .95; q.el = q.er = -(.12 + (.25 + 1.15 * run) * w); q.tx = (.03 + .17 * run) * w; q.ty = s * .13 * w; q.zl = q.zr = .07 + br; q.sp = .03; }
     else if (mode === 'swim') { const m = Math.min(1, w * 1.4), u = f.t * 6.5; q.rx = .22 + 1.12 * m; q.y = 1.0 + 1.2 * m; q.ll = Math.sin(u) * .3 + .1; q.lr = -Math.sin(u) * .3 + .1; q.kl = .25 + .2 * Math.max(0, Math.cos(u)); q.kr = .25 + .2 * Math.max(0, -Math.cos(u)); const r = f.t * 4.2; q.al = -.5 - m * (1.1 + 1.45 * Math.sin(r)); q.ar = -.5 - m * (1.1 - 1.45 * Math.sin(r)); q.zl = .55 - .35 * m + (1 - m) * .3 * Math.sin(r); q.zr = .55 - .35 * m + (1 - m) * .3 * Math.sin(r + 2); q.el = q.er = -.35; q.hd = -.85 * m; q.ty = Math.sin(r) * .28 * m; }
+    else if (mode === 'jet') { const l = Math.min(1, v / 46), e = Math.sin(f.t * 2.3) * .05; q.rx = .06 + .5 * l; q.y = HIP; q.ll = .12 + .22 * l + e; q.lr = .26 + .22 * l - e; q.kl = .5 + e; q.kr = .38; q.sp = .07; q.al = q.ar = -.12; q.el = q.er = -1.3; q.zl = q.zr = -.02; q.hd = pitch - .4 * l; }
     else if (mode === 'air') { q.ll = -.75; q.kl = 1.05; q.lr = .15; q.kr = .55; q.al = -.5; q.ar = .35; q.zl = q.zr = .55; q.el = q.er = -.5; q.tx = .08; }
     else if (mode === 'sit' || mode === 'rest') { q.ll = q.lr = -1.42; q.kl = q.kr = 1.3; q.sp = .16; q.al = q.ar = -1.02; q.el = q.er = -.32; q.zl = q.zr = -.04; q.y = 0; if (mode === 'rest') { q.al = q.ar = -.42 + br; q.el = q.er = -.72; q.zl = q.zr = -.02; } }
     else if (mode === 'fall') { const e = Math.sin(f.t * 5) * .05; q.rx = 1.45; q.y = 1.5; q.ll = .18 + e; q.lr = .18 - e; q.kl = q.kr = .75; q.sp = .36; q.al = q.ar = -.55 + e; q.zl = q.zr = 1.35; q.el = q.er = -1.0; q.hd = -.75; }
@@ -99,7 +100,7 @@ const figures = (() => {
   /* on foot at a place: `yaw` is where the person looks; walking sideways turns the body, the head stays */
   function stand(f, x, y, z, yaw, vel, dir, air, look, dt) {
     const go = vel > .5, d = go && dir !== undefined ? Math.atan2(Math.sin(dir - yaw), Math.cos(dir - yaw)) : 0, back = Math.abs(d) > 1.93, want = Math.max(-1.1, Math.min(1.1, back ? Math.atan2(Math.sin(d + PI), Math.cos(d + PI)) : d)); f.turn = (f.turn || 0) + (want - (f.turn || 0)) * Math.min(1, 9 * dt); f.look = -f.turn * .85;
-    f.g.position.set(x, y, z); f.g.rotation.set(0, yaw + f.turn, 0); pose(f, air === 2 ? 'swim' : air ? 'air' : 'walk', go ? back ? -vel : vel : 0, dt, -Math.max(-.9, Math.min(.9, look))); f.sh.material.opacity = .2 + .3 * SKYU.uD.value;
+    f.g.position.set(x, y, z); f.g.rotation.set(0, yaw + f.turn, 0); pose(f, air === 3 ? 'jet' : air === 2 ? 'swim' : air ? 'air' : 'walk', go ? back ? -vel : vel : 0, dt, -Math.max(-.9, Math.min(.9, look))); f.sh.material.opacity = .2 + .3 * SKYU.uD.value;
   }
   return { list: LIST.map(l => l.n), make, pose, stand, HIP };
 })();

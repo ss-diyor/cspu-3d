@@ -185,5 +185,5 @@ const sling = (() => {
     let b = live && lamp && o.g.visible ? [lampP, lampD] : null; if (!b && LIT.length) b = LIT.sort((p, q) => p[0].distanceToSquared(camera.position) - q[0].distanceToSquared(camera.position))[0]; U.uSI.value = b && !metro.on ? 1 : 0; if (b) { U.uSP.value.copy(b[0]); U.uSD.value.set(b[1].x, b[1].y, b[1].z, Math.cos(HALF * 1.12)); } LIT.length = 0;
   }; 
   for (const [k, f] of [['load', () => load], ['best', () => best], ['ride', () => ride], ['lamp', () => lamp], ['zoom', () => ZOOM[zoom]]]) Object.defineProperty(S, k, { get: f });
-  Object.assign(S, { L, R, hook, rope, beam, front, cand: near, FALL, bits, zoomTo, dir: lampD, drop, rig: null }); return S;
+  Object.assign(S, { lens, L, R, hook, rope, beam, front, cand: near, FALL, bits, zoomTo, dir: lampD, drop, rig: null }); return S;
 })();

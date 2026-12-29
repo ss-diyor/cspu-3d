@@ -72,8 +72,9 @@ function walkTick(dt) {
   if (k.has('KeyA') || k.has('ArrowLeft')) r -= 1;
   f += -walk.joy.y; r += walk.joy.x;
   const len = Math.hypot(f, r); if (len > 1) { f /= len; r /= len; }
-  swimmer = true; { const d = p.y < -.08 ? FORD(p.x, p.z) : 0; walk.swim = d > 1.5 && p.y < -1.3; walk.wade = !walk.swim && walk.ground ? d : 0; } const speed = walk.swim ? (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > .92 ? 8.5 : 5.5) : (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > 0.92 ? 19 : 8) * (walk.wade ? 1 - .45 * Math.min(1, walk.wade) : 1);
+  swimmer = true; { const d = p.y < -.08 ? FORD(p.x, p.z) : 0; walk.swim = d > 1.5 && p.y < -1.3; walk.wade = !walk.swim && walk.ground ? d : 0; } const speed = walk.slow ? 4.5 : walk.swim ? (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > .92 ? 8.5 : 5.5) : (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > 0.92 ? 19 : 8) * (walk.wade ? 1 - .45 * Math.min(1, walk.wade) : 1);
   const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
+  if (!(walk.fly && walk.fly(dt, f, r, sy, cy))) {
   let dx = (-sy * f + cy * r) * speed * dt, dz = (-cy * f - sy * r) * speed * dt;
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.3));
   for (let s = 0; s < steps; s++) { tryMove(dx / steps, 0); tryMove(0, dz / steps); }
@@ -90,18 +91,19 @@ function walkTick(dt) {
   } else {
     if (hitTop(p.x, p.y + dy, p.z) !== null) walk.vy = 0; else p.y += dy;
   }
+  } else walk.jumpReq = false;
   if (!inPoly(p.x, p.z, LIMIT)) { p.x = walk.ok[0]; p.z = walk.ok[1]; walk.edge = 2.5; } else { walk.ok = [p.x, p.z]; walk.edge = Math.max(0, (walk.edge || 0) - dt); }
   swimmer = false;
   const moving = len > 0.05 && walk.ground;
   walk.bob = moving ? walk.bob + dt * speed * 1.3 : walk.bob * 0.9;
   camera.position.set(p.x, p.y + EYE + (walk.swim ? Math.sin(performance.now() / 700) * .09 : Math.sin(walk.bob) * 0.07), p.z); if (walk.swim !== walk.swam) { walk.swam = walk.swim; if (walk.swim) audio.splash(); }
   camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
-  if ((walk.t += dt) > 0.25) { walk.t = 0; document.getElementById('wkWhere').textContent = walk.edge > 0 ? 'Xarita chegarasi' : whereAmI(); mood(insideMain() || (insideSchool(walk.p.x, walk.p.y, walk.p.z) || uni.inside(walk.p.x, walk.p.y, walk.p.z)) && !(drive.on && drive.v.air) ? 'in' : 'walk'); }
+  if ((walk.t += dt) > 0.25) { walk.t = 0; document.getElementById('wkWhere').textContent = walk.edge > 0 ? 'Xarita chegarasi' : walk.jet && walk.p.y > 8 && !insideMain() ? 'Osmonda · ' + placeAt(p.x, p.z) : whereAmI(); mood(insideMain() || (insideSchool(walk.p.x, walk.p.y, walk.p.z) || uni.inside(walk.p.x, walk.p.y, walk.p.z)) && !(drive.on && drive.v.air) ? 'in' : 'walk'); }
   drawMap(); navTick();
 }
 /* you can walk everywhere the map file covers, a little beyond its edge */
 const LIMIT = pairsOf(CITY.limit);
-function insideMain() { const { x, y, z } = walk.p; if (drive.on && drive.v.air) return false; return y > POD - 0.1 && ((x > XL && x < XR && z > ZB && z < ZF) || inDrum(x - 0.5, z - 0.5) || (Math.abs(x) < BW && z > BZ && z <= ZB)); }
+function insideMain() { const { x, y, z } = walk.p; if (y > base(3) + FH * .6 || drive.on && drive.v.air) return false; return y > POD - 0.1 && ((x > XL && x < XR && z > ZB && z < ZF) || inDrum(x - 0.5, z - 0.5) || (Math.abs(x) < BW && z > BZ && z <= ZB)); }
 function segDist(x, z, P) { let m = 1e9; for (let i = 0; i < P.length - 1; i++) { const [a, b] = P[i], dx = P[i + 1][0] - a, dz = P[i + 1][1] - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a - dx * t, z - b - dz * t)); } return m; }
 const NAMED = [...CITY_B.filter(b => b.name).map(b => ({ ...b, P: [...b.P, b.P[0]] })), (() => { const e = EF(); return { name: 'Turizm fakulteti, 2-kampus', ...withBox([e.w(0, 0), e.w(0, 129), e.w(90, 129), e.w(90, 0), e.w(0, 0)]) }; })(), (() => { const e = TF(); return { name: 'Tabiiy fanlar fakulteti', ...withBox([e.w(0, 0), e.w(162, 0), e.w(162, 34), e.w(0, 34), e.w(0, 0)]) }; })()];
 function whereAmI() {
@@ -112,6 +114,7 @@ function whereAmI() {
     if (!best && z < -4 && (x > 121 || x < -115 || Math.abs(x) < 10)) return `${fl + 1}-qavat · zinapoya`;
     return best ? (best.s.name.includes('-qavat') ? best.s.name : `${best.s.name} · ${fl + 1}-qavat`) : Math.abs(z) < 4 ? `${fl + 1}-qavat · daxliz` : Math.abs(x) > 22 ? `${fl + 1}-qavat · auditoriya` : `${fl + 1}-qavat`;
   }
+  if (y > base(3) + FH * .6 && y < base(3) + FH + 9 && !walk.jet && (x > XL && x < XR && z > ZB && z < ZF || Math.abs(x) < BW && z > BZ && z <= ZB || inDrum(x - .5, z - .5))) return 'Universitet tomida';
   if (scSite(x, z)) return scWhere(x, y, z); { const u = uni.where(x, y, z); if (u) return u; } return placeAt(x, z);
 }
 const VILL = [['Chorvoq', -55173, -45025], ['Chorvoq', -54700, -48600], ['Bogʻiston', -75109, -63506], ['Boladala', -67483, -60589], ['Buloqsuv', -47985, -41669], ['Burchmullo', -56581, -73639], ['Chimboyliq', -38854, -27957], ['Chinorkent', -52547, -47121], ['Nanay', -80540, -65404], ['Novobod', -53306, -61309], ['Qizilsuv', -45942, -35213], ['Qoronqul', -44595, -37875], ['Sijjak', -73681, -59045], ['Xoʻjakent', -55375, -46690], ['Yakkatut', -59443, -69286], ['Yusufxona', -57204, -62830], ['Parchayuz', -34157, -36317], ['Obirahmat', -49577, -77993]];
