@@ -28,7 +28,7 @@ const party = (() => {
   P.view = v => { tp = v ?? !tp; net.store('tp', tp ? '1' : '0'); R = 0; if (!tp && me) me.g.visible = false; };
   const free0 = e => walk.on && !bigMap.on && !missions.open && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey;
   addEventListener('keydown', e => {
-    if (!free0(e)) return; if (e.code === 'KeyC' && !drive.on && !metro.on) P.view(); if (e.code === 'KeyX') wave(); if (e.code === 'KeyH' && drive.on && drive.v !== G && !drive.v.pax) honk();
+    if (!free0(e)) return; if (e.code === 'KeyC' && !drive.on && !metro.on) P.view(); if (e.code === 'KeyX' && !(drive.on && drive.v === heli)) wave(); if (e.code === 'KeyH' && drive.on && drive.v !== G && !drive.v.pax) honk();
   });
   $('rideCam').addEventListener('click', () => { if (!drive.on && !metro.on) P.view(); }); $('rideHorn').addEventListener('click', () => { if (drive.on && drive.v !== G) honk(); });
 
@@ -54,13 +54,14 @@ const party = (() => {
   /* standing next to a friend's vehicle that is not moving fast */
   P.door = best => {
     if (!net.on || !net.peers.size || drive.on || metro.on || missions.on && !missions.cur.team) return null; const w = walk.p; let r = null, m = Math.min(5.2, best);
-    for (const p of net.peers.values()) { const n = p.now; if (!n || n.kind < 0 || n.kind > net.BUS || Math.abs(n.v) > 7 || Math.hypot(p.x - w.x, p.z - w.z) > 70) continue; const o = net.VEH[n.kind], bus = n.kind === net.BUS; if (!o && !bus || bus && !n.f) continue; if (Math.abs(p.y - w.y - HT(w.x, w.z)) > 4) continue; const h = E.setFromQuaternion(p.q, 'YXZ').y, dx = w.x - p.x, dz = w.z - p.z, s = Math.sin(h), c = Math.cos(h), d = Math.hypot(Math.max(0, Math.abs(dx * s + dz * c) - (bus ? 24 : o.len) / 2), Math.max(0, Math.abs(dx * c - dz * s) - (bus ? 6.4 : o.w) / 2)) - (o && o.arm || 0); if (d < m) { const f = P.free(p); if (f) { m = d; r = f; } } } return r;
+    for (const p of net.peers.values()) { const n = p.now; if (sling.near(p)) { const f = P.free(p); if (f) return f; } if (!n || n.kind < 0 || n.kind > net.BUS || Math.abs(n.v) > 7 || Math.hypot(p.x - w.x, p.z - w.z) > 70) continue; const o = net.VEH[n.kind], bus = n.kind === net.BUS; if (!o && !bus || bus && !n.f) continue; if (Math.abs(p.y - w.y - HT(w.x, w.z)) > 4) continue; const h = E.setFromQuaternion(p.q, 'YXZ').y, dx = w.x - p.x, dz = w.z - p.z, s = Math.sin(h), c = Math.cos(h), d = Math.hypot(Math.max(0, Math.abs(dx * s + dz * c) - (bus ? 24 : o.len) / 2), Math.max(0, Math.abs(dx * c - dz * s) - (bus ? 6.4 : o.w) / 2)) - (o && o.arm || 0); if (d < m) { const f = P.free(p); if (f) { m = d; r = f; } } } return r;
   };
   P.board = ([p, i]) => { const o = net.VEH[p.now.kind]; Object.assign(G, { host: p.id, seat: i, kind: p.now.kind, o, len: o ? o.len : 24, w: o ? o.w : 6.4, v: 0, x: p.x, z: p.z, y: p.y - HT(p.x, p.z), h: E.setFromQuaternion(p.q, 'YXZ').y }); G.V.set(0, 0, 0); G.cam0 = drive.cam; drive.cam = o ? 0 : 1; G.t = 0; drive.enter(G); garage.say(`${p.n} bilan ketyapsiz`); };
   G.enter = () => document.body.classList.add('guest'); G.exit = () => { document.body.classList.remove('guest'); drive.cam = G.cam0 || 0; audio.engine(false, false, 0, 0, false, 1); audio.boat(false, 0, 0, 0); if (own) own.g.visible = false; if (camera.near !== .2) { camera.near = .2; camera.updateProjectionMatrix(); } };
   G.warp = (x, z) => { const q = bigMap.spot(x, z); drive.leaveNow(q ? [q[0], q[1] + .3, q[2]] : undefined); };
   function drop(s) { if (G.flying) para.jump(); if (drive.v === G) drive.leaveNow(); garage.say(s); }
   G.off = () => {
+    if (G.o === heli && G.flying && net.peers.get(G.host)) { const q = sling.down(net.peers.get(G.host)); if (q) { drive.leaveNow(q); return garage.say('Arqondan tushdingiz'); } }
     if (G.flying) { para.jump(); if (drive.v === G) garage.say('Sakrash uchun hali past. 75 metrdan balandda sakrash mumkin'); return; } const p = net.peers.get(G.host); if (G.kind === net.BUS && p && !(p.now.f && Math.abs(p.now.v) < 1)) return garage.say('Avtobus bekatda toʻxtab, eshigini ochganda tushasiz'); if (Math.abs(G.v) > 9) return garage.say('Transport toʻxtaganda tushasiz');
     drive.softLeave(); if (drive.v === G) garage.say(G.o && G.o.boat ? 'Qirgʻoq yoki pristan yonida tushish mumkin' : 'Bu yerda tushib boʻlmaydi');
   };
@@ -119,7 +120,7 @@ const party = (() => {
   P.hear = (p, v) => {
     const [k, id, a, b, c, d] = v;
     if (k === HORN) { const o = net.VEH[p.now && p.now.kind]; audio.horn({ x: p.x, z: p.z, ty: o ? o.horn || 0 : 0 }); return; } if (k === WAVE) { for (const f of manOf(p)) if (f) f.wave = 2.4; p.said = 2.6; p.tag.s.textContent = '👋'; return; }
-    if (k === 6) return gun.hear(p, id, a, b); if (k === 7) return tank.hear(p, id, a, b, c, d); if (k === 8) return TRK.rail && TRK.rail.hear(id); if (k === 9) return ROPE.r && ROPE.r.hear(id); if (k === 20) return SHIP.r && SHIP.r.hear(p, v); if (k > 20 && k < 24) return robot.hear(p, v); if (k >= 10 && k < 20) return P.team && P.team.hear(p, v);
+    if (k === 6) return gun.hear(p, id, a, b); if (k === 7) return tank.hear(p, id, a, b, c, d); if (k === 8) return TRK.rail && TRK.rail.hear(id); if (k === 9) return ROPE.r && ROPE.r.hear(id); if (k === 20) return SHIP.r && SHIP.r.hear(p, v); if (k > 20 && k < 24) return robot.hear(p, v); if (k === 24) return sling.hear(p, v); if (k >= 10 && k < 20) return P.team && P.team.hear(p, v);
     if (k === 1) { if (!COURSE[a] || !(b > -5000 && b < 60000)) return; if (!r || r.id !== id) { if (busy() && r.me) return; r = fresh(id, p.id, a, net.ms() + b); if (b < lead(a)) r.no = true; else { net.line(p, `poygaga chorlayapti: ${COURSE[a][1]} (${COURSE[a][2]})`); audio.tone(880, .14, .18); audio.tone(1175, .2, .16, .14); } } else if (Math.abs(net.ms() + b - r.at) > 160) r.at = net.ms() + b; return; }
     if (!r || r.id !== id) return; if (k === 5) { if (p.id === r.owner && !r.up) { r = null; card(''); garage.say('Poyga bekor qilindi: hech kim qoʻshilmadi'); } return; }
     if (k === 2 && a >= 1 && a <= 4) { const w = part(p.id) || {}; const old = w.st; r.who.set(p.id, Object.assign(w, { n: p.n, st: a, i: b, d: c, t: d })); if (a === 1 && old !== 1 && p.id !== r.owner) net.line(p, 'poygaga qoʻshildi'); if (a === 3 && old !== 3) net.line(p, `marraga yetdi: ${fmt(d)}`); }

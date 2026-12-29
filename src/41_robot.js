@@ -165,5 +165,5 @@
     if (a.k !== G.kn) { if (G.box) G.box.removeFromParent(); G.box = null; G.kn = a.k; if (a.k) { if (a.k < 10) { const c = KIND[a.k - 1]; if (c) { G.box = new THREE.Mesh(geo(a.k - 1), metal); G.S = { x: c.x, z: c.z, h: c.h, veh: false }; } } else { const c = net.VEH[a.k - 10]; if (c) { G.box = c.g.clone(true); G.box.visible = true; G.S = size(c); } } if (G.box) { ground.add(G.box); G.S.side = !G.S.veh && Math.abs(Math.round((a.n || 0) / (PI / 2)) % 2) === 1; } } else { G.f[0].ov = G.f[3].ov = null; } }
     if (G.box) { const P = hold(G.S, p.x, G.by, p.z, h); G.box.position.set(...P); G.box.quaternion.setFromAxisAngle(UP, h + (a.n || 0)); reach(G.S, P, h, G.f); G.box.visible = t.g.visible; } G.grip += ((G.box ? 1 : 0) - G.grip) * Math.min(1, 8 * dt); string(G, p.x, 0, p.z, h, t.g.visible ? a.rope : null); G.cling = a.wall ? 1 : 0;
   };
-  o.kit = { L, KIND, geo, yard, send22, make, leap, arc, shoot, take, toss, greet, near, sightAt, move, bed, solid, get H() { return H; }, get rp() { return rp; }, get plan() { return plan; }, get gest() { return gest; }, gift };
+  o.kit = { L, KIND, geo, under, yard, send22, make, leap, arc, shoot, take, toss, greet, near, sightAt, move, bed, solid, get H() { return H; }, get rp() { return rp; }, get plan() { return plan; }, get gest() { return gest; }, gift };
 }
