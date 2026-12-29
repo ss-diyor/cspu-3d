@@ -30,11 +30,11 @@ const helpUI = (() => {
     ['Kruiz kemasi', [['W A S D', 'palubalarda yurish; rulda: tezlik va rul'], ['E', 'lift, rulga oʻtish, ruldan ketish'], ['1', 'liftda: 1–9 joyni tanlash'], ['Space', 'rulda: toʻxtash'], ['Enter', 'rulda: pristanga bogʻlash'], ['C', 'kema ichi, tashqaridan, tepadan oldinga'], ['H', 'gudok']],
       [['Doira', 'yurish; rulda: tezlik va rul'], ['Kema tugmasi', 'lift va rul yonida'], ['Kamera', 'kema ichi yoki tashqaridan']], 'Kema Chorvoqdagi pristanda, trap orqali kirasiz. Rul 8-palubada, kapitan koʻprigida. Ruldan ketsangiz, avtopilot kursni ushlab turadi.'],
     ['Transport chaqirish', [['1', 'mashina'], ['2', 'skuter'], ['3', 'yengil samolyot'], ['4', 'motorli qayiq'], ['5', 'kater'], ['6', 'yaxta'], ['7', 'oʻt oʻchirish mashinasi'], ['8', 'tez yordam'], ['9', 'patrul mashinasi'], ['0', 'zirhli mashina'], ['-', 'vertolyot'], ['=', 'qiruvchi samolyot'], ['Z', 'tank'], ['Y', 'olti oyoqli robot'], ['V', 'hammasining roʻyxati']],
-      [['Mashina belgisi', 'yuqori paneldagi roʻyxatdan tanlaysiz']], 'Transport yoningizga tushadi. Qayiqlar faqat Chorvoq qirgʻogʻida chaqiriladi. “Koʻk gumbaz” roboti, V-12 vertolyoti va yoʻlovchi samolyotlari aerodromda turadi.'],
+      [['Mashina belgisi', 'chap yuqorida: roʻyxatdan tanlaysiz']], 'Transport yoningizga tushadi. Qayiqlar faqat Chorvoq qirgʻogʻida chaqiriladi. “Koʻk gumbaz” roboti, V-12 vertolyoti va yoʻlovchi samolyotlari aerodromda turadi.'],
     ['Doʻstlar', [['K', 'xona ochish va xonaga kirish'], ['L', 'xabar yozish'], ['X', 'qoʻl siltash'], ['E', 'doʻst mashinasi yonida: yoniga oʻtirish'], ['U', 'poyga yoki topshiriqqa qoʻshilish'], ['I', 'chaqiruvni rad etish'], ['1', 'jamoada: 1–7 bilan yoʻl aytish']],
-      [['Ikki kishi belgisi', 'yuqori panelda: xona, ism va poyga'], ['Minish', 'doʻst mashinasi yonida chiqadi']]],
-    ['Xarita va sozlash', [['M', 'katta xarita'], ['J', 'topshiriqlar'], ['T', 'kun vaqti'], ['N', 'ovoz'], ['B', 'koʻcha harakatini oʻchirish va yoqish'], ['P', 'FPS koʻrsatkichi'], ['Esc', 'sichqonchani boʻshatish, yana bossangiz bosh sahifa']],
-      [['Kichik xarita', 'bosilsa katta xarita ochiladi'], ['Bayroqcha', 'topshiriqlar'], ['Quyosh', 'kun vaqti'], ['Chiqish', 'bosh sahifaga qaytish']]]];
+      [['Ikki kishi belgisi', 'chap yuqorida: xona, ism va poyga'], ['Minish', 'doʻst mashinasi yonida chiqadi']]],
+    ['Xarita va sozlash', [['M', 'katta xarita'], ['J', 'topshiriqlar'], ['T', 'kun vaqti'], ['N', 'ovoz'], ['B', 'koʻcha harakatini oʻchirish va yoqish'], ['P', 'FPS koʻrsatkichi'], ['Esc', 'pauza menyusi: sozlamalar, bosh sahifaga chiqish']],
+      [['Kichik xarita', 'bosilsa katta xarita ochiladi'], ['Uch chiziq', 'pauza menyusi: sozlamalar, bosh sahifaga chiqish'], ['Bayroqcha', 'topshiriqlar'], ['Soat', 'tong, kunduz, shom, tun']]]];
   const K = [[['Esc', 1.3], ...'1234567890-='.split(''), ['', 1.7]], [['', 1.6], ...'QWERTYUIOP'.split(''), '', '', ['', 1.4]], [['', 1.9], ...'ASDFGHJKL'.split(''), '', '', ['Enter', 2.1]], [['Shift', 2.4], ...'ZXCVBNM'.split(''), '', '', '', ['Shift', 2.6]], [['', 1.3], ['', 1.3], ['', 1.3], ['Space', 6.4], ['', 1.3], ['', 1.3], ['', 2.1]]];
   const key = q => { const [k, w] = Array.isArray(q) ? q : [q, 1]; return `<i style="flex:${w} 1 0"${k ? ` data-k="${k}"` : ''}>${L[k] || k}</i>`; }, tag = k => `<kbd>${L[k] || k}</kbd>`;
   const $ = s => H.querySelector(s), tabs = $('.ctTabs'), list = $('.ctList'), note = $('.ctNote');
@@ -52,13 +52,12 @@ const helpUI = (() => {
   const hot = a => { paint(a, 'hot'); $('.ctBoard').classList.toggle('one', a.length > 0); for (const l of list.children) l.classList.toggle('hot', a.length > 0 && !!l.dataset.r && l.dataset.r.split(' ').some(k => a.includes(k))); };
   H.addEventListener('pointerover', e => { if (coarse) return; const l = e.target.closest('li'), k = e.target.closest('.lit'); hot(l ? l.dataset.r.split(' ') : k ? [k.dataset.k] : []); }); H.addEventListener('pointerleave', () => hot([]));
   /* the drawn key goes down with the real one */
-  const name = e => ({ Space: 'Space', Enter: 'Enter', Escape: 'Esc', ShiftLeft: 'Shift', ShiftRight: 'Shift', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Minus: '-', Equal: '=' })[e.code] || e.code.replace(/^(Key|Digit)/, ''), shown = () => M.on || walk.on && !walk.locked && !B.classList.contains('touch') && !B.classList.contains('free');
+  const name = e => ({ Space: 'Space', Enter: 'Enter', Escape: 'Esc', ShiftLeft: 'Shift', ShiftRight: 'Shift', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Minus: '-', Equal: '=' })[e.code] || e.code.replace(/^(Key|Digit)/, ''), shown = () => M.on;
   addEventListener('keydown', e => { if (!shown()) return; const n = name(e); for (const c of caps) if (c.dataset.k === n) c.classList.add('down'); if (M.on && !/^(Escape|Tab|Enter|Space|Shift\w*|F\d+|Arrow\w+)$/.test(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey) e.stopImmediatePropagation(); }, true);
   addEventListener('keyup', e => { const n = name(e); for (const c of caps) if (c.dataset.k === n) c.classList.remove('down'); }, true); addEventListener('blur', () => { for (const c of caps) c.classList.remove('down'); });
   /* on the start screen */
-  M.show = v => { M.on = v; B.classList.toggle('ctl', v); if (v) { M.pick(cur < 0 ? 0 : cur); $('#ctX').focus(); } };
+  M.show = v => { M.on = v; B.classList.toggle('ctl', v); if (v) { M.pick(walk.on ? now() : Math.max(0, cur)); $('#ctX').focus(); } };
   /* in the game: what you are riding now comes first */
   const now = () => { const c = B.classList, v = drive.on && drive.v; return c.contains('para') ? 7 : c.contains('heli') ? 6 : c.contains('fly') ? 5 : TRK.rail && TRK.rail.ride ? 10 : ROPE.r && ROPE.r.ride ? 11 : SHIP.r && SHIP.r.aboard ? 12 : metro.on || buses.ride ? 9 : v && v.boat ? 8 : v === titan ? 4 : v === robot ? 3 : v === tank ? 2 : v ? 1 : 0; };
-  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && walk.on && !(TRK.rail && TRK.rail.open)) M.pick(now()); });
-  $('#ctX').onclick = () => M.on ? M.show(false) : lockPointer(); H.classList.toggle('touch-help', coarse); M.pick(0); M.now = now; return M;
+  $('#ctX').onclick = () => M.show(false); $('#wkStart').onclick = () => { M.show(false); pause.close(); }; H.classList.toggle('touch-help', coarse); M.pick(0); M.now = now; return M;
 })();

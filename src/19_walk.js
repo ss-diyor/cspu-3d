@@ -167,11 +167,11 @@ function exitWalk() {
   resize(); setFloor('all'); if (start.used) start.show();
 }
 function lockPointer() {
-  if (coarse) return; document.body.classList.remove('free');
+  if (coarse) return; document.body.classList.remove('free'); walk.lockAt = performance.now();
   try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
 }
 /* the browser refused to hold the mouse: play on, looking around by dragging */
-document.addEventListener('pointerlockerror', () => { if (walk.on) document.body.classList.add('free'); });
+document.addEventListener('pointerlockerror', () => { if (!walk.on) return; document.body.classList.add('free'); clearTimeout(walk.again); if (performance.now() - (walk.lockAt || 0) < 900) walk.again = setTimeout(() => { if (walk.on && !walk.locked && document.body.classList.contains('free') && !pause.on && !pause.panel()) try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }, 1350); });      // right after Esc the browser refuses for a second
 document.addEventListener('pointerlockchange', () => {
   document.body.classList.remove('free');
   walk.locked = document.pointerLockElement === canvas;
@@ -193,14 +193,10 @@ addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   walk.keys.add(e.code);
   if (e.code === 'KeyR') walkReset();
-  if (e.code === 'Escape' && !walk.locked && !document.body.classList.contains('garage') && !missions.open) exitWalk();
 });
 addEventListener('keyup', e => walk.keys.delete(e.code));
 addEventListener('blur', () => walk.keys.clear());
 document.getElementById('walkBtn').onclick = () => enterWalk();
-document.getElementById('wkExit').onclick = () => exitWalk();
-document.getElementById('wkStart').onclick = () => lockPointer();
-document.getElementById('wkReset').onclick = () => walkReset();
 // touch joystick + jump
 (() => {
   const joy = document.getElementById('joy'), knob = joy.querySelector('i'); let id = null;
