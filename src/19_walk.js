@@ -32,6 +32,7 @@ function hitTop(x, fy, z, h = PH) {
   if (TRK.rail !== null) { const t = TRK.rail.hit(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
   if (ROPE.r !== null) { const t = ROPE.r.hit(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
   if (SHIP.r !== null) { const t = SHIP.r.hit(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
+  if (HOLD !== null) { const t = HOLD.hit(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
   if (CARGO !== null) { const t = CARGO(x, fy, z, h); if (t !== null) top = top === null ? t : Math.max(top, t); }
   if (fy > 6) { const r = roofY(x, z); if (r > y0 && r - 1.6 < y1) top = top === null ? r : Math.max(top, r); }
   const g = groundAt(x, z, fy); if (g > y0) top = top === null ? g : Math.max(top, g);

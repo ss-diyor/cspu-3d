@@ -16,7 +16,7 @@ function rotorcraft(o, M) {
   /* fwd/side/turn/lift between -1 and 1: the machine holds the speed you ask for and hovers when you ask for nothing */
   function step(dt, fw, sd, tu, up, brake) {
     const s = Math.sin(o.h), c = Math.cos(o.h), V = o.V; let vf = V.x * s + V.z * c, vs = V.x * c - V.z * s; o.rpm += ((o.dead ? 0 : 1) - o.rpm) * Math.min(1, (o.rpm < .3 ? .5 : .8) * M.spool * dt); const live = o.rpm > .82; o.fy = o.surf(o.x, o.z, o.y); const ag = o.y - o.fy;
-    if (!o.flying) { V.set(0, 0, 0); o.r *= Math.exp(-6 * dt); o.th *= Math.exp(-4 * dt); o.ph *= Math.exp(-4 * dt); o.y += (o.fy - o.y) * Math.min(1, 12 * dt); if (up > .1 && live) { o.flying = true; o.landed = 0; V.y = 2.5; o.y += .06; o.air0 = 0; } return; }
+    if (!o.flying) { V.set(0, 0, 0); o.r *= Math.exp(-6 * dt); o.th *= Math.exp(-4 * dt); o.ph *= Math.exp(-4 * dt); o.y += (o.fy - o.y) * Math.min(1, 12 * dt); if (up > .1 && live && !(o.wait && o.wait())) { o.flying = true; o.landed = 0; V.y = 2.5; o.y += .06; o.air0 = 0; } return; }
     const vmax = fw > 0 ? M.vmax : M.vside, wf = fw * vmax, ws = sd * M.vside, pf = vf, ps = vs, lim = brake ? 26 : fw || sd ? 15 : 9; let af = cl((wf - vf) * (Math.abs(fw) > .05 ? .55 : brake ? 1.1 : .42), -lim * M.acc, (fw > 0 && vf < 60 ? 17 : lim) * M.acc), as = cl((ws - vs) * 1.3, -lim * M.acc, lim * M.acc);
     const rt = tu * (M.yaw / (1 + Math.max(0, vf - 20) * .011)); o.r += (rt - o.r) * Math.min(1, 3.2 * M.acc * dt); if (ag < 1.2 && Math.abs(up) < .1) { af *= .4; }
     vf += af * dt; vs += as * dt; o.h += o.r * dt; const s1 = Math.sin(o.h), c1 = Math.cos(o.h); V.x = s1 * vf + c1 * vs; V.z = c1 * vf - s1 * vs;                                                          // speed turns with the nose
@@ -30,7 +30,7 @@ function rotorcraft(o, M) {
   }
   const k1 = (a, b) => coarse ? b : a, KB = s => `<kbd>${s}</kbd> `;
   function advice() {
-    if (o.dead) return `Vertolyot ${o.why}`; if (drive.msg > 0) return 'Bu yerda tushib boʻlmaydi'; if (o.edge > 0) return 'Xarita chegarasi'; if (o.wet > 0) return 'Suvga qoʻnib boʻlmaydi'; if (o.steep > 0) return 'Bu joy qiya, tekisroq joyga qoʻning'; if (o.near > 0) return 'Ehtiyot boʻling: toʻsiq yaqin';
+    if (o.dead) return `Vertolyot ${o.why}`; if (drive.msg > 0) return 'Bu yerda tushib boʻlmaydi'; if (o.tell) { const s = o.tell(k1, KB); if (s) return s; } if (o.edge > 0) return 'Xarita chegarasi'; if (o.wet > 0) return 'Suvga qoʻnib boʻlmaydi'; if (o.steep > 0) return 'Bu joy qiya, tekisroq joyga qoʻning'; if (o.near > 0) return 'Ehtiyot boʻling: toʻsiq yaqin';
     if (!o.flying) return o.landed ? k1('Qoʻndingiz! ' + KB('E') + 'tushish ' + KB('W') + 'koʻtarilish', 'Qoʻndingiz!') : o.rpm < .82 ? 'Parraklar tezlashmoqda…' : k1(KB('W') + 'ni bosib turing: koʻtarilish', 'Yuqori tugmasini bosib turing');
     if (o.air0 < 16) return k1(KB('W') + KB('S') + 'balandlik ' + KB('↑') + KB('↓') + 'oldinga, orqaga ' + KB('A') + KB('D') + 'burilish', 'Chap doira: uchish va burilish'); if (o.air0 < 26) return k1(KB('←') + KB('→') + 'yonga ' + KB('Probel') + 'toʻxtash ' + KB('C') + 'kamera ' + KB('E') + 'parashut', ''); return '';
   }
@@ -58,7 +58,9 @@ function rotorcraft(o, M) {
   o.spot = () => { const s = Math.sin(o.h), c = Math.cos(o.h); for (const [f, l] of M.out) { const X = o.x + s * f + c * l, Z = o.z + c * f - s * l; let y = drive.floor(X, Z); const d = deckAt(X, Z); if (d !== null && d > y && d < o.y + 2) y = d; const t = hitTop(X, Math.max(0, o.y - 2), Z, 3.2); if (t !== null && t < o.y + 1.5 && t > y) y = t; if (Math.abs(y + HT(X, Z) - o.y - HT(o.x, o.z)) > 3 || hitTop(X, y + .1, Z, 3) !== null || y < .5 && inWater(X, Z)) continue; return [X, y + .1, Z]; } return null; };
   o.warp = (x, z) => { o.x = x; o.z = z; o.y = Math.max(o.flying ? o.y : 0, M.big ? 240 : 130); o.th = o.ph = o.r = 0; o.V.set(0, 0, 0); o.flying = true; o.rpm = 1; o.dead = 0; };
   /* a rotor left alone runs down */
-  o.live = dt => { if (o.hid || drive.v === o) return; if (!(o.ghost > 0) && o.rpm > .004) { o.rpm *= Math.exp(-.55 * M.spool * dt); o.rpm = Math.max(0, o.rpm - .012 * dt); o.spin += o.rpm * M.turn * dt; o.pose(); } };
+  /* nobody at the controls for a moment: it hangs where it is */
+  o.hover = dt => { step(dt, 0, 0, 0, 0, true); o.spin += o.rpm * M.turn * dt; o.pose(); audio.rotor(o.rpm, o.V.length(), 0, true, M.tone); };
+  o.live = dt => { if (o.hid || o.held || drive.v === o) return; if (!(o.ghost > 0) && o.rpm > .004) { o.rpm *= Math.exp(-.55 * M.spool * dt); o.rpm = Math.max(0, o.rpm - .012 * dt); o.spin += o.rpm * M.turn * dt; o.pose(); } };
   /* search light on the ground at night */
   o.lit = () => { const a = o.y - o.fy; if (o.dead || a > 170) return null; const d = 14 + a * .9; return [o.x + Math.sin(o.h) * (d + M.nose), o.z + Math.cos(o.h) * (d + M.nose), o.h + PI, 26 + a * .35]; };
   o.step = step; return o;

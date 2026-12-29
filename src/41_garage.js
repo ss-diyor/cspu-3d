@@ -39,7 +39,7 @@ const garage = (() => {
   const draw = o => o.air ? o.pose() : o.boat ? boats.pose(o, 0) : drive.pose(o);
   /* falls, hits, sinks into the springs and settles */
   M.tick = dt => {
-    drive.dust(dt); para.live(dt); heli.live(dt); fleet.live();
+    HOLD.tick(dt); drive.dust(dt); para.live(dt); heli.live(dt); fleet.live();
     for (const [, , o] of LIST) if (o.dz > 0 || o.dv || Math.abs(o.sq || 0) > .002 || Math.abs(o.sv || 0) > .02) {
       if (o.dz > 0 || o.dv) { o.dv -= 42 * dt; o.dz += o.dv * dt; if (o.dz <= 0) { const v = -o.dv, big = Math.min(1.5, o.len / 12); o.dz = 0; o.hits++; if (o.hits === 1) { audio.thump(o.boat ? 12 : 10 + o.len); if (o.boat) { audio.splash(); boats.splash(o); } else { audio.gate('clang', 6 * big, o.x, o.z); plane.puff(Math.round(26 * big), 9, '#b3aa9b', o.x, o.y + .4, o.z); } } o.sv = -v * (o.boat ? .16 : .11); o.dv = o.hits < 3 && !o.boat && v > 9 ? v * .16 : 0; } }
       else { o.dz = 0; o.dv = 0; }
