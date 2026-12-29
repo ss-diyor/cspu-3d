@@ -71,7 +71,7 @@ const figures = (() => {
   /* a person: feet at 0, looking along +z */
   const LT = 9 * U, LS = 8.95 * U, HIP = 18 * U;
   function make(i, kind = 'g') {
-    const s = suit(i), m = matOf(i, kind), g = new THREE.Group(), root = new THREE.Group(), B = {}; g.add(root); const bone = (n, p, x, y, z) => { const o = B[n] = new THREE.Group(); o.position.set(x * U, y * U, z * U); p.add(o); if (s.geo[n]) o.add(new THREE.Mesh(s.geo[n], m)); return o; };
+    const s = suit(i), m = matOf(i, kind), g = new THREE.Group(), root = new THREE.Group(), B = {}; g.name = 'tmp_fig'; g.add(root); const bone = (n, p, x, y, z) => { const o = B[n] = new THREE.Group(); o.position.set(x * U, y * U, z * U); p.add(o); if (s.geo[n]) o.add(new THREE.Mesh(s.geo[n], m)); return o; };
     bone('torso', root, 0, 0, 0); bone('head', B.torso, 0, 17.6, 0); bone('skirt', root, 0, 0, 0); for (const [n, k] of [['l', 1], ['r', -1]]) { bone('arm' + n, B.torso, k * 9.05, 15.2, 0); bone('fore' + n, B['arm' + n], 0, -7.4, 0); bone('leg' + n, root, k * 3.1, 0, 0); bone('shin' + n, B['leg' + n], 0, -9, 0); }
     root.position.y = HIP; const sh = new THREE.Mesh(shG, new THREE.MeshBasicMaterial({ map: shT, color: '#05070a', transparent: true, opacity: .5, depthWrite: false })); sh.position.y = .05; sh.renderOrder = 1; g.add(sh);
     return { g, root, B, sh, i, ph: 0, w: 0, mode: '', t: Math.random() * 9, look: 0 };
