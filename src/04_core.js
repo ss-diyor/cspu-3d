@@ -128,7 +128,7 @@ function realize(m, cls, extra) {
       .replace('#include <color_fragment>', `#include <color_fragment>\n ${extra && extra.frag || 'surface(diffuseColor.rgb, int((vCls > 31.5 ? vCls - 32. : vCls) + .5));'}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n vInd = vCls; if (abs(vCls - (vCls > 31.5 ? 49. : 17.)) < .5) totalEmissiveRadiance += diffuseColor.rgb * 1.6; totalEmissiveRadiance += nightGlow(diffuseColor.rgb, vWP, vWN.y);')
       .replace('#include <roughnessmap_fragment>', extra && extra.keepR ? '#include <roughnessmap_fragment>' : 'float roughnessFactor = sR;').replace('#include <metalnessmap_fragment>', extra && extra.keepR ? '#include <metalnessmap_fragment>' : 'float metalnessFactor = sM;')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = bumpN(normal, sH);' + (extra && extra.nrm || '')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + (extra && extra.tail || ''));
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = bumpN(normal, sH);' + (extra && extra.nrm || '')).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + (extra && extra.lit || '')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + (extra && extra.tail || ''));
   };
   m.customProgramCacheKey = () => key; return m;
 }

@@ -47,7 +47,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **Ko‘prik va tunnellar** — Toshkentdagi yo‘l o‘tkazgichlar, yer osti yo‘llari, piyoda va temiryo‘l ko‘priklari OpenStreetMap’dagi sathlar bo‘yicha ko‘tarilgan yoki chuqurlashtirilgan; ustidan ham, ostidan ham haydash va yurish mumkin. Balandlik va qiyaliklar taxminiy
 - **FPS ko‘rsatkichi** (`P`) — sekundiga chizilgan kadrlar va oxirgi 10 soniyadagi eng past ko‘rsatkich; xaritadagi tugma bilan ham yoqiladi va o‘chiriladi
 - **Tovush** — shamol, qush, suv, mashina va qadam tovushlari (dasturda sintez qilingan); olti oyoqli robotning gidravlik oyoqlari tovushi — 2 soniyalik yozuv (`src/24_servo.js`), muallifi aniqlanmagan
-- **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv
+- **Realistik ko‘rinish** — osmon va bulutlar, soyalar, oynadagi akslar, bargli daraxtlar, o‘t, suv; alanga, tutun va uchqun (`src/24_fire.js`), chiroq va olov atrofidagi yog‘du, barg va o‘tdan o‘tadigan quyosh nuri
 
 ## Boshqaruv
 `W A S D` — yurish, sichqoncha — qarash, `Shift` — yugurish, `Probel` — sakrash, `M` — xarita, `T` — kun vaqti, `N` — ovoz, `R` — darvozaga qaytish, `Esc` — sichqonchani bo‘shatish

@@ -24,7 +24,7 @@ skyEnv();
 const post = (() => {
   const P = { ao: !coarse, w: 0, h: 0 }, tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), VS = 'varying vec2 v; void main() { v = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', quad = m => { const s = new THREE.Scene(), q = new THREE.Mesh(tri, m); q.frustumCulled = false; s.add(q); return s; };
-  const main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) }), half = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), glow = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }));
+  const main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) }), half = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), glow = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false })), wide = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }));      // glow: close around what shines, wide: the soft light far around it
   const aoM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { tD: { value: main.depthTexture }, pi: { value: new THREE.Matrix4() }, pr: { value: new THREE.Matrix4() }, px: { value: new THREE.Vector2() } }, vertexShader: VS, fragmentShader: `
     varying vec2 v; uniform sampler2D tD; uniform mat4 pi, pr; uniform vec2 px;
     vec3 at(vec2 u) { u = (floor(u / px) + .5) * px; vec4 q = pi * vec4(vec3(u, textureLod(tD, u, 0.).x) * 2. - 1., 1.); return q.xyz / q.w; }
@@ -34,12 +34,12 @@ const post = (() => {
       for (int i = 0; i < 14; i++) { float t = (float(i) + .5) / 14., r = 3.2 * t * t + .08, g = ph + float(i) * 2.39996; vec2 u = v + vec2(cos(g), sin(g)) * r / f * vec2(pr[0][0], pr[1][1]) * .5; vec3 s = at(u) - p; float l = dot(s, s); o += max(0., dot(s, n) - .006 * f - .02) / (l + .06) * smoothstep(12., 1., l); }
       gl_FragColor = vec4(vec3(clamp(1. - o * .15, 0., 1.)), 1.); gl_FragColor.r = mix(gl_FragColor.r, 1., smoothstep(200., 700., f));
     }` });
-  const brM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() }, k: { value: 0 } }, vertexShader: VS, fragmentShader: 'varying vec2 v; uniform sampler2D t; uniform vec2 d; uniform float k; void main() { vec3 c = vec3(0.); float w = 0.; for (int i = -6; i <= 6; i++) { float g = exp(-float(i * i) / 14.); vec3 s = min(textureLod(t, v + d * float(i), 0.).rgb, vec3(12.)); if (k > .5) s = max(s - 1.15, 0.); c += s * g; w += g; } gl_FragColor = vec4(c / w, 1.); }' });
-  const outM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: main.texture }, tA: { value: half.texture }, tB: { value: glow[1].texture }, tD: { value: main.depthTexture }, px: { value: new THREE.Vector2() }, ao: { value: 1 } }, vertexShader: VS, fragmentShader: `
-    varying vec2 v; uniform sampler2D t, tA, tB, tD; uniform vec2 px; uniform float ao;
+  const brM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() }, k: { value: 0 }, uNi: NIGHT.uNi, r: { value: 1 } }, vertexShader: VS, fragmentShader: 'varying vec2 v; uniform sampler2D t; uniform vec2 d; uniform float k, uNi, r; vec3 B(vec2 q) { vec3 s = clamp(textureLod(t, q, 0.).rgb, 0., 6.); float L = max(s.r, max(s.g, s.b)); return s * max(0., L - mix(1.2, 1.3, uNi)) / max(L, 1e-3); } void main() { vec3 c = vec3(0.); float w = 0.; for (int i = -6; i <= 6; i++) { float g = exp(-float(i * i) / 14.); vec2 q = v + d * float(i); vec3 s; if (k > .5) { vec2 e = vec2(0., d.x * r); s = B(q) + B(q + e) + B(q - e); s *= .3333; } else s = textureLod(t, q, 0.).rgb; c += s * g; w += g; } gl_FragColor = vec4(c / w, 1.); }' });
+  const outM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: main.texture }, tA: { value: half.texture }, tB: { value: glow[1].texture }, tW: { value: wide[1].texture }, uNi: NIGHT.uNi, tD: { value: main.depthTexture }, px: { value: new THREE.Vector2() }, ao: { value: 1 } }, vertexShader: VS, fragmentShader: `
+    varying vec2 v; uniform sampler2D t, tA, tB, tW, tD; uniform vec2 px; uniform float ao, uNi;
     void main() {
       vec4 c4 = texture2D(t, v); vec3 c = c4.rgb; if (ao > .5) { float d0 = textureLod(tD, v, 0.).x, s = 0., w = 0.; for (int i = -2; i < 2; i++) for (int j = -2; j < 2; j++) { vec2 u = v + (vec2(i, j) + .5) * px; float k = 1. / (.00002 + abs(textureLod(tD, u, 0.).x - d0) / (1.00001 - d0) ); s += textureLod(tA, u, 0.).r * k; w += k; } float o = s / w; c *= mix(1., o, clamp(c4.a, 0., 1.)); }
-      c += texture2D(tB, v).rgb * .16; float l = dot(c, vec3(.2126, .7152, .0722)); c = max(mix(vec3(l), c, 1.06), 0.);
+      c += texture2D(tB, v).rgb * mix(.17, .46, uNi) + texture2D(tW, v).rgb * mix(.12, .55, uNi); float l = dot(c, vec3(.2126, .7152, .0722)); c = max(mix(vec3(l), c, 1.06), 0.);
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -49,12 +49,13 @@ const post = (() => {
   /* resolving the stencil together with the smoothed picture makes Direct3D wait for the card and copy it by hand, every frame; only colour and depth are needed afterwards */
   { const gl = renderer.getContext(), blit = gl.blitFramebuffer; gl.blitFramebuffer = (a, b, c, d, e, f, g, h, mask, how) => blit.call(gl, a, b, c, d, e, f, g, h, mask & ~gl.STENCIL_BUFFER_BIT, how); }
   P.light = () => { main.samples = 2; main.dispose(); P.w = 0; };
-  P.begin = () => { renderer.getDrawingBufferSize(sz); if (sz.x !== P.w || sz.y !== P.h) { P.w = sz.x; P.h = sz.y; main.setSize(P.w, P.h); half.setSize(Math.ceil(P.w / 2), Math.ceil(P.h / 2)); glow.forEach(g => g.setSize(Math.ceil(P.w / 6), Math.ceil(P.h / 6))); } renderer.setRenderTarget(main); };
+  P.begin = () => { renderer.getDrawingBufferSize(sz); if (sz.x !== P.w || sz.y !== P.h) { P.w = sz.x; P.h = sz.y; main.setSize(P.w, P.h); half.setSize(Math.ceil(P.w / 2), Math.ceil(P.h / 2)); glow.forEach(g => g.setSize(Math.ceil(P.w / 6), Math.ceil(P.h / 6))); wide.forEach(g => g.setSize(Math.ceil(P.w / 24), Math.ceil(P.h / 24))); } renderer.setRenderTarget(main); };
   P.main = main; P.glow = glow[1]; P.quad = quad; P.nv = null;                  // P.nv: another way to develop the picture, see 43_night
   P.end = c => {
     if (P.ao && !P.nv) { aoM.uniforms.pi.value.copy(c.projectionMatrixInverse); aoM.uniforms.pr.value.copy(c.projectionMatrix); aoM.uniforms.px.value.set(1 / P.w, 1 / P.h); renderer.setRenderTarget(half); renderer.render(sA, cam); }
-    const u = brM.uniforms; u.t.value = main.texture; u.k.value = 1; u.d.value.set(3 / P.w, 0); renderer.setRenderTarget(glow[0]); renderer.render(sB, cam); u.t.value = glow[0].texture; u.k.value = 0; u.d.value.set(0, 6 / P.h); renderer.setRenderTarget(glow[1]); renderer.render(sB, cam);
+    const u = brM.uniforms; u.t.value = main.texture; u.k.value = 1; u.r.value = P.w / P.h * 2 / 3; u.d.value.set(3 / P.w, 0); renderer.setRenderTarget(glow[0]); renderer.render(sB, cam); u.t.value = glow[0].texture; u.k.value = 0; u.d.value.set(0, 3.6 / P.h); renderer.setRenderTarget(glow[1]); renderer.render(sB, cam);
     if (P.nv) return P.nv(cam, c);
+    u.t.value = glow[1].texture; u.d.value.set(20 / P.w, 0); renderer.setRenderTarget(wide[0]); renderer.render(sB, cam); u.t.value = wide[0].texture; u.d.value.set(0, 20 / P.h); renderer.setRenderTarget(wide[1]); renderer.render(sB, cam);
     outM.uniforms.px.value.set(2 / P.w, 2 / P.h); outM.uniforms.ao.value = P.ao ? 1 : 0; renderer.setRenderTarget(null); renderer.render(sO, cam);
   };
   return P;
