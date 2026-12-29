@@ -28,7 +28,7 @@ Chirchiq davlat pedagogika universiteti va uning atrofidagi shahar — brauzerda
 - **“Ko‘k gumbaz” roboti** — aerodromda turadigan 63 metrli ulkan robot, o‘z dizaynimiz: qovurg‘ali firuza gumbaz dubulg‘a, yuzi o‘rnida yorug‘ ravoq, orqasida dvigatelli ikki minora, girih naqshli qalqon. Yuradi va yuguradi (`Shift`, soatiga 75 km), `Probel` bilan 200 metrcha reaktiv sakraydi va binolar ustidan o‘tadi, o‘ng tugma bilan mashina, vertolyot yoki konteynerni kaftiga oladi, `F` — qalqon, `X` — qo‘lini ko‘ksiga qo‘yib salom. Yelkasidagi maydonchalarga olti do‘st chiqa oladi
 - **Parashut** — samolyot yoki vertolyotdan `E` bilan sakrash (kamida 75 m balandlikda), `Probel` bilan ochish; ochilmasa, 100 metrda o‘zi ochiladi
 - **Qiruvchi samolyot** (`=`) — kulrang, ikki motorli, o‘z dizaynimiz, qurolsiz; forsaj bilan 2 300 km/soatdan oshadi, tovush tezligidan o‘tganda atrofida bulut hosil bo‘ladi. Butun relyef ustida ucha oladi
-- **Aerodrom** — haqiqiy uchish-qo‘nish yo‘lagi yonida o‘ylab topilgan aerodrom: terminal, boshqaruv minorasi, ichiga kirsa bo‘ladigan to‘rtta angar, yoqilg‘i ombori va perron. Unda 12 xil samolyot turadi (9 ta yo‘lovchi: ikki qavatli gigantdan 19 o‘rinligacha; 3 ta yuk), hammasini haydash mumkin. Aviakompaniya nomi va logotipi yo‘q
+- **Aerodrom** — haqiqiy uchish-qo‘nish yo‘lagi yonida o‘ylab topilgan aerodrom: terminal, boshqaruv minorasi, ichiga kirsa bo‘ladigan to‘rtta angar, yoqilg‘i ombori va perron. Unda 12 xil samolyot turadi (9 ta yo‘lovchi: ikki qavatli gigantdan 19 o‘rinligacha; 3 ta yuk), hammasini haydash mumkin. **Og‘ir yuk samolyoti** ikki tomondan ochiladi: tumshug‘i ko‘tariladi, orqasida eshiklar va rampa bor, samolyot cho‘kadi va mashina bir tomondan kirib, ikkinchisidan chiqa oladi. 80 tonnagacha yuk oladi, parvozda yuk bo‘limida yursa bo‘ladi. Aviakompaniya nomi va logotipi yo‘q
 - **Avtobuslar** — [tashtrans.uz](https://tashtrans.uz/marshruti-chirchika/) dagi 1, 2, 3, 5, 8, 10, 12, 21, 26, 503, 504, 518 va 273-yo‘nalishlar o‘yindagi haqiqiy ko‘chalar bo‘ylab yuradi; bekatlarda soyabon va kelish vaqti bor. Bekatda `E` — chiqish, `Q` — yo‘nalish tanlash, `Enter` — avtobus kelguncha kutish; ichida `Enter` — keyingi bekatga tez yetish, `←` / `→` — joy almashtirish, `C` — kamera, `E` — tushish. Yo‘nalishlar katta xaritada ham ko‘rinadi
 - **Kun vaqti** — tong, kunduz, shom, tun yoki istalgan soat; tunda ko‘cha chiroqlari, derazalar va faralar yonadi
 - **Harakat** — haqiqiy ko‘chalar bo‘ylab yuradigan mashina va mikroavtobuslar; piyodaga to‘xtaydi
@@ -66,6 +66,8 @@ Vertolyotda: `W` / `S` — balandlik, `↑` / `↓` — oldinga va orqaga, `A` /
 Qora vertolyotda: `F` — ilgakni tushirish, ilish va qo‘yish, `Z` — qutqaruv arqoni (keyin `E` — tushish), `X` — projektor, `Q` — old o‘rindiq kamerasi (g‘ildirak yaqinlashtiradi, `Shift` — tungi va issiqlik kamerasi).
 
 V-12 da: `F` — rampa, `Q` — yuk bo‘limi va kabina; mashinada orqasiga kelib `H` bossangiz, rampa ochiladi.
+
+Og‘ir yuk samolyotida: `F` — tumshuq va orqa rampa, `Q` — yuk bo‘limi va kabina (havoda 250 metrdan baland); mashinada oldidan yoki orqasidan kelib `H` bossangiz, o‘sha tomoni ochiladi.
 
 Parashutda: `A` / `D` — burilish, `W` — tezroq, `S` — sekinlash (yer yaqinida bossangiz, yumshoq qo‘nasiz), `C` — kamera.
 
