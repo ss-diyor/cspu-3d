@@ -131,7 +131,7 @@ const TERRACE = clipHalf(CAMPUS, p => tLocal(...p)[1] - TER_EDGE);
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const onTerrace = (x, z) => tLocal(x, z)[1] <= TER_EDGE && inPoly(x, z, TERRACE);
 let FORD = null;            // small waters: the bed lies a little lower and can be crossed, see 19_walk
-const groundAt = (x, z, y = 0) => { if (onTerrace(x, z)) return TER_Y; const p = PIT !== null && x > 5000 ? PIT(x, z, y) : 0; return p === 0 && FORD !== null ? -FORD(x, z) : p; };
+const groundAt = (x, z, y) => { if (AVDECK !== null) { const d = AVDECK(x, z, y); if (d !== null) return d; } if (y === undefined) y = 0; if (onTerrace(x, z)) return TER_Y; const p = PIT !== null && x > 5000 ? PIT(x, z, y) : 0; return p === 0 && FORD !== null ? -FORD(x, z) : p; };
 const STAIR_X = 104, RAMP_X = -60;                // local x of the stairs (by the E-shaped building) and of the road ramp
 
 const EF = () => new F('ground', 112.2, 0, -168.8, 0.0667);        // frame of the E-shaped building

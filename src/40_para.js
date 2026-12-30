@@ -66,7 +66,7 @@ const para = (() => {
   o.warp = (x, z) => { o.x = x; o.z = z; o.y = Math.max(o.y, 420); o.V.set(0, -10, 0); o.open = false; o.k = 0; o.t = 0; };
   /* pilotless machines, and the canopy settling on the grass */
   o.live = dt => {
-    for (const v of [plane, heli, sani, giant, ...jets.list]) if (v.ghost > 0) { const h0 = HT(v.x, v.z); v.V.y += (5 - v.V.y) * Math.min(1, dt); v.x += v.V.x * dt; v.z += v.V.z * dt; v.y = Math.max(70, v.y + v.V.y * dt - HT(v.x, v.z) + h0); v.ph *= Math.exp(-dt); v.th += (.04 - v.th) * Math.min(1, dt); v.spin += (v === giant ? 12.6 : v !== heli ? 40 : 27) * dt; v.pose(); if ((v.ghost -= dt) <= 0) { v.ghost = 0; v.reset(); drive.park(); } }
+    for (const v of [plane, heli, sani, giant, semurg, ...jets.list]) if (v.ghost > 0) { const h0 = HT(v.x, v.z); v.V.y += (5 - v.V.y) * Math.min(1, dt); v.x += v.V.x * dt; v.z += v.V.z * dt; v.y = Math.max(70, v.y + v.V.y * dt - HT(v.x, v.z) + h0); v.ph *= Math.exp(-dt); v.th += (.04 - v.th) * Math.min(1, dt); v.spin += (v === giant ? 12.6 : v === semurg ? 24 : v !== heli ? 40 : 27) * dt; v.pose(); if ((v.ghost -= dt) <= 0) { v.ghost = 0; v.reset(); drive.park(); } }
     if (fold > 0) { fold -= dt; const t = 6 - fold, k = ease(cl(t / 1.7, 0, 1)); A.visible = B.visible = false; g.quaternion.setFromEuler(E.set(0, foldH, 0)); C.visible = true; C.rotation.set(-1.45 * k, 0, 0); C.position.set(0, 2.6 - 2.3 * k, 0); C.scale.set(1 - .15 * k, 1 - .25 * k, 1 - .93 * k); if (fold <= 0) { g.visible = false; fold = 0; } }
   };
   return o;

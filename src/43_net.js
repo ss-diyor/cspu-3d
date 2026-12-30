@@ -80,6 +80,8 @@ const net = (() => {
       if (walk.on && !drive.on && !missions.on && ms() - (p.mineAt || -1e9) > 9000 && M.block(c.x, c.z, c.y, 3) && Math.hypot(w.x - c.x, w.z - c.z) < w.o.len / 2 + 4 && Math.abs(c.y + HT(c.x, c.z) - w.y) < 4) { p.mineAt = ms(); garage.say(`Bu transport ${p.n}niki. Oʻzingiznikini ${coarse ? 'transport tugmasi' : 'V'} bilan chaqirasiz`); }
     }
   }
+  /* a friend sits in his copy of this machine, on the same spot as mine: then the door leads to him */
+  M.sits = o => { const k = VEH.indexOf(o); for (const p of M.peers.values()) if (p.now && p.now.kind === k && Math.hypot(p.x - o.x, p.z - o.z) < 24) return true; return false; };
   /* does something of a friend stand here? foot: with the room its blades need */
   M.block = (x, z, y, m = .4, foot) => {
     if (!M.on) return false; for (const p of M.peers.values()) if (p.parks) for (const w of p.parks.values()) { const o = w.o, L = foot && o.foot ? o.foot[0] : o.len, W = foot && o.foot ? o.foot[1] : o.core ? o.core[1] : o.w, l0 = foot || !o.core ? L : o.core[0], dx = x - w.x, dz = z - w.z; if (Math.abs(dx) + Math.abs(dz) > L + W + 4 || o.hold && !foot || y !== null && Math.abs(y + HT(x, z) - w.y) > 4 || p.ride && p.ride === p.tw.get(w.k)) continue; const s = Math.sin(w.b), c = Math.cos(w.b); if (Math.abs(dx * s + dz * c) < l0 / 2 + m && Math.abs(dx * c - dz * s) < W / 2 + m) return true; }
@@ -98,7 +100,7 @@ const net = (() => {
   }
 
   /* --- copies of the vehicles, so that my own ones stay free --- */
-  const VEH = [...drive.all.filter(o => o !== tank && o !== robot && o !== giant && o !== titan && o !== sani), para, tank, robot, giant, titan, sani].filter((o, i, a) => a.indexOf(o) === i);
+  const VEH = [...drive.all.filter(o => o !== tank && o !== robot && o !== giant && o !== titan && o !== sani && o !== semurg), para, tank, robot, giant, titan, sani, semurg].filter((o, i, a) => a.indexOf(o) === i);
   function twin(p, k) {
     let t = p.tw.get(k); if (t) return t; const o = VEH[k]; if (!o) return null; if (o.p && !o.made) jets.make(o); else if (o.make && !o.made) o.make(); const g = o.g.clone(true), at = new Map(), tmp = [], walkBoth = (a, b) => { at.set(a, b); a.children.forEach((c, i) => walkBoth(c, b.children[i])); }; walkBoth(o.g, g); g.traverse(q => { if (q.name.startsWith('tmp_')) tmp.push(q); }); for (const q of tmp) q.removeFromParent(); const C = q => at.get(q), n = o.net || {}, hide = q => { const c = C(q); if (c) c.visible = false; }, show = q => { const c = C(q); if (c) c.visible = true; };
     t = { o, g, spin: 0, wh: (o.wh || []).map(([w, q, f]) => [C(w), C(q), f]), fork: C(o.fork), prop: [], disc: [] }; if (o.tur) { t.tur = C(o.tur); t.arm = C(o.arm); t.flash = C(o.flash || gun.flash); t.flash.visible = false; } g.visible = true; g.rotation.order = 'YXZ'; hide(o.pit); hide(n.pit); hide(o.dash); hide(o.rider); (o.hull || n.hull || []).forEach(show); if (o.b && C(o.b)) { C(o.b).position.y = 0; C(o.b).rotation.set(0, 0, 0); }

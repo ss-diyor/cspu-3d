@@ -73,6 +73,7 @@ const plane = (() => {
     for (let i = 0; i < PT.length; i++) { P.set(...PT[i]).applyMatrix4(M); const X = o.x + P.x, Z = o.z + P.z, Y = o.y + P.y + hh - HT(X, Z); if (o.skim && Y < floor(X, Z) + .4) continue; if (Y < floor(X, Z) - .1 - (o.flying ? 0 : .5)) return 1; if (Y < (o.soft ? 110 : 48) && hitTop(X, Y - .22, Z, .44) !== null) return 1; if (!o.soft) for (const s of nB) if (Y < s.top && nearBox(s, X, Z, 0) && inPoly(X, Z, s.P)) return 1; if (Y < 24 && inTree(X, Y, Z)) return 1;
       if (Y < 26) { const c = Y < 7.6 && traffic.at(X, Z); if (c && Y < (traffic.TYPES[c.ty].high || [3.1, 3.8, 5.8][c.ty])) return 2; for (const q of drive.all) if (Y < (q.high || 3.4) && q !== o && !drive.away(q)) { const dx = X - q.x, dz = Z - q.z; if (Math.abs(dx * Math.sin(q.h) + dz * Math.cos(q.h)) < q.len / 2 + .1 && Math.abs(dx * Math.cos(q.h) - dz * Math.sin(q.h)) < q.w / 2 + .1) return 1; } } } return 0;
   }
+  const inWater = (x, z) => wetG(x, z) && !(AVDECK !== null && AVDECK(x, z) !== null);
   const floor = (x, z) => drive.floor(x, z);
   /* --- flight model --- */
   const G = 19.6, K = .00654, F = new THREE.Vector3(), R = new THREE.Vector3(), U = new THREE.Vector3(), L = new THREE.Vector3(), Vh = new THREE.Vector3(), A = new THREE.Vector3();
@@ -101,6 +102,7 @@ const plane = (() => {
       const amax = (13.5 - 2 * o.fl) * D2R; let w; if (Math.abs(pitch) > .05) { w = pitch * (pitch > 0 ? .46 : .5); o.gref = g0; o.held = 1; } else { if (o.held) { o.held = 0; o.gref = Math.abs(g0) < .06 ? 0 : g0; } if (s < 60 && o.gref > -.06) o.gref = Math.max(-.06, o.gref - (60 - s) * .014 * dt); w = cl(1.6 * (o.gref - g0), -.4, .4); } if (al > amax) { w = Math.min(w, 0) - (al - amax) * 5; if (!pitch) o.gref = Math.min(o.gref, g0); } if (al < -8 * D2R) w = Math.max(w, 0) + (-8 * D2R - al) * 5;
       o.th = cl(o.th + w * auth * dt, -.8, .75); if (auth < 1) o.th += (cl(g0, -.8, .6) - o.th) * (1 - auth) * 1.3 * dt; o.h -= (G * Math.tan(o.ph) / Math.max(s, 35) * Math.min(1, q * CL / G) + be * 3.2 * Math.min(1.4, s / 50)) * dt; o.stall = al > amax - 1.2 * D2R || s < 44;
       const h0 = HT(o.x, o.z); o.x += o.V.x * dt; o.z += o.V.z * dt; const rise = HT(o.x, o.z) - h0; o.y += o.V.y * dt - rise; const g1 = floor(o.x, o.z);
+      if (g1 > 30 && o.y < g1 - 3 && AVDECK !== null && AVDECK(o.x, o.z) === g1) return crash('kemaga urildi');
       if (o.y <= g1) { const sink = rise / Math.max(dt, 1e-4) - o.V.y; if (inWater(o.x, o.z)) return crash('suvga tushdi'); if (sink > 14 || Math.abs(o.ph) > .36 || o.th < -.2) return crash('qattiq urildi'); o.y = g1; audio.touch(Math.min(1, .25 + sink * .08)); puff(8, 4, '#b9b3a8', o.x - F.x, o.y + .3, o.z - F.z); o.sink = sink; o.landed = 1; if (sink > 5.5) { o.V.y = sink * .2; o.y += .02; } else { o.V.y = 0; o.flying = false; } }
     } else {
       // on the wheels
