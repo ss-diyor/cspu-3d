@@ -35,10 +35,19 @@ const post = (() => {
       gl_FragColor = vec4(vec3(clamp(1. - o * .15, 0., 1.)), 1.); gl_FragColor.r = mix(gl_FragColor.r, 1., smoothstep(200., 700., f));
     }` });
   const brM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() }, k: { value: 0 }, uNi: NIGHT.uNi, r: { value: 1 } }, vertexShader: VS, fragmentShader: 'varying vec2 v; uniform sampler2D t; uniform vec2 d; uniform float k, uNi, r; vec3 B(vec2 q) { vec3 s = clamp(textureLod(t, q, 0.).rgb, 0., 6.); float L = max(s.r, max(s.g, s.b)); return s * max(0., L - mix(1.2, 1.3, uNi)) / max(L, 1e-3); } void main() { vec3 c = vec3(0.); float w = 0.; for (int i = -6; i <= 6; i++) { float g = exp(-float(i * i) / 14.); vec2 q = v + d * float(i); vec3 s; if (k > .5) { vec2 e = vec2(0., d.x * r); s = B(q) + B(q + e) + B(q - e); s *= .3333; } else s = textureLod(t, q, 0.).rgb; c += s * g; w += g; } gl_FragColor = vec4(c / w, 1.); }' });
-  const outM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: main.texture }, tA: { value: half.texture }, tB: { value: glow[1].texture }, tW: { value: wide[1].texture }, uNi: NIGHT.uNi, tD: { value: main.depthTexture }, px: { value: new THREE.Vector2() }, ao: { value: 1 } }, vertexShader: VS, fragmentShader: `
-    varying vec2 v; uniform sampler2D t, tA, tB, tW, tD; uniform vec2 px; uniform float ao, uNi;
+  const outM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: main.texture }, tA: { value: half.texture }, tB: { value: glow[1].texture }, tW: { value: wide[1].texture }, uNi: NIGHT.uNi, tD: { value: main.depthTexture }, px: { value: new THREE.Vector2() }, ao: { value: 1 }, uW: { value: new THREE.Vector4() }, wC: { value: new THREE.Vector2() }, wP: { value: new THREE.Matrix4() }, wR: { value: new THREE.Matrix3() }, tN: { value: NOISE } }, vertexShader: VS, fragmentShader: `
+    varying vec2 v; uniform sampler2D t, tA, tB, tW, tD, tN; uniform vec2 px, wC; uniform float ao, uNi; uniform vec4 uW; uniform mat4 wP; uniform mat3 wR;
+    /* below the surface: uW = on, depth of the eye, daylight, time. Light fades with the way through the water, red first; the surface is reckoned, not drawn */
+    vec3 water(vec3 c, float z0) {
+      vec4 q = wP * vec4(vec3(v, z0) * 2. - 1., 1.); vec3 r = q.xyz / q.w, dir = normalize(wR * r); float D = z0 > .999999 ? 1e5 : length(r), up = dir.y > .001 ? uW.y / dir.y : 1e5, T0 = uW.w; vec3 deep = vec3(.004, .055, .082), shal = vec3(.035, .30, .34);
+      if (up < D + 1.4) { D = up; vec2 s = wC + dir.xz * up; float a = texture2D(tN, s * .052 + T0 * .021).g - texture2D(tN, s.yx * .071 - T0 * .026).g, b = texture2D(tN, s * .019 - T0 * .009).b - .5, k = smoothstep(.58, .72, dir.y + a * .22 + b * .12), l = pow(max(0., 1. - abs(a) * 6.5), 4.); c = mix(shal * (.55 + 1.3 * l), vec3(.50, .84, .95) * (1.15 + 1.7 * l), k) * uW.z; }
+      else { vec3 w = dir * D; float dp = max(0., uW.y - w.y); vec2 s = wC + w.xz; float a = abs(texture2D(tN, s * .047 + T0 * .016).g - texture2D(tN, s.yx * .055 - T0 * .014).g); c *= (1. + 2.2 * uW.z * pow(max(0., 1. - a * 7.), 3.) * exp(-dp * .04)) * exp(-vec3(.017, .0045, .0035) * dp); }
+      vec3 T = exp(-vec3(.040, .0165, .0135) * D), wc = mix(deep, shal, clamp(exp(-uW.y * .015) * (.55 + .6 * dir.y), 0., 1.)) * uW.z; vec2 a2 = dir.xz / (dir.y + 1.7); float g = texture2D(tN, a2 * .55 + wC * .0021 + T0 * .004).g * texture2D(tN, a2 * .33 - wC * .0013 - T0 * .003).g; wc += vec3(.10, .25, .25) * smoothstep(.22, .46, g) * smoothstep(-.15, .8, dir.y) * exp(-uW.y * .02) * uW.z; wc += vec3(.0006, .003, .0045);
+      return c * T + wc * (1. - T);
+    }
     void main() {
       vec4 c4 = texture2D(t, v); vec3 c = c4.rgb; if (ao > .5) { float d0 = textureLod(tD, v, 0.).x, s = 0., w = 0.; for (int i = -2; i < 2; i++) for (int j = -2; j < 2; j++) { vec2 u = v + (vec2(i, j) + .5) * px; float k = 1. / (.00002 + abs(textureLod(tD, u, 0.).x - d0) / (1.00001 - d0) ); s += textureLod(tA, u, 0.).r * k; w += k; } float o = s / w; c *= mix(1., o, clamp(c4.a, 0., 1.)); }
+      if (uW.x > 0.) c = water(c, textureLod(tD, v, 0.).x);
       c += texture2D(tB, v).rgb * mix(.17, .46, uNi) + texture2D(tW, v).rgb * mix(.12, .55, uNi); float l = dot(c, vec3(.2126, .7152, .0722)); c = max(mix(vec3(l), c, 1.06), 0.);
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
@@ -50,13 +59,13 @@ const post = (() => {
   { const gl = renderer.getContext(), blit = gl.blitFramebuffer; gl.blitFramebuffer = (a, b, c, d, e, f, g, h, mask, how) => blit.call(gl, a, b, c, d, e, f, g, h, mask & ~gl.STENCIL_BUFFER_BIT, how); }
   P.light = () => { main.samples = 2; main.dispose(); P.w = 0; };
   P.begin = () => { renderer.getDrawingBufferSize(sz); if (sz.x !== P.w || sz.y !== P.h) { P.w = sz.x; P.h = sz.y; main.setSize(P.w, P.h); half.setSize(Math.ceil(P.w / 2), Math.ceil(P.h / 2)); glow.forEach(g => g.setSize(Math.ceil(P.w / 6), Math.ceil(P.h / 6))); wide.forEach(g => g.setSize(Math.ceil(P.w / 24), Math.ceil(P.h / 24))); } renderer.setRenderTarget(main); };
-  P.main = main; P.glow = glow[1]; P.quad = quad; P.nv = null;                  // P.nv: another way to develop the picture, see 43_night
+  P.main = main; P.glow = glow[1]; P.quad = quad; P.nv = null; P.wet = null;                  // P.nv: another way to develop the picture, see 43_night
   P.end = c => {
     if (P.ao && !P.nv) { aoM.uniforms.pi.value.copy(c.projectionMatrixInverse); aoM.uniforms.pr.value.copy(c.projectionMatrix); aoM.uniforms.px.value.set(1 / P.w, 1 / P.h); renderer.setRenderTarget(half); renderer.render(sA, cam); }
     const u = brM.uniforms; u.t.value = main.texture; u.k.value = 1; u.r.value = P.w / P.h * 2 / 3; u.d.value.set(3 / P.w, 0); renderer.setRenderTarget(glow[0]); renderer.render(sB, cam); u.t.value = glow[0].texture; u.k.value = 0; u.d.value.set(0, 3.6 / P.h); renderer.setRenderTarget(glow[1]); renderer.render(sB, cam);
     if (P.nv) return P.nv(cam, c);
     u.t.value = glow[1].texture; u.d.value.set(20 / P.w, 0); renderer.setRenderTarget(wide[0]); renderer.render(sB, cam); u.t.value = wide[0].texture; u.d.value.set(0, 20 / P.h); renderer.setRenderTarget(wide[1]); renderer.render(sB, cam);
-    outM.uniforms.px.value.set(2 / P.w, 2 / P.h); outM.uniforms.ao.value = P.ao ? 1 : 0; renderer.setRenderTarget(null); renderer.render(sO, cam);
+    outM.uniforms.px.value.set(2 / P.w, 2 / P.h); outM.uniforms.ao.value = P.ao ? 1 : 0; { const w = P.wet, u = outM.uniforms; if (w) { u.uW.value.set(w.k, w.d, SKYU.uD.value, clock.value); u.wC.value.set(w.x, w.z); u.wP.value.copy(c.projectionMatrixInverse); u.wR.value.setFromMatrix4(c.matrixWorld); } else u.uW.value.x = 0; } renderer.setRenderTarget(null); renderer.render(sO, cam);
   };
   return P;
 })();

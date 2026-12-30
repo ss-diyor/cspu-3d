@@ -46,11 +46,13 @@ function walkReset() { metro.quit(); missions.quit(); drive.home(); walk.p.set(S
 /* water is crossed only where a road or a path runs over it */
 const inWater = (x, z) => WATER_AT(x, z).some(w => nearBox(w, x, z, 0) && inPoly(x, z, w.P)) && !ROADS_AT(x, z).some(r => nearBox(r, x, z, r.w) && segDist(x, z, r.P) < r.w / 2 + 1);
 /* ditches, brooks and canals up to 20 m wide are shallow: people and vehicles go through them. Rivers and lakes are deep: there you swim, and vehicles need a bridge */
+/* the reservoir is kept in squares of 600 m: where two of them meet there is no shore */
+const seam = (a, b) => [0, 1].some(i => a[i] === b[i] && Math.abs(a[i] / 1200 - Math.round(a[i] / 1200)) < .002), bankD = (w, x, z) => { if (w.nar || w.a > -28000) return segDist(x, z, w.C); if (!w.S) { w.S = []; for (let i = 1; i < w.C.length; i++) if (!seam(w.C[i - 1], w.C[i])) w.S.push([w.C[i - 1], w.C[i]]); } let m = 1e9; for (const s of w.S) m = Math.min(m, segDist(x, z, s)); return m; };
 const WADE = 40, narrow = w => w.nar ?? (() => { const P = w.P, n = P.length; let A = 0, L = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); } { A = Math.abs(A) / 2; const D = L * L / 16 - A; w.wide = D > 0 ? L / 4 - Math.sqrt(D) : Math.sqrt(A); } w.C = [...P, P[0]]; return w.nar = w.wide <= WADE; })();
 const inDeep = (x, z) => { let wet = false; for (const w of WATER_AT(x, z)) if (!narrow(w) && nearBox(w, x, z, 0) && inPoly(x, z, w.P)) { wet = true; break; } return wet && inWater(x, z); };
 const SWIM = 2.3; let swimmer = false;        // only somebody on foot sinks in deep water
 { let lx = NaN, lz = NaN, ls = false, lv = 0; FORD = (x, z) => {
-  if (x === lx && z === lz && ls === swimmer) return lv; lx = x; lz = z; ls = swimmer; lv = 0; for (const w of WATER_AT(x, z)) if (nearBox(w, x, z, 0) && (narrow(w) || swimmer) && inPoly(x, z, w.P)) lv = Math.max(lv, Math.min(w.nar ? .55 + Math.min(.4, w.wide * .02) : SWIM, segDist(x, z, w.C) * (w.nar ? .42 : .7)));
+  if (x === lx && z === lz && ls === swimmer) return lv; lx = x; lz = z; ls = swimmer; lv = 0; for (const w of WATER_AT(x, z)) if (nearBox(w, x, z, 0) && (narrow(w) || swimmer) && inPoly(x, z, w.P)) lv = Math.max(lv, Math.min(w.nar ? .55 + Math.min(.4, w.wide * .02) : SWIM, bankD(w, x, z) * (w.nar ? .42 : .7)));
   if (lv > 0 && !((deckAt(x, z) ?? 0) > 1.6)) for (const r of ROADS_AT(x, z)) if (nearBox(r, x, z, r.w)) { const d = segDist(x, z, r.P) - r.w / 2 - 1; if (d < 2.4) lv = Math.min(lv, Math.max(0, d * .42)); } return lv;
 }; }
 function tryMove(dx, dz) {
@@ -96,9 +98,9 @@ function walkTick(dt) {
   swimmer = false;
   const moving = len > 0.05 && walk.ground;
   walk.bob = moving ? walk.bob + dt * speed * 1.3 : walk.bob * 0.9;
-  camera.position.set(p.x, p.y + EYE + (walk.swim ? Math.sin(performance.now() / 700) * .09 : Math.sin(walk.bob) * 0.07), p.z); if (walk.swim !== walk.swam) { walk.swam = walk.swim; if (walk.swim) audio.splash(); }
+  camera.position.set(p.x, p.y + (walk.dive ? bag.dive.eye : EYE) + (walk.swim ? Math.sin(performance.now() / 700) * .09 : Math.sin(walk.bob) * 0.07), p.z); if (walk.swim !== walk.swam) { walk.swam = walk.swim; if (walk.swim) audio.splash(); }
   camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
-  if ((walk.t += dt) > 0.25) { walk.t = 0; document.getElementById('wkWhere').textContent = walk.edge > 0 ? 'Xarita chegarasi' : walk.jet && walk.p.y > 8 && !insideMain() ? 'Osmonda · ' + placeAt(p.x, p.z) : whereAmI(); mood(insideMain() || (insideSchool(walk.p.x, walk.p.y, walk.p.z) || uni.inside(walk.p.x, walk.p.y, walk.p.z)) && !(drive.on && drive.v.air) ? 'in' : 'walk'); }
+  if ((walk.t += dt) > 0.25) { walk.t = 0; document.getElementById('wkWhere').textContent = walk.edge > 0 ? 'Xarita chegarasi' : walk.dive ? 'Suv ostida · ' + placeAt(p.x, p.z) : walk.jet && walk.p.y > 8 && !insideMain() ? 'Osmonda · ' + placeAt(p.x, p.z) : whereAmI(); mood(insideMain() || (insideSchool(walk.p.x, walk.p.y, walk.p.z) || uni.inside(walk.p.x, walk.p.y, walk.p.z)) && !(drive.on && drive.v.air) ? 'in' : 'walk'); }
   drawMap(); navTick();
 }
 /* you can walk everywhere the map file covers, a little beyond its edge */
@@ -142,7 +144,7 @@ function drawMap() {
   x.fillStyle = '#b98f7a'; if (px > 5000) { for (const b of tash.around(px, pz, 280)) { path(b.P); x.fill(); } if (uni.at(px, pz)) { x.fillStyle = '#a8443f'; for (const b of uni.outline()) if (Math.abs(b.x - px) < 900) { path(b.P); x.fill(); } x.fillStyle = '#b98f7a'; } } for (const b of CITY_B) { if (Math.abs(b.cx - px) + Math.abs(b.cz - pz) > 560) continue; path(b.P); x.fill(); }
   x.fillStyle = '#a8443f'; x.fillRect(XL, ZB, XR - XL, ZF - ZB); x.fillRect(-BW, BZ, BW * 2, ZB - BZ); x.fillRect(-129, -136, 34, 113); x.beginPath(); x.arc(0, DZ, DR, 0, 7); x.fill(); { const q = route.active() && route.P ? route.pts(route.i, 2) : null; if (q) { x.strokeStyle = '#7a2bd0'; x.lineWidth = 7; path(q.slice(0, 260)); x.stroke(); } } if (px < -25000) for (const [a, b, c, d] of [[-25, 25, -100, 0], [-77, -48, -76, 29], [48, 77, -76, 29], [-48, -25, -52, -23], [25, 48, -52, -23]]) { path([[a, c], [b, c], [b, d], [a, d]].map(p => SC.w(...p))); x.fill(); } for (const b of NAMED.slice(-2)) { path(b.P); x.fill(); }
   if (nav.on) { let a = (nav.x - px) * s, b = (nav.z - pz) * s; const c = Math.cos(walk.yaw), q = Math.sin(walk.yaw), e = a * c - b * q, f = a * q + b * c, l = Math.hypot(e, f), k = Math.min(1, 146 / (l || 1)); x.setTransform(1, 0, 0, 1, 170 + e * k, 170 + f * k); x.fillStyle = '#7a2bd0'; x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 11, 0, 7); x.fill(); x.stroke(); }
-  if (TRK.rail) TRK.rail.mini(x, path); if (ROPE.r) ROPE.r.mini(x, path); if (SHIP.r) SHIP.r.mini(x, path); net.mini(x, px, pz, s);
+  if (TRK.rail) TRK.rail.mini(x, path); if (ROPE.r) ROPE.r.mini(x, path); if (SHIP.r) SHIP.r.mini(x, path); net.mini(x, px, pz, s); if (walk.on) bag.smoke.mini(x, px, pz, s);
   x.setTransform(1, 0, 0, 1, 170, 170); x.fillStyle = '#1257c4'; x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.moveTo(0, -17); x.lineTo(12, 13); x.lineTo(0, 6); x.lineTo(-12, 13); x.closePath(); x.stroke(); x.fill();
   const dx = -Math.sin(walk.yaw), dz = -Math.cos(walk.yaw), n = dx * Math.cos((0 - AZ_X) * D2R) + dz * Math.cos((0 - AZ_Z) * D2R), e = dx * Math.cos((90 - AZ_X) * D2R) + dz * Math.cos((90 - AZ_Z) * D2R);
   compass.textContent = ['Shimol', 'Shim-sharq', 'Sharq', 'Jan-sharq', 'Janub', 'Jan-gʻarb', 'Gʻarb', 'Shim-gʻarb'][Math.round((Math.atan2(e, n) / Math.PI * 4 + 8)) % 8];
