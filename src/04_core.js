@@ -47,7 +47,7 @@ function aimShadow(x, z, r) {
 const clock = { value: 0 };
 /* night values shared by every material: how dark it is, player inside, share of lit windows, main building lights, picture of the lamp pools and its place */
 const ORG = new THREE.Vector3();                          // shading and moving parts far from the campus are measured from here, or 32-bit numbers would shake
-const NIGHT = { uO: { value: ORG }, uGP: { value: new THREE.Vector3() }, uNi: { value: 0 }, uIn: { value: 0 }, uLit: { value: 0 }, uMain: { value: 1 }, uLM: { value: null }, uLC: { value: new THREE.Vector4(0, 0, 1, 0) }, uSP: { value: new THREE.Vector3() }, uSD: { value: new THREE.Vector4(0, -1, 0, .99) }, uSI: { value: 0 }, uTP: { value: new THREE.Vector3() }, uTD: { value: new THREE.Vector3(0, 0, 1) }, uTI: { value: 0 }, uFP: { value: new THREE.Vector3() }, uFC: { value: new THREE.Vector3() } };
+const NIGHT = { uO: { value: ORG }, uGP: { value: new THREE.Vector3() }, uNi: { value: 0 }, uIn: { value: 0 }, uLit: { value: 0 }, uMain: { value: 1 }, uLM: { value: null }, uLC: { value: new THREE.Vector4(0, 0, 1, 0) }, uSP: { value: new THREE.Vector3() }, uSD: { value: new THREE.Vector4(0, -1, 0, .99) }, uSI: { value: 0 }, uTP: { value: new THREE.Vector3() }, uTD: { value: new THREE.Vector3(0, 0, 1) }, uTI: { value: 0 }, uFP: { value: new THREE.Vector3() }, uFC: { value: new THREE.Vector3() }, uBK: { value: new THREE.Vector4() }, uBL: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } };
 const LAMPS = [], NIGHTM = [], LAMPM = new THREE.MeshStandardMaterial({ color: '#f3efe6', emissive: '#ffc98a', emissiveIntensity: 0, roughness: 0.4 });
 /* tiling noise: R fine grain, G soft clouds, B broad clouds, A cells */
 const NOISE = (() => {
@@ -67,7 +67,7 @@ const CLS = {};
 const setCls = (k, ...l) => l.forEach(c => CLS[c.toUpperCase()] = K[k]);
 const clsOf = c => CLS[c.toUpperCase()] || 0;
 const SURF_VARY = `varying vec3 vWP; varying vec3 vWN; varying float vCls;\n`;
-const NIGHT_FUN = `uniform sampler2D uLM; uniform vec4 uLC; uniform float uNi, uIn, uLit, uMain; uniform vec3 uO, uGP, uSP; uniform vec4 uSD; uniform float uSI; uniform vec3 uTP, uTD; uniform float uTI; uniform vec3 uFP, uFC; float sE = 0.; vec3 sEc = vec3(1., .72, .42);
+const NIGHT_FUN = `uniform sampler2D uLM; uniform vec4 uLC; uniform float uNi, uIn, uLit, uMain; uniform vec3 uO, uGP, uSP; uniform vec4 uSD; uniform float uSI; uniform vec3 uTP, uTD; uniform float uTI; uniform vec3 uFP, uFC; uniform vec4 uBK, uBL[6]; float sE = 0.; vec3 sEc = vec3(1., .72, .42);
 const float SCY = ${CITY.SCY.toFixed(1)}; float vLand = 0., vInd = 0.;
 bool inMain(vec3 p) { return (p.x > -128.5 && p.x < 134.5 && p.z > -18.5 && p.z < 18.5) || (abs(p.x) < 21.5 && p.z > -77.5 && p.z <= -18.5) || (p.z > 18. && length(p.xz - vec2(0., 7.)) < 20.9); }
 bool inSch(vec3 p) { vec2 d = p.xz - vec2(-30205.85, -26364.6); if (abs(d.x) + abs(d.y) > 220.) return false; d = vec2(d.x * .76096 - d.y * .64879, d.x * .64879 + d.y * .76096); return (abs(d.x) < 24.4 && d.y > -99.4 && d.y < -.6) || (abs(d.x) < 49. && d.y > -51.4 && d.y < -23.6) || (abs(d.x) > 48.6 && abs(d.x) < 76.4 && d.y > -75.4 && d.y < 28.4); }
@@ -79,9 +79,12 @@ vec3 nightGlow(vec3 alb, vec3 p, float up) {
   if (uTI > 0.) { vec3 n = normalize(cross(dFdx(p), dFdy(p))), l = uTP - uO - p; float d = length(l); l /= d; float c = dot(-l, uTD), s = smoothstep(.90, .985, c) * .75 + smoothstep(.70, .93, c) * .25; if (vLand > .5) n = vec3(0., 1., 0.); sl += alb * vec3(1., .95, .84) * (2.6 * uTI * s * (.25 + .75 * max(dot(n, l), 0.)) / (1. + d * d / 900.)); }
   /* a firework over the land */
   if (uFC.x + uFC.y + uFC.z > .004) { vec3 n = vLand > .5 ? vec3(0., 1., 0.) : normalize(cross(dFdx(p), dFdy(p))), l = uFP - uO - p; float d = length(l); sl += alb * uFC * (.12 + .88 * max(dot(n, l) / d, 0.)) / (1. + d * d / 60000.); }
-  p += uO; vec3 o = sEc * sE * 1.25 + sl; vec2 u = (p.xz - uLC.xy) / (2. * uLC.z);
-  if (max(abs(u.x), abs(u.y)) < .5) o += alb * texture2D(uLM, vec2(u.x + .5, .5 - u.y)).rgb * (up > .6 ? 2.6 : 1.7) * (1. - smoothstep(9., 24., up > .6 && vLand > .5 ? 0. : p.y - uGP.x - dot(uGP.yz, p.xz - uLC.xy)));
-  if (uIn < .5 && (vInd > 31.5 || (p.y > 2.2 && p.y < 28.2 && inMain(p)) || (p.y - SCY > 2.2 && p.y - SCY < 19.1 && inSch(p)))) o += alb * vec3(1., .82, .58) * .8 * uMain; return o * uNi;
+  p += uO; float bk = 1.;
+  /* power cut (a mission): every part of the campus waits for its own box */
+  if (uBK.z > 0.) { float m = 1e9, w = 0.; for (int i = 0; i < 6; i++) { float d = length(p.xz - uBL[i].xy) - uBL[i].z; if (d < m) { m = d; w = uBL[i].w; } } bk = max(w, smoothstep(uBK.z, uBK.z + 40., length(p.xz - uBK.xy))); }
+  vec3 o = sEc * sE * 1.25 * bk + sl; vec2 u = (p.xz - uLC.xy) / (2. * uLC.z);
+  if (max(abs(u.x), abs(u.y)) < .5) o += bk * alb * texture2D(uLM, vec2(u.x + .5, .5 - u.y)).rgb * (up > .6 ? 2.6 : 1.7) * (1. - smoothstep(9., 24., up > .6 && vLand > .5 ? 0. : p.y - uGP.x - dot(uGP.yz, p.xz - uLC.xy)));
+  if (uIn < .5 && (vInd > 31.5 || (p.y > 2.2 && p.y < 28.2 && inMain(p)) || (p.y - SCY > 2.2 && p.y - SCY < 19.1 && inSch(p)))) o += bk * alb * vec3(1., .82, .58) * .8 * uMain; return o * uNi;
 }
 `;
 const SURF_FUN = `uniform sampler2D uN; uniform float uT; float sH = 0., sR = .7, sM = 0.;
