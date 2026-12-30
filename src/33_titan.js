@@ -4,7 +4,7 @@
 const titan = (() => {
   const PI = Math.PI, { S, paint, two, cl } = plane.kit, V3 = THREE.Vector3, KS = 1.92, mix = (a, b, t) => a + (b - a) * t, nh = a => Math.atan2(Math.sin(a), Math.cos(a)), hyp = Math.hypot, ease = t => t * t * (3 - 2 * t), UP = new V3(0, 1, 0);
   const TH = 13.5, SH = 13.5, ANK = 3.3, HIPX = 4.3, HIP = 27.3, ARM = 10.2, FARM = 10.2, SX = 4.9 * KS;
-  const o = { name: 'Koʻk gumbaz', call: 'Koʻk gumbaz robotiga chiqish', titan: true, far: true, ty: 0, horn: 5, len: 24, w: 32, high: 116, grab: 5, cam: [168, 74], ch: 74, x: 0, y: 0, z: 0, h: 0, v: 0, st: 0, om: 0, lean: 0, dip: 0, wh: [], lamp: { emissiveIntensity: 0 }, tail: { emissiveIntensity: 0 }, lp: null, KS };
+  const o = { name: 'Koʻk gumbaz', call: 'Koʻk gumbaz robotiga chiqish', titan: true, far: true, ty: 0, horn: 5, len: 24, w: 32, high: 116, boardR: 5, cam: [168, 74], ch: 74, x: 0, y: 0, z: 0, h: 0, v: 0, st: 0, om: 0, lean: 0, dip: 0, wh: [], lamp: { emissiveIntensity: 0 }, tail: { emissiveIntensity: 0 }, lp: null, KS };
   const g = o.g = new THREE.Group(); g.visible = false; LAYERS.ground.g.add(g); o.stand = o.home = [...aero.w(...aero.TITAN), aero.NOSE];
 
   /* ============================== the model ============================== */
