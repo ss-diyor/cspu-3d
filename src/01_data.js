@@ -1,6 +1,6 @@
 /* ============================== files of the map ==============================
    data/*.bin are packed with deflate and come as files of their own; an offline copy carries them inside the page (ASSETS).
-   Sources: OpenStreetMap contributors and Overture Maps (ODbL), elevation: Mapzen Terrain Tiles; see README */
+   Sources: OpenStreetMap contributors and Overture Maps (ODbL), elevation: Mapzen Terrain Tiles, river bed: contains modified Copernicus Sentinel data 2025-2026; see README */
 const FILES = window.ASSETS_LIST, SAY = document.getElementById('ldText'), got = {};
 const progress = (names, text) => { let a = 0, b = 0; for (const n of names) { a += got[n] || 0; b += FILES[n][1]; } SAY.textContent = `${text} ${Math.min(99, Math.round(a / b * 100))}%`; };
 async function asset(name, tick) {

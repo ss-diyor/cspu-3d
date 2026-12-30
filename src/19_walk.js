@@ -47,8 +47,8 @@ function walkReset() { metro.quit(); missions.quit(); drive.home(); walk.p.set(S
 const inWater = (x, z) => WATER_AT(x, z).some(w => nearBox(w, x, z, 0) && inPoly(x, z, w.P)) && !ROADS_AT(x, z).some(r => nearBox(r, x, z, r.w) && segDist(x, z, r.P) < r.w / 2 + 1);
 /* ditches, brooks and canals up to 20 m wide are shallow: people and vehicles go through them. Rivers and lakes are deep: there you swim, and vehicles need a bridge */
 /* the reservoir is kept in squares of 600 m: where two of them meet there is no shore */
-const seam = (a, b) => [0, 1].some(i => a[i] === b[i] && Math.abs(a[i] / 1200 - Math.round(a[i] / 1200)) < .002), bankD = (w, x, z) => { if (w.nar || w.a > -28000) return segDist(x, z, w.C); if (!w.S) { w.S = []; for (let i = 1; i < w.C.length; i++) if (!seam(w.C[i - 1], w.C[i])) w.S.push([w.C[i - 1], w.C[i]]); } let m = 1e9; for (const s of w.S) m = Math.min(m, segDist(x, z, s)); return m; };
-const WADE = 40, narrow = w => w.nar ?? (() => { const P = w.P, n = P.length; let A = 0, L = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); } { A = Math.abs(A) / 2; const D = L * L / 16 - A; w.wide = D > 0 ? L / 4 - Math.sqrt(D) : Math.sqrt(A); } w.C = [...P, P[0]]; return w.nar = w.wide <= WADE; })();
+const seam = (a, b) => [0, 1].some(i => a[i] === b[i] && Math.abs(a[i] / 1200 - Math.round(a[i] / 1200)) < .002), bankD = (w, x, z) => { if (w.riv) { let m = 1e9; for (const s of RIV.shore(w)) m = Math.min(m, segDist(x, z, s)); return m; } if (w.nar || w.a > -28000) return segDist(x, z, w.C); if (!w.S) { w.S = []; for (let i = 1; i < w.C.length; i++) if (!seam(w.C[i - 1], w.C[i])) w.S.push([w.C[i - 1], w.C[i]]); } let m = 1e9; for (const s of w.S) m = Math.min(m, segDist(x, z, s)); return m; };
+const WADE = 40, narrow = w => w.nar ?? (() => { const P = w.P, n = P.length; let A = 0, L = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); } { A = Math.abs(A) / 2; const D = L * L / 16 - A; w.wide = D > 0 ? L / 4 - Math.sqrt(D) : Math.sqrt(A); } w.C = [...P, P[0]]; return w.nar = w.riv ? w.dp > 0 && w.dp < 2.7 : w.wide <= WADE; })();
 const inDeep = (x, z) => { let wet = false; for (const w of WATER_AT(x, z)) if (!narrow(w) && nearBox(w, x, z, 0) && inPoly(x, z, w.P)) { wet = true; break; } return wet && inWater(x, z); };
 const SWIM = 2.3; let swimmer = false;        // only somebody on foot sinks in deep water
 { let lx = NaN, lz = NaN, ls = false, lv = 0; FORD = (x, z) => {
@@ -80,6 +80,7 @@ function walkTick(dt) {
   let dx = (-sy * f + cy * r) * speed * dt, dz = (-cy * f - sy * r) * speed * dt;
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.3));
   for (let s = 0; s < steps; s++) { tryMove(dx / steps, 0); tryMove(0, dz / steps); }
+  if (walk.swim) { const q = RIV.wet(p.x, p.z) ? RIV.flow(p.x, p.z) : null; if (q) { tryMove(q[0] * dt, 0); tryMove(0, q[1] * dt); } }      // the current carries you
   // gravity / jump
   if ((k.has('Space') || walk.jumpReq) && walk.ground) { walk.vy = 11; walk.ground = false; }
   walk.jumpReq = false;
@@ -125,7 +126,7 @@ function placeAt(x, z) {
   { const s = TRK.rail && TRK.rail.where({ x, z }); if (s) return `${s.name} bekati`; const r = ROPE.r && ROPE.r.where(x, z); if (r) return r; const q = SHIP.r && SHIP.r.where(x, z); if (q) return q; }
   if (scSite(x, z)) return SC_NAME; if (aero.site(x, z)) return 'Aerodrom'; if (Math.hypot(x - MARINA.x, z - MARINA.z) < 95) return 'Qayiqlar pristani'; if (x < -47000 && Math.abs(HT(x, z) - DAM.lake) < .3 && WATER_AT(x, z).some(w => nearBox(w, x, z, 0) && inPoly(x, z, w.P))) return 'Chorvoq suv ombori';
   if (x < -53800 && x > -56400 && z < -49200 && z > -51000) { const [a, b] = damAt(x, z); if (a > 0 && a < DAM.L && b > 0 && b < 600) return 'Chorvoq toʻgʻoni'; }
-  if (Math.abs(x) < 14 && z > 48 && z < 80) return 'Asosiy darvoza'; if (t1Site(x, z)) return T1_NAME;
+  if (RIV.wet(x, z)) return RIV.name(x, z); if (Math.abs(x) < 14 && z > 48 && z < 80) return 'Asosiy darvoza'; if (t1Site(x, z)) return T1_NAME;
   let n = null, d = 16; for (const b of NAMED) { if (!nearBox(b, x, z, 16)) continue; const k = segDist(x, z, b.P); if (k < d) { d = k; n = b.name; } } if (n) return n + ' yonida';
   if (inPoly(x, z, CAMPUS)) return onTerrace(x, z) ? 'Universitet, yuqori hovli' : z < ZB ? 'Universitet bogʻi' : 'Universitet hovlisi';
   if (x > 9000 || z > 9000) { const t = tash.place(x, z); if (t && (x > 12000 || !inPoly(x, z, OLDTOWN))) return t; } d = 40; for (const r of ROADS_AT(x, z)) if (r.name && nearBox(r, x, z, 60)) { const k = segDist(x, z, r.P) - r.w / 2; if (k < d) { d = k; n = r.name; } }

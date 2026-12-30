@@ -35,7 +35,7 @@ const bigMap = (() => {
   /* in Tashkent you arrive on the pavement of the nearest street, looking at the place */
   const front = p => { if (p.g !== 'tosh' || p.at) return p.at; const [x, z] = p.f || p.p; let b = null, m = 1e9; for (const r of roadsIn(x, z, 520)) { if (r.rail || r.cls > 4) continue; for (let i = 1; i < r.P.length; i++) { const [a, c] = r.P[i - 1], dx = r.P[i][0] - a, dz = r.P[i][1] - c, l = Math.hypot(dx, dz) || 1; for (let s = 0; s <= l; s += 14) { const X = a + dx * s / l, Z = c + dz * s / l, d = Math.hypot(X - x, Z - z) + r.cls * 14 + (tash.at(X, Z).length ? 0 : 0); if (d < (p.f ? 24 : 55) || d >= m) continue; const u = (x - X) / d, v = (z - Z) / d, k = Math.sign(u * -dz + v * dx) || 1, q = r.w / 2 + 4.5, X1 = X - dz / l * k * q, Z1 = Z + dx / l * k * q; if (!freeAt(X1, Z1) || ROADS_AT(X1, Z1).some(e => e.cls < 6 && nearBox(e, X1, Z1, e.w) && segDist(X1, Z1, e.P) < e.w / 2 + 1)) continue; m = d; b = [X1, Z1, Math.atan2(X1 - x, Z1 - z)]; } } } return p.at = b || undefined; };
   function build() {
-    const area = {}, A = k => area[k] || (area[k] = new Path2D()); for (const a of CITY.A) { if (a[0] !== 'f') closed(A(a[0]), pairsOf(a.slice(1))); }
+    const area = {}, A = k => area[k] || (area[k] = new Path2D()); for (const a of CITY.A) { if (a[0] !== 'f') closed(A(a[0]), pairsOf(a.slice(1))); } for (const r of CITY.RV || []) closed(A('j'), pairsOf(r.slice(1)));
     closed(A('k'), [[aero.S0, aero.T0], [aero.S1, aero.T0], [aero.S1, aero.T1 + 40], [aero.S0, aero.T1 + 40]].map(p => aero.w(...p)));
     const road = {}, R = k => road[k] || (road[k] = new Path2D()); for (const r of CITY_R) if (!r.t) { const p = R(r.rail ? 'rail' : r.cls); r.P.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); }
     /* Tashkent by 6 km tiles, so only what is on the screen is drawn */
@@ -57,8 +57,8 @@ const bigMap = (() => {
     dirty = false; if (!P) build(); const c = cx, s = M.s, sd = s * dpr;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#dfe4cd'; c.fillRect(0, 0, cv.width, cv.height);
     c.setTransform(sd * ex, -sd * nx, sd * ez, -sd * nz, (W0 / 2 - (M.x * ex + M.z * ez) * s) * dpr, (H0 / 2 + (M.x * nx + M.z * nz) * s) * dpr);
-    c.lineCap = 'round'; c.lineJoin = 'round'; const col = { n: '#d9d5cc', a: '#e6d9ae', g: '#c4dba0', s: '#b3d392', w: '#a6cc8a', t: '#d9b48f', p: '#ece8dd', k: '#e4e3df', i: '#7fb8dc' };
-    const view = Math.hypot(W0, H0) / 2 / s, TV = P.tiles.filter(t => Math.hypot(t.x - M.x, t.z - M.z) < view + 5200); c.fillStyle = '#b9dd98'; c.fill(P.camp); for (const k of ['n', 'a', 'g', 's', 'w', 't', 'p', 'k', 'i']) { c.fillStyle = col[k]; if (P.area[k]) c.fill(P.area[k]); if (s > .02 || k === 'i' || k === 'w') for (const t of TV) if (t.area[k]) c.fill(t.area[k]); }
+    c.lineCap = 'round'; c.lineJoin = 'round'; const col = { n: '#d9d5cc', a: '#e6d9ae', g: '#c4dba0', s: '#b3d392', w: '#a6cc8a', t: '#d9b48f', p: '#ece8dd', k: '#e4e3df', i: '#7fb8dc', v: '#ddd8c8', j: '#6fbccb' };
+    const view = Math.hypot(W0, H0) / 2 / s, TV = P.tiles.filter(t => Math.hypot(t.x - M.x, t.z - M.z) < view + 5200); c.fillStyle = '#b9dd98'; c.fill(P.camp); for (const k of ['n', 'a', 'g', 's', 'w', 't', 'p', 'k', 'v', 'i', 'j']) { c.fillStyle = col[k]; if (P.area[k]) c.fill(P.area[k]); if (s > .02 || k === 'i' || k === 'j' || k === 'w') for (const t of TV) if (t.area[k]) c.fill(t.area[k]); }
     const px = v => v / s, line = (k, color, w) => { c.strokeStyle = color; c.lineWidth = w; if (P.road[k]) c.stroke(P.road[k]); if (s < (k === 5 ? .07 : k === 4 || k === 3 ? .035 : 0)) return; for (const t of TV) if (t.road[k]) c.stroke(t.road[k]); };
     if (s > 0.16) for (const k of [8, 7, 6]) line(k, '#cfc7b3', Math.max(ROAD_W[k], px(1)));
     line(10, '#7d8186', 90); line('rail', '#8b857d', Math.max(5, px(s < .04 ? .7 : 1.6))); if (s > 0.12) { c.setLineDash([px(6), px(6)]); line('rail', '#f3f1ec', Math.max(2.5, px(0.8))); c.setLineDash([]); }
