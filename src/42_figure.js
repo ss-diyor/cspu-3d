@@ -68,13 +68,22 @@ const figures = (() => {
   const matOf = (i, kind) => { const k = kind + i; let m = mats.get(k); if (!m) { m = kind === 'g' ? realize(new THREE.MeshStandardMaterial({ map: suit(i).map, roughness: .82, alphaTest: .5, side: THREE.DoubleSide }), 0, { key: 'cloth', keepR: true, frag: 'sR = .82;' }) : new THREE.MeshLambertMaterial({ map: suit(i).map, alphaTest: .5, side: THREE.DoubleSide }); mats.set(k, m); } return m; };
   const shT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 6, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), shG = new THREE.PlaneGeometry(2.3, 2).rotateX(-PI / 2);
 
+  /* ---------- hats from the wardrobe: soft caps of Qor bobo, sewn from boxes like everything else. A figure's number says both: suit + 8 * hat ---------- */
+  const HATS = [{ n: 'Qalpoqsiz' }, { n: 'Qizil qor bobo qalpogʻi', c: '#c8202c' }, { n: 'Koʻk qor bobo qalpogʻi', c: '#2160c4' }], NS = LIST.length, noise = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'), r = rnd(4242); for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const v = Math.round(228 + 27 * r()); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(i, j, 1, 1); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; return t; })(), hatG = [], hatM = {};
+  const hatOf = h => { if (hatG[h]) return hatG[h]; const L = [], put = (w, t, d, x, y, z, col, rz = 0) => { const g = new THREE.BoxGeometry(w * U, t * U, d * U), uv = g.attributes.uv, W = [d, d, w, w, w, w], T = [t, t, d, d, t, t], c = new THREE.Color(col), n = uv.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const f = Math.floor(i / 4); uv.setXY(i, uv.getX(i) * W[f] / 16 + f * .19, uv.getY(i) * T[f] / 16 + f * .31); a.set([c.r, c.g, c.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); L.push(g.rotateZ(rz).translate(x * U, y * U, z * U)); }, c = HATS[h].c, w = '#f7f5ef';
+    /* the brim of white fur, the cloth that leans to one side, a white ball at its end */
+    put(15.6, 3.4, 15.6, 0, 11.3, 0, w); put(13.8, 3, 13.8, 0, 14.2, 0, c); put(11.6, 3, 11.6, -.5, 16.6, -.4, c, .08); put(9, 3, 9, -1.8, 18.7, -.9, c, .2); put(6.6, 3, 6.6, -4, 20.2, -1.3, c, .5); put(5, 4, 5, -6.8, 19.8, -1.5, c, 1.05); put(4, 4, 4, -8.7, 17.6, -1.5, c, 1.45); put(4.6, 4.6, 4.6, -9.4, 14.6, -1.5, w, .3); return hatG[h] = mergeGeometries(L); };
+  const hatMat = kind => hatM[kind] || (hatM[kind] = kind === 'g' ? realize(new THREE.MeshStandardMaterial({ map: noise, vertexColors: true, roughness: .95 }), 0, { key: 'hat', keepR: true, frag: 'sR = .95;' }) : new THREE.MeshLambertMaterial({ map: noise, vertexColors: true }));
+
   /* a person: feet at 0, looking along +z */
   const LT = 9 * U, LS = 8.95 * U, HIP = 18 * U;
-  function make(i, kind = 'g') {
+  function make(code, kind = 'g') {
+    const i = code % NS, hat = Math.floor(code / NS) % HATS.length;
     const s = suit(i), m = matOf(i, kind), g = new THREE.Group(), root = new THREE.Group(), B = {}; g.name = 'tmp_fig'; g.add(root); const bone = (n, p, x, y, z) => { const o = B[n] = new THREE.Group(); o.position.set(x * U, y * U, z * U); p.add(o); if (s.geo[n]) o.add(new THREE.Mesh(s.geo[n], m)); return o; };
     bone('torso', root, 0, 0, 0); bone('head', B.torso, 0, 17.6, 0); bone('skirt', root, 0, 0, 0); for (const [n, k] of [['l', 1], ['r', -1]]) { bone('arm' + n, B.torso, k * 9.05, 15.2, 0); bone('fore' + n, B['arm' + n], 0, -7.4, 0); bone('leg' + n, root, k * 3.1, 0, 0); bone('shin' + n, B['leg' + n], 0, -9, 0); }
+    if (hat) { const e = new THREE.Mesh(hatOf(hat), hatMat(kind)); e.name = 'hat'; e.receiveShadow = true; B.head.add(e); }
     root.position.y = HIP; const sh = new THREE.Mesh(shG, new THREE.MeshBasicMaterial({ map: shT, color: '#05070a', transparent: true, opacity: .5, depthWrite: false })); sh.position.y = .05; sh.renderOrder = 1; g.add(sh);
-    return { g, root, B, sh, i, ph: 0, w: 0, mode: '', t: Math.random() * 9, look: 0 };
+    return { g, root, B, sh, i: code, base: i, ph: 0, w: 0, mode: '', t: Math.random() * 9, look: 0 };
   }
   /* how it stands: 'walk' (speed v), 'air', 'sit', 'fall', 'hang'; everything glides from one pose to the next */
   const P = {}, T = {};
@@ -103,5 +112,5 @@ const figures = (() => {
     const go = vel > .5, d = go && dir !== undefined ? Math.atan2(Math.sin(dir - yaw), Math.cos(dir - yaw)) : 0, back = Math.abs(d) > 1.93, want = Math.max(-1.1, Math.min(1.1, back ? Math.atan2(Math.sin(d + PI), Math.cos(d + PI)) : d)); f.turn = (f.turn || 0) + (want - (f.turn || 0)) * Math.min(1, 9 * dt); f.look = -f.turn * .85;
     f.g.position.set(x, y, z); f.g.rotation.set(0, yaw + f.turn, 0); pose(f, air === 4 ? 'dive' : air === 3 ? 'jet' : air === 2 ? 'swim' : air ? 'air' : 'walk', go ? back ? -vel : vel : 0, dt, -Math.max(-.9, Math.min(.9, look))); f.sh.material.opacity = .2 + .3 * SKYU.uD.value;
   }
-  return { list: LIST.map(l => l.n), make, pose, stand, HIP };
+  return { list: LIST.map(l => l.n), hats: HATS.map(h => h.n), codes: NS * HATS.length, make, pose, stand, HIP };
 })();

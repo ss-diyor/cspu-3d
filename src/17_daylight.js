@@ -18,7 +18,7 @@ const setDir = (v, az, el) => { const [x, z] = dirOf(az), c = Math.cos(el * D2R)
     day.light(); const t = performance.now(), v = SUNV, s = day.shadowAt; if (force || Math.hypot(v.x - s[0], v.y - s[1], v.z - s[2]) > 0.012) { day.shadowAt = [v.x, v.y, v.z]; shade.r = 0; }
     if (force || t - day.envAt > 220) { day.envAt = t; skyEnv(); } day.ui && day.ui();
   };
-  day.light = () => { const i = day.inside; sun.intensity = day.sun * (i ? 0.77 : 1); hemi.intensity = i ? 0.35 : day.hemi; hemi.groundColor.copy(i ? new THREE.Color('#c4b9a4') : day.gnd); if (i) hemi.color.set('#dde4ea'); else hemi.color.copy(new THREE.Color('#5f79ad').lerp(new THREE.Color('#dde4ea'), SKYU.uD.value)); scene.environment = i ? ENV.in : ENV.out; renderer.toneMappingExposure = i ? 0.6 : day.exp; NIGHT.uIn.value = i ? 1 : 0; };
+  day.light = () => { const i = day.inside; sun.intensity = day.sun * (i ? 0.77 : 1) * (1 - .82 * WX.g); hemi.intensity = i ? 0.35 : day.hemi; hemi.groundColor.copy(i ? new THREE.Color('#c4b9a4') : day.gnd); if (i) hemi.color.set('#dde4ea'); else hemi.color.copy(new THREE.Color('#5f79ad').lerp(new THREE.Color('#dde4ea'), SKYU.uD.value)); scene.environment = i ? ENV.in : ENV.out; renderer.toneMappingExposure = i ? 0.6 : day.exp; NIGHT.uIn.value = i ? 1 : 0; };
   day.to = h => { day.goal = h; }; day.names = [[6.6, 'Tong'], [13, 'Kunduz'], [19.1, 'Shom'], [22, 'Tun']];
   day.next = () => { const n = day.names.map(a => a[0]), now = day.goal ?? day.h; day.to(n.find(a => a > now + 0.3) ?? n[0]); };
   day.tick = dt => {

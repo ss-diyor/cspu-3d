@@ -47,7 +47,9 @@ function aimShadow(x, z, r) {
 const clock = { value: 0 };
 /* night values shared by every material: how dark it is, player inside, share of lit windows, main building lights, picture of the lamp pools and its place */
 const ORG = new THREE.Vector3();                          // shading and moving parts far from the campus are measured from here, or 32-bit numbers would shake
-const NIGHT = { uO: { value: ORG }, uGP: { value: new THREE.Vector3() }, uNi: { value: 0 }, uIn: { value: 0 }, uLit: { value: 0 }, uMain: { value: 1 }, uLM: { value: null }, uLC: { value: new THREE.Vector4(0, 0, 1, 0) }, uSP: { value: new THREE.Vector3() }, uSD: { value: new THREE.Vector4(0, -1, 0, .99) }, uSI: { value: 0 }, uTP: { value: new THREE.Vector3() }, uTD: { value: new THREE.Vector3(0, 0, 1) }, uTI: { value: 0 }, uFP: { value: new THREE.Vector3() }, uFC: { value: new THREE.Vector3() }, uBK: { value: new THREE.Vector4() }, uBL: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } };
+const NIGHT = { uO: { value: ORG }, uGP: { value: new THREE.Vector3() }, uNi: { value: 0 }, uIn: { value: 0 }, uLit: { value: 0 }, uMain: { value: 1 }, uLM: { value: null }, uLC: { value: new THREE.Vector4(0, 0, 1, 0) }, uSP: { value: new THREE.Vector3() }, uSD: { value: new THREE.Vector4(0, -1, 0, .99) }, uSI: { value: 0 }, uTP: { value: new THREE.Vector3() }, uTD: { value: new THREE.Vector3(0, 0, 1) }, uTI: { value: 0 }, uFP: { value: new THREE.Vector3() }, uFC: { value: new THREE.Vector3() }, uWX: { value: new THREE.Vector4(0, 0, 1, 0) }, uWS: { value: new THREE.Vector2() }, uBK: { value: new THREE.Vector4() }, uBL: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) } };
+/* weather that somebody started: how grey the sky is, how thick the haze */
+const WX = { g: 0, fog: 1, base: .000085 };
 const LAMPS = [], NIGHTM = [], LAMPM = new THREE.MeshStandardMaterial({ color: '#f3efe6', emissive: '#ffc98a', emissiveIntensity: 0, roughness: 0.4 });
 /* tiling noise: R fine grain, G soft clouds, B broad clouds, A cells */
 const NOISE = (() => {
@@ -67,7 +69,7 @@ const CLS = {};
 const setCls = (k, ...l) => l.forEach(c => CLS[c.toUpperCase()] = K[k]);
 const clsOf = c => CLS[c.toUpperCase()] || 0;
 const SURF_VARY = `varying vec3 vWP; varying vec3 vWN; varying float vCls;\n`;
-const NIGHT_FUN = `uniform sampler2D uLM; uniform vec4 uLC; uniform float uNi, uIn, uLit, uMain; uniform vec3 uO, uGP, uSP; uniform vec4 uSD; uniform float uSI; uniform vec3 uTP, uTD; uniform float uTI; uniform vec3 uFP, uFC; uniform vec4 uBK, uBL[6]; float sE = 0.; vec3 sEc = vec3(1., .72, .42);
+const NIGHT_FUN = `uniform sampler2D uLM; uniform vec4 uLC; uniform float uNi, uIn, uLit, uMain; uniform vec3 uO, uGP, uSP; uniform vec4 uSD; uniform float uSI; uniform vec3 uTP, uTD; uniform float uTI; uniform vec3 uFP, uFC; uniform vec4 uWX; uniform vec2 uWS; uniform vec4 uBK, uBL[6]; float sE = 0.; vec3 sEc = vec3(1., .72, .42);
 const float SCY = ${CITY.SCY.toFixed(1)}; float vLand = 0., vInd = 0.;
 bool inMain(vec3 p) { return (p.x > -128.5 && p.x < 134.5 && p.z > -18.5 && p.z < 18.5) || (abs(p.x) < 21.5 && p.z > -77.5 && p.z <= -18.5) || (p.z > 18. && length(p.xz - vec2(0., 7.)) < 20.9); }
 bool inSch(vec3 p) { vec2 d = p.xz - vec2(-30205.85, -26364.6); if (abs(d.x) + abs(d.y) > 220.) return false; d = vec2(d.x * .76096 - d.y * .64879, d.x * .64879 + d.y * .76096); return (abs(d.x) < 24.4 && d.y > -99.4 && d.y < -.6) || (abs(d.x) < 49. && d.y > -51.4 && d.y < -23.6) || (abs(d.x) > 48.6 && abs(d.x) < 76.4 && d.y > -75.4 && d.y < 28.4); }
@@ -120,6 +122,15 @@ void surface(inout vec3 col, int c) {
   sH *= far;
 }
 `;
+/* snow that lies on everything that looks up, or rain that makes it dark and shiny; not in rooms */
+const WEATHER = `
+void weather(inout vec3 col) {
+  float up = normalize(vWN).y; if (uWS.x + uWS.y < .004 || uIn > .5 && vCls > 31.5) return; vec3 p = vWP + uO; float k = 1. - smoothstep(.8, 1., length(p.xz - uWX.xy) / uWX.z); if (k <= 0. || vCls > 31.5 || p.y < 28.4 && inMain(p) || p.y - SCY < 19.3 && inSch(p)) return;
+  float leaf = abs(vCls - 3.) < .5 ? 1. : 0., t = texture2D(uN, p.xz * .043 + p.y * .02).g * .62 + texture2D(uN, p.xz * .37 + p.y * .11).r * .38, s = uWS.x * k;
+  float c = clamp((s * 1.75 - t) * 3.2, 0., 1.) * mix(smoothstep(.38, .72, up), smoothstep(-.25, .55, up) * .9, leaf); col = mix(col, vec3(.84, .88, .94) * (.93 + .12 * t), c * .96); sR = mix(sR, .82, c); sH *= 1. - .8 * c;
+  float w = uWS.y * k * smoothstep(.2, .8, up) * (1. - .6 * leaf); col *= 1. - .42 * w; sR = mix(sR, .10 + .5 * smoothstep(.42, .62, t), w * .85); if (w > .01) sH *= 1. - .7 * w;
+}
+`;
 /* cls: a number, or 'attr' when every instance carries its own class */
 function realize(m, cls, extra) {
   const key = 'surf' + cls + (extra ? extra.key : '');
@@ -134,8 +145,8 @@ function realize(m, cls, extra) {
       #endif
       wm[3].xyz -= uO;
       vWP = (wm * vec4(transformed, 1.)).xyz; { mat3 q = mat3(wm); vWN = q * (objectNormal / vec3(dot(q[0], q[0]), dot(q[1], q[1]), dot(q[2], q[2]))); } vCls = ${cls === 'attr' ? 'aC' : Number(cls).toFixed(1)};`);
-    sh.fragmentShader = SURF_VARY + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NIGHT_FUN + SURF_FUN.replace('void surface', (extra && extra.fhead || '') + 'void surface'))
-      .replace('#include <color_fragment>', `#include <color_fragment>\n ${extra && extra.frag || 'surface(diffuseColor.rgb, int((vCls > 31.5 ? vCls - 32. : vCls) + .5));'}`)
+    sh.fragmentShader = SURF_VARY + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NIGHT_FUN + SURF_FUN.replace('void surface', (extra && extra.fhead || '') + 'void surface') + (!extra || extra.wx ? WEATHER : ''))
+      .replace('#include <color_fragment>', `#include <color_fragment>\n ${extra && extra.frag || 'surface(diffuseColor.rgb, int((vCls > 31.5 ? vCls - 32. : vCls) + .5));'}${!extra || extra.wx ? '\n weather(diffuseColor.rgb);' : ''}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n vInd = vCls; if (abs(vCls - (vCls > 31.5 ? 49. : 17.)) < .5) totalEmissiveRadiance += diffuseColor.rgb * 1.6; totalEmissiveRadiance += nightGlow(diffuseColor.rgb, vWP, vWN.y);')
       .replace('#include <roughnessmap_fragment>', extra && extra.keepR ? '#include <roughnessmap_fragment>' : 'float roughnessFactor = sR;').replace('#include <metalnessmap_fragment>', extra && extra.keepR ? '#include <metalnessmap_fragment>' : 'float metalnessFactor = sM;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = bumpN(normal, sH);' + (extra && extra.nrm || '')).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + (extra && extra.lit || '')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + (extra && extra.tail || ''));
