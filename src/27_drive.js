@@ -34,10 +34,12 @@ const drive = (() => {
   function blocked0(v, x, z, h) {
     if (v.block) return v.block(x, z, h);
     const s = Math.sin(h), c = Math.cos(h), s0 = Math.sin(v.h), c0 = Math.cos(v.h);
-    for (const [f, l] of v.pts) { const X = x + s * f + c * l, Z = z + c * f - s * l, y = seat(v, X, Z); if (HOLD.bars(v, x, z, h, X, Z, y)) return 1; const up = y < .01 && v.y < .3 ? 0 : Math.abs(y + HT(X, Z) - v.y - HT(v.x, v.z)) - Math.abs(f) * .75; if (up > 1.3 || !inPoly(X, Z, LIMIT) || hitTop(X, y + .33, Z, 2.2) !== null || (y < .5 && y > -.5 && inDeep(X, Z))) return 1; if (traffic.at(X, Z, y) && !traffic.at(v.x + s0 * f + c0 * l, v.z + c0 * f - s0 * l, v.y)) return 2; if (V.some(o => o !== v && !away(o) && !(o.hold && HOLD.on(o, X, Z, y)) && inBox(o, X, Z, .35) && !inBox(o, v.x + s0 * f + c0 * l, v.z + c0 * f - s0 * l, .35))) return 1; } return 0;
+    for (const [f, l] of v.pts) { const X = x + s * f + c * l, Z = z + c * f - s * l, y = seat(v, X, Z); if (HOLD.bars(v, x, z, h, X, Z, y)) return 1; const up = y < .01 && v.y < .3 ? 0 : Math.abs(y + HT(X, Z) - v.y - HT(v.x, v.z)) - Math.abs(f) * .75; if (up > 1.3 || !inPoly(X, Z, LIMIT) || hitTop(X, y + .33, Z, 2.2) !== null || (y < .5 && y > -.5 && inDeep(X, Z))) return 1; if (traffic.at(X, Z, y) && !traffic.at(v.x + s0 * f + c0 * l, v.z + c0 * f - s0 * l, v.y)) return 2; if (pals(X, Z, y, .35, v.x + s0 * f + c0 * l, v.z + c0 * f - s0 * l)) return 1; if (V.some(o => o !== v && !away(o) && !(o.hold && HOLD.on(o, X, Z, y)) && inBox(o, X, Z, .35) && !inBox(o, v.x + s0 * f + c0 * l, v.z + c0 * f - s0 * l, .35))) return 1; } return 0;
   }
   D.floor = floor; D.seat = seat; D.inBox = inBox; D.blocked = blocked;
-  const body = o => o.core ? { x: o.x, z: o.z, h: o.h, len: o.core[0], w: o.core[1] } : o; D.hit = (x, z, y) => !D.on && V.some(o => !away(o) && Math.abs(y - o.y) < 3 && !(o.hold && HOLD.on(o, x, z, y)) && inBox(body(o), x, z, .5) && !inBox(body(o), walk.p.x, walk.p.z, .5));
+  /* what friends left standing is in the way, too; whoever is already inside may come out */
+  const pals = (x, z, y, m, x0, z0) => typeof net !== 'undefined' && net.on && !(missions.on || party.race() && !party.race().over) && net.block(x, z, y, m) && !net.block(x0, z0, y, m);
+  const body = o => o.core ? { x: o.x, z: o.z, h: o.h, len: o.core[0], w: o.core[1] } : o; D.hit = (x, z, y) => !D.on && (pals(x, z, y, .5, walk.p.x, walk.p.z) || V.some(o => !away(o) && Math.abs(y - o.y) < 3 && !(o.hold && HOLD.on(o, x, z, y)) && inBox(body(o), x, z, .5) && !inBox(body(o), walk.p.x, walk.p.z, .5)));
   let roadT = 0; const road = (x, z) => { if (z > 28 && z < 86 && inPoly(x, z < 58 ? z : 57, CAMPUS)) return true; for (const r of ROADS_AT(x, z)) if (!r.rail && (r.cls < 8 || r.cls > 9) && nearBox(r, x, z, r.w) && segDist(x, z, r.P) < r.w / 2 + (r.cls < 5 ? 3.5 : 1)) return true; return false; };
   D.onRoad = (x, z) => road(x, z);
   /* --- on and off --- */

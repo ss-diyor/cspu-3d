@@ -51,11 +51,46 @@ const net = (() => {
   }
   setInterval(send, 32);
 
+  /* --- vehicles that stand somewhere without me: whoever called or left one, it stays there for everybody ---
+     one message for one vehicle: at once when something changes, otherwise every few seconds, so that newcomers see them, too */
+  const told = new Map(); let parkT = 0; const PARK = 33;
+  const stands = o => { const h = o.stand || o.home; return !h || h[0] > 8e5 || Math.hypot(o.x - h[0], o.z - h[1]) > 2.5; };
+  function parks() {
+    if (!OPEN() || !M.on || !M.peers.size || !walk.on) return; const now = ms(); if (now - parkT < 190) return; let old = null, ot = 5200;
+    for (let k = 0; k < VEH.length; k++) {
+      const o = VEH[k], w = told.get(k); if (o === para || o === titan) continue; let m;
+      if (drive.on && (drive.v === o || HOLD.at === o && drive.v === HOLD.o || drive.v === sling.W && o === heli) || o.held || o.ghost > 0 && !o.hid) m = w ? '1' : ''; else if (o.hid || !o.g || !stands(o)) m = w ? '0' : '';
+      else { const f = o === heli ? sling.flag() : o.hold ? HOLD.flag(o) : o.p ? 1 : 0; m = [Math.round(o.x * 5) / 5, Math.round(o.z * 5) / 5, Math.round((o.y + HT(o.x, o.z)) * 5) / 5, o.h.toFixed(1), f].join(); }
+      if (!m) continue; if (!w || w.m !== m) { if (w && m.length === 1 && w.m.length === 1) { w.m = m; continue; } const q = { m, at: now }; told.set(k, q); parkT = now; return tellPark(k, o, m, o.dz > 0); } if (m.length > 1 && now - w.at > ot) { ot = now - w.at; old = k; }
+    }
+    if (old !== null) { const w = told.get(old); w.at = now; parkT = now; tellPark(old, VEH[old], w.m, false); }
+  }
+  function tellPark(k, o, m, fresh) { if (m.length === 1) return M.extra(PARK, k, +m); const g = o.g; EU.setFromQuaternion(g.quaternion, 'YXZ'); put('s' + EXTRA + ',' + [PARK, k + (fresh ? 100 : 0), R2(o.x), R2(o.dz > 0 || !g.visible ? o.y + HT(o.x, o.z) : g.position.y), R2(o.z), +(o.dz > 0 || !g.visible ? 0 : EU.x).toFixed(3), +(g.visible ? EU.y : Math.atan2(Math.sin(o.h), Math.cos(o.h))).toFixed(3), +(o.dz > 0 || !g.visible ? 0 : EU.z).toFixed(3), +m.split(',')[4]].join(',')); }
+  setInterval(parks, 100);
+  function parked(p, v) {
+    const k = v[1] % 100, o = VEH[k]; if (!o || o === para || o === titan) return; p.parks = p.parks || new Map(); const w = p.parks.get(k), t = p.tw.get(k); if (v.length < 9) { p.parks.delete(k); if (t) { t.pk = null; if (!v[2] && p.ride !== t) t.g.visible = false; else t.idle = 0; } return; }
+    const [, , x, y, z, a, b, c, f] = v; if (Math.abs(x) > 1e5 || Math.abs(z) > 1e5 || Math.abs(y) > 3e4) return; if (w && Math.abs(w.x - x) + Math.abs(w.y - y) + Math.abs(w.z - z) < .06 && w.f === f && Math.abs(w.b - b) < .01) { w.at = ms(); return; }
+    const q = Object.assign(Object.create(p), { x, y, z, q: new THREE.Quaternion().setFromEuler(EU.set(a, b, c)), vel: 0, dir: b }); p.parks.set(k, { k, o, x, y, z, b, f, q, s: { t: 0, kind: k, x, y, z, q: q.q, look: 0, a, b, c, v: 0, e: 0, f }, at: ms(), t: 0, n: 0, dz: v[1] > 99 ? 34 : 0, dv: -6 });
+  }
+  function showParks(p, dt, c, hid) {
+    for (const w of p.parks.values()) {
+      const t0 = p.tw.get(w.k); if (t0 && t0 === p.ride) { t0.pk = null; continue; } if (ms() - w.at > 32000) { p.parks.delete(w.k); if (t0) { t0.pk = null; t0.g.visible = false; } continue; }
+      const far = w.o.air || w.o.far ? 9000 : 4200, on = !hid && Math.hypot(w.x - c.x, w.z - c.z) < far; if (!on) { if (t0) t0.g.visible = false; continue; } const t = twin(p, w.k); if (!t) continue; if (t.pk !== w) { t.pk = w; w.t = 0; w.n = 0; }
+      w.t += dt; if (w.dz > 0) { w.dv -= 42 * dt; w.dz = Math.max(0, w.dz + w.dv * dt); } if (w.t < 9 || (w.n -= dt) < 0) { w.n = .5; move(w.q, t, w.s, dt); t.g.position.y += w.dz; } t.g.visible = true; t.idle = 0; if (t.man) t.man.g.visible = false;
+      if (walk.on && !drive.on && !missions.on && ms() - (p.mineAt || -1e9) > 9000 && M.block(c.x, c.z, c.y, 3) && Math.hypot(w.x - c.x, w.z - c.z) < w.o.len / 2 + 4 && Math.abs(c.y + HT(c.x, c.z) - w.y) < 4) { p.mineAt = ms(); garage.say(`Bu transport ${p.n}niki. Oʻzingiznikini ${coarse ? 'transport tugmasi' : 'V'} bilan chaqirasiz`); }
+    }
+  }
+  /* does something of a friend stand here? foot: with the room its blades need */
+  M.block = (x, z, y, m = .4, foot) => {
+    if (!M.on) return false; for (const p of M.peers.values()) if (p.parks) for (const w of p.parks.values()) { const o = w.o, L = foot && o.foot ? o.foot[0] : o.len, W = foot && o.foot ? o.foot[1] : o.core ? o.core[1] : o.w, l0 = foot || !o.core ? L : o.core[0], dx = x - w.x, dz = z - w.z; if (Math.abs(dx) + Math.abs(dz) > L + W + 4 || o.hold && !foot || y !== null && Math.abs(y + HT(x, z) - w.y) > 4 || p.ride && p.ride === p.tw.get(w.k)) continue; const s = Math.sin(w.b), c = Math.cos(w.b); if (Math.abs(dx * s + dz * c) < l0 / 2 + m && Math.abs(dx * c - dz * s) < W / 2 + m) return true; }
+    return false;
+  };
+
   /* --- friends --- */
-  function join(q) { const p = { id: q.id, n: q.n, c: q.c % figures.codes, S: [], x: 0, y: 0, z: 0, sp: 0, gap: .1, tw: new Map(), q: new THREE.Quaternion(), color: COL[(q.id - 1) % COL.length] }; const e = document.createElement('div'), b = document.createElement('b'), i = document.createElement('i'), s = document.createElement('span'); e.className = 'ptag'; e.style.setProperty('--c', p.color); e.append(s, b, i); $('pals').append(e); p.tag = { e, b, i, s }; b.textContent = p.n; const d = document.createElement('div'); d.className = 'pdot'; d.style.setProperty('--c', p.color); d.append(document.createElement('span')); d.firstChild.textContent = p.n; $('bmPals').append(d); p.dot = d; M.peers.set(p.id, p); return p; }
+  function join(q) { const p = { id: q.id, n: q.n, c: q.c % figures.codes, S: [], x: 0, y: 0, z: 0, sp: 0, gap: .1, tw: new Map(), q: new THREE.Quaternion(), color: COL[(q.id - 1) % COL.length] }; const e = document.createElement('div'), b = document.createElement('b'), i = document.createElement('i'), s = document.createElement('span'); e.className = 'ptag'; e.style.setProperty('--c', p.color); e.append(s, b, i); $('pals').append(e); p.tag = { e, b, i, s }; b.textContent = p.n; const d = document.createElement('div'); d.className = 'pdot'; d.style.setProperty('--c', p.color); d.append(document.createElement('span')); d.firstChild.textContent = p.n; $('bmPals').append(d); p.dot = d; M.peers.set(p.id, p); for (const w of told.values()) w.at = -1e9; return p; }
   function bye(p) { party.bye(p); bag.drone.bye(p); bag.kite.bye(p); bag.portal.bye(p); bag.box.bye(p); sling.bye(p); if (p.bus) p.bus.g.removeFromParent(); if (p.figM) p.figM.g.removeFromParent(); if (p.sit) p.sit.g.removeFromParent(); p.tag.e.remove(); p.dot.remove(); if (p.fig) p.fig.g.removeFromParent(); for (const t of p.tw.values()) t.g.removeFromParent(); }
   function state(p, s) {
-    const v = s.split(',').map(Number); if (v[0] === EXTRA && v.length !== 11 && v.every(Number.isFinite)) return party.hear(p, v.slice(1)); if (v.length !== 11 || v.some(n => !Number.isFinite(n))) return; const [t, kind, x, y, z, a, b, c, sp, e, f] = v, now = ms(); if (Math.abs(x) > 1e5 || Math.abs(z) > 1e5 || Math.abs(y) > 3e4) return;
+    const v = s.split(',').map(Number); if (v[0] === EXTRA && v.length !== 11 && v.every(Number.isFinite)) return v[1] === PARK ? parked(p, v.slice(1)) : party.hear(p, v.slice(1)); if (v.length !== 11 || v.some(n => !Number.isFinite(n))) return; const [t, kind, x, y, z, a, b, c, sp, e, f] = v, now = ms(); if (Math.abs(x) > 1e5 || Math.abs(z) > 1e5 || Math.abs(y) > 3e4) return;
     const l = p.S[p.S.length - 1]; if (l && t <= l.t) { if (l.t - t < 3000) return; p.S.length = 0; p.off = undefined; }
     const o = now - t; if (p.off === undefined || o < p.off || o - p.off > 4000) p.off = o; else p.off += (o - p.off) * .01;
     const q = { t, kind, x, y, z, q: new THREE.Quaternion().setFromEuler(kind === -1 ? EU.set(0, b, 0) : EU.set(a, b, c)), look: a, a, b, c, v: sp, e, f }; p.now = q;
@@ -89,13 +124,13 @@ const net = (() => {
   function tick(dt) {
     airT = walk.ground ? 0 : airT + dt; if (!M.on || !M.peers.size) return; clock(dt); const c = walk.on ? walk.p : camera.position, hid = metro.on || !walk.on && fp.on;
     for (const p of M.peers.values()) {
-      const s = follow(p, dt); p.said = Math.max(0, (p.said || 0) - dt); if (!s) continue; const kind = s.kind, d = Math.hypot(p.x - c.x, p.z - c.z), foot = kind === -1; if (foot || !VEH[kind]) { if (p.ride) { const t = p.ride; p.ride = null; if (t.titan) titan.unfriend(t); if (t.o.air || t.o === para || t.o.titan || foot && Math.hypot(t.g.position.x - p.x, t.g.position.z - p.z) > 60) t.g.visible = false; else t.idle = 0; } }
+      const s = follow(p, dt); p.said = Math.max(0, (p.said || 0) - dt); if (!s) continue; const kind = s.kind, d = Math.hypot(p.x - c.x, p.z - c.z), foot = kind === -1; if (foot || !VEH[kind]) { if (p.ride) { const t = p.ride; p.ride = null; if (t.titan) titan.unfriend(t); if (t.o.air && !p.parks || t.o === para || t.o.titan || foot && Math.hypot(t.g.position.x - p.x, t.g.position.z - p.z) > 60) t.g.visible = false; else t.idle = 0; } }
       if (foot && d < 900 && !hid) { if (!p.fig) { p.fig = figures.make(p.c); LAYERS.ground.g.add(p.fig.g); } const f = p.fig; f.g.visible = true; figures.stand(f, p.x, p.y, p.z, 2 * Math.atan2(p.q.y, p.q.w) + PI, p.vel, p.dir, s.e, s.look, dt); bag.wear(f, s.f, dt); }
       else if (p.fig) p.fig.g.visible = false;
       if (VEH[kind]) { const t = d < (VEH[kind].air || VEH[kind].far ? 9000 : 4200) && !hid ? twin(p, kind) : p.tw.get(kind); if (t) { if (p.ride !== t) { if (p.ride) p.ride.g.visible = false; p.ride = t; t.k = 0; } move(p, t, s, dt); t.g.visible = d < (t.o.air || t.o.far ? 9000 : 4200) && !hid; if (t.titan && !t.g.visible) titan.unfriend(t); } }
       if (kind === BUS && d < 2600 && !hid) { if (!p.bus) p.bus = buses.ghost(); buses.follow(p.bus, p.x, p.y, p.z, p.q, s.v, s.e, s.f > 0, dt); } else if (p.bus) p.bus.g.visible = false;
       if (kind === METRO && metro.on || (kind === 94 || kind === 95 || kind === 96) && !hid) under(p, s, dt); else if (p.figM) { p.figM.g.visible = false; p.at = null; }
-      for (const t of p.tw.values()) if (t !== p.ride && t.g.visible && (t.idle += dt) > 240) t.g.visible = false; else if (t !== p.ride && t.man) t.man.g.visible = false;
+      if (p.parks) showParks(p, dt, c, hid); for (const t of p.tw.values()) if (t !== p.ride && t.g.visible && !t.pk && !t.waits && (t.idle += dt) > (p.parks ? 3 : 240)) t.g.visible = false; else if (t !== p.ride && t.man) t.man.g.visible = false;
     }
     party.tick(dt); if ((listT -= dt) < 0) { listT = .5; if (M.open) people(); }
   }
