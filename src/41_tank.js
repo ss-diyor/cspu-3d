@@ -12,7 +12,7 @@
     if (h.k === 'suv') { for (let i = 0; i < 46; i++) bit(x + R(1.2), y, z + R(1.2), [R(3.2), 12 + Math.random() * 24, R(3.2)], 1 + Math.random() * 1.1, 17, WATER, .6, 1 + Math.random(), 4); return; }
     bit(x, y, z, [0, 0, 0], .16, 0, FIRE, 1, 14, 20); for (let i = 0; i < 16; i++) bit(x, y, z, G(11), .3 + Math.random() * .4, -3, i % 4 ? FLAME : FIRE, .95, 2.4, 7); for (let i = 0; i < 22; i++) bit(x, y, z, G(5 + Math.random() * 9), 1.7 + Math.random() * 2.4, -1.4, i % 3 ? SMOKE : RUBBLE, .62, 2.6, 8.5 + Math.random() * 4); for (let i = 0; i < 30; i++) bit(x, y, z, G(15 + Math.random() * 14), .9 + Math.random() * .8, 26, h.k === 'devor' ? WALL : RUBBLE, 1, .35, .5); for (let i = 0; i < 16; i++) bit(x, y, z, G(26), .3 + Math.random() * .4, 20, FIRE, 1, .5, .3); if (h.k === 'yer') for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; bit(x, y, z, [Math.sin(a) * 13, 1.5, Math.cos(a) * 13], .9 + Math.random() * .5, 0, DUST, .4, 2, 7); }
     if (h.k === 'yer' || h.k === 'devor') K.mark(h, h.k === 'yer' ? 7 : 2.6);
-    for (const t of gun.targets) if (t.up && Math.hypot(t.x - x, t.y - y, t.z - z) < t.r + 5) t.hit(9, true);
+    for (const t of [...gun.targets, ...gun.range]) if (t.up && Math.hypot(t.x - x, t.y - y, t.z - z) < t.r + 5) t.hit(9, true);
     for (const v of drive.all) if (!v.air && !v.boat && !drive.away(v) && v.g.visible && !(v.dz > 0)) { const q = Math.hypot(v.x - x, v.z - z); if (q < 24) v.sv = (v.sv || 0) - 6 * (1 - q / 24); }      // parked vehicles near by rock on their springs
   }
   function fire(a, slide, tip, mine) {
