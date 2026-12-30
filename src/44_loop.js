@@ -1,5 +1,6 @@
 /* ============================== loop ============================== */
 const v3 = new THREE.Vector3(); let stepDt = 0;
+const far0 = camera.far;
 /* one frame: far scenery first, then the world on a clean depth buffer */
 function draw() {
   const c = camera.position; const away = Math.max(-c.x, c.x, c.z); if (away < 15800) { if (ORG.x) ORG.set(0, 0, 0); } else if (away > 16200 || ORG.x) { let b = null, m = ORG.x ? Math.hypot(c.x - ORG.x, c.z - ORG.z) - 1500 : 1e9; for (const o of ORGS) { const d = Math.hypot(c.x - o[0], c.z - o[1]); if (d < m) { m = d; b = o; } } if (b) ORG.set(b[0], 0, b[1]); }
@@ -7,14 +8,16 @@ function draw() {
   if (metro.under) { metro.render(); return; }
   // from here on the camera stands in the real relief; the game itself counts height from the ground
   if (walk.on) LIFT = HT(walk.p.x, walk.p.z); else if (fp.on) LIFT = 0; else { const t = controls.target, h = HT(t.x, t.z); LIFT += (h - LIFT) * (STATIC || Math.abs(h - LIFT) > 900 ? 1 : .1); LIFT = Math.max(LIFT, HT(c.x, c.z) + 5 - c.y); } const flatY = c.y; c.y += LIFT; { const g = HT(c.x, c.z) + (walk.on ? .45 + Math.min(0, groundAt(c.x, c.z, flatY)) : 0); if (walk.on && !walk.dive && c.y < g) c.y = g; }
-  CAMU.value.copy(c); grass.update(c.x, c.z, walk.on && !metro.on && c.y - HT(c.x, c.z) < 16);
+  /* deep inside the ship nothing of the world outside can be seen */
+  const deep = AVIA.r !== null && AVIA.r.deep && !post.wet;
+  CAMU.value.copy(c); grass.update(c.x, c.z, !deep && walk.on && !metro.on && c.y - HT(c.x, c.z) < 16);
   inView(c, flatY);
   if (!STATIC && clock.value > 4 && !tash.wait) route.idle(3);
   { const n = performance.now(); tash.tick(c, Math.max(flatY, 0), Math.min(.1, (n - tashAt) / 1000)); uni.tick(c, Math.max(flatY, 0)); STATIC ? pieces.flush(c, flatY, VIEWY) : pieces.tick(); tashAt = n; }
-  if (walk.on || fp.on) aimShadow(c.x, c.z, drive.on && drive.v.air && flatY > 45 ? (flatY > 220 ? 600 : 300) : 150); else { const t = controls.target; aimShadow(t.x, t.z, THREE.MathUtils.clamp(Math.hypot(c.x - t.x, flatY - t.y, c.z - t.z) * 0.75, 130, 600)); }
+  if (deep); else if (walk.on || fp.on) aimShadow(c.x, c.z, drive.on && drive.v.air && flatY > 45 ? (flatY > 220 ? 600 : 300) : 150); else { const t = controls.target; aimShadow(t.x, t.z, THREE.MathUtils.clamp(Math.hypot(c.x - t.x, flatY - t.y, c.z - t.z) * 0.75, 130, 600)); }
   farCam.fov = camera.fov; farCam.aspect = camera.aspect; if (camera.view && camera.view.enabled) { const v = camera.view; farCam.setViewOffset(v.fullWidth, v.fullHeight, v.offsetX, v.offsetY, v.width, v.height); } else farCam.clearViewOffset();
   farCam.position.set(c.x / 2000, c.y / 2000, c.z / 2000); farCam.quaternion.copy(camera.quaternion); farCam.updateProjectionMatrix();
-  renderer.info.autoReset = false; renderer.info.reset(); post.begin(); renderer.clear(); renderer.render(farScene, farCam); renderer.clearDepth(); renderer.render(scene, camera); { const ao = post.ao; if (metro.tr || TRK.rail && TRK.rail.ride && !TRK.rail.view() || ROPE.r && ROPE.r.ride && !ROPE.r.view()) post.ao = false; post.end(camera); post.ao = ao; } c.y = flatY;
+  renderer.info.autoReset = false; renderer.info.reset(); post.begin(); renderer.clear(); if (!deep) { renderer.render(farScene, farCam); renderer.clearDepth(); } const off = []; if (deep) { const hide = o => { if (o.visible) { o.visible = false; off.push(o); } }; for (const o of scene.children) if (o.name === 'pieces' || o.name === 'ship') hide(o); for (const o of LAYERS.ground.g.children) if (o === DYN || o.isMesh && o.renderOrder < -40) hide(o); for (const o of AVIA.r.G.children) if (o !== AVIA.r.IL) hide(o); camera.far = 420; camera.updateProjectionMatrix(); } renderer.render(scene, camera); for (const o of off) o.visible = true; { const ao = post.ao; if (metro.tr || TRK.rail && TRK.rail.ride && !TRK.rail.view() || ROPE.r && ROPE.r.ride && !ROPE.r.view()) post.ao = false; post.end(camera); post.ao = ao; } if (deep) { camera.far = far0; camera.updateProjectionMatrix(); } c.y = flatY;
 }
 /* if the device cannot keep up, lower the resolution step by step */
 let slow = 0;
