@@ -25,7 +25,7 @@ const fleet = (() => {
     fire: make('oʻt oʻchirish mashinasi', 'Oʻt oʻchirish mashinasiga chiqish', FI, 5, { w: 5.0, base: 9.4, max: 63, acc: 11, siren: false, eye: [6.7, 5.25], cd: 23, ch: 4.8, tone: .55 }),
     amb: make('tez yordam mashinasi', 'Tez yordam mashinasiga chiqish', A, 3, { w: 3.95, base: 6.8, max: 76, acc: 14, siren: false, eye: [1.25, 4.2], cd: 16.5, ch: 3.6, tone: .8 }),
     pat: make('patrul mashinasi', 'Patrul mashinasiga minish', P, 4, { w: 3.6, base: 5.15, max: 86, acc: 18, siren: false, cd: 13.5, ch: 2.6 }),
-    arm: make('zirhli mashina', 'Zirhli mashinaga chiqish', AR, 6, { w: 4.9, base: 7.1, max: 67, acc: 12.5, eye: [1.35, 4.85], cd: 19.5, ch: 7.6, tone: .6 })
+    arm: make('zirhli mashina', 'Zirhli mashinaga chiqish', AR, 6, { w: 5.0, high: 6.3, base: 7.6, max: 67, acc: 12.5, eye: [1.44, 5.6], cd: 21, ch: 8.6, tone: .6 })
   };
   /* light bar of a vehicle with the siren on */
   function flash(o) { const l = service.on(traffic.time || 0, 0), r = service.on(traffic.time || 0, .5), n = o.siren ? 1.8 + 3 * NIGHT.uNi.value : 0; for (const k in o.bars) o.bars[k].emissiveIntensity = k === 'barW' ? (o.siren ? .15 + .8 * NIGHT.uNi.value : 0) : n * (k === 'barA' || k === 'barP' ? l : r); }
