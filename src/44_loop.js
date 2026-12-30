@@ -63,7 +63,7 @@ let lastNow = performance.now();
 function frame(now) {
   const dt = (now - lastNow) / 1000; lastNow = now; stepDt = Math.max(0, Math.min(.1, dt));        // the city and you live by the same clock
   if (!STATIC) watchSpeed(dt);
-  const held = pause.sync(); if (bigMap.on || missions.open) { party.away(); fps.clear(); if (bigMap.on) net.big(); return; }                 // the map covers everything
+  const held = pause.sync(); if (bigMap.on || missions.open || wardrobe.on) { party.away(); fps.clear(); if (bigMap.on) net.big(); return; }                 // the map covers everything
   if (held && !net.on) { fps.clear(); if (pause.look()) { if (day.goal !== null) day.tick(Math.min(dt, .1)); stepDt = 0; draw(); } return; }      // alone the world stands still, with friends it goes on
   fps.tick(dt);
   net.tick(Math.min(dt, .1));
