@@ -86,7 +86,7 @@ bag.gk = (() => {
   }
 
   /* forearm: it runs from the wrist to the elbow, which stays out of the picture */
-  const SLV = []; const sleeve = (i = 0) => { if (SLV[i]) return SLV[i]; const G = [], { c, m } = BODY.cloth(i); G.push(paint(lathe([[-.03, .0], [-.03, .03], [.0, .034], [.045, .034], [.05, .031]], 20), '#1c1e20', CLO), paint(lathe([[.038, .036], [.042, .042], [.075, .043], [.079, .039]], 20), c, m), paint(lathe([[.076, .041], [.1, .046], [.13, .0445], [.16, .049], [.2, .0475], [.24, .053], [.3, .0535], [.36, .06], [.44, .061], [.52, .068], [.8, .078], [1.9, .1]], 22), c, m)); return SLV[i] = merge(G); };
+  const SLV = []; const sleeve = (i = 0) => { if (SLV[i]) return SLV[i]; const G = [], { c, m } = BODY.cloth(i); G.push(paint(lathe([[-.03, .0], [-.03, .03], [.0, .034], [.045, .034], [.05, .031]], 20), '#1c1e20', CLO), paint(lathe([[.038, .036], [.042, .042], [.075, .043], [.079, .039]], 20), c, m), paint(lathe([[.076, .041], [.1, .046], [.13, .0445], [.16, .049], [.2, .0475], [.24, .053], [.3, .0535], [.36, .06], [.44, .061], [.52, .068], [.8, .078], [1.9, .1]], 22), c, m)); const g = merge(G), p = g.attributes.position, n = g.attributes.normal; /* a strong forearm, thickest below the elbow */ for (let k = 0; k < p.count; k++) { const q = 1.3 + .22 * Math.min(1, Math.max(0, (p.getZ(k) - .05) / .4)); p.setXY(k, p.getX(k) * q, p.getY(k) * q); } return SLV[i] = g; };
 
   /* ---------- put together ---------- */
   const mesh = (g, m, p) => { const e = new THREE.Mesh(g, m); e.receiveShadow = true; p.add(e); return e; };
