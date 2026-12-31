@@ -66,6 +66,7 @@ function tryMove(dx, dz) {
   if (top - py <= STEP + (deckSolid ? .6 : 0) + (walk.swim ? 3.4 : 0) && (walk.ground || walk.vy > -7) && hitTop(nx, top, nz) === null) { p.x = nx; p.z = nz; p.y = top; return true; }
   return false;
 }
+const DRY = [];               // rooms with air below the level of the lake
 function walkTick(dt) {
   if (metro.on) { missions.tick(Math.min(dt, .05)); return metro.step(dt); } gates.tick(Math.min(dt, .05)); garage.tick(Math.min(dt, .05)); missions.tick(Math.min(dt, .05)); if (drive.on) return drive.tick(dt); drive.foot();
   dt = Math.min(dt, 0.05);
@@ -77,7 +78,7 @@ function walkTick(dt) {
   if (k.has('KeyA') || k.has('ArrowLeft')) r -= 1;
   f += -walk.joy.y; r += walk.joy.x;
   const len = Math.hypot(f, r); if (len > 1) { f /= len; r /= len; }
-  swimmer = true; { const d = p.y < -.08 && !(AVIA.r !== null && AVIA.r.dry && AVIA.r.dry(p.x, p.z, p.y)) ? FORD(p.x, p.z) : 0; walk.swim = d > 1.5 && p.y < -1.3; walk.wade = !walk.swim && walk.ground ? d : 0; } const speed = walk.slow ? 4.5 : walk.swim ? (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > .92 ? 8.5 : 5.5) : (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > 0.92 ? 19 : 8) * (walk.wade ? 1 - .45 * Math.min(1, walk.wade) : 1);
+  swimmer = true; { const d = p.y < -.08 && !(AVIA.r !== null && AVIA.r.dry && AVIA.r.dry(p.x, p.z, p.y)) && !DRY.some(f => f(p.x, p.z, p.y)) ? FORD(p.x, p.z) : 0; walk.swim = d > 1.5 && p.y < -1.3; walk.wade = !walk.swim && walk.ground ? d : 0; } const speed = walk.slow ? 4.5 : walk.swim ? (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > .92 ? 8.5 : 5.5) : (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(walk.joy.x, walk.joy.y) > 0.92 ? 19 : 8) * (walk.wade ? 1 - .45 * Math.min(1, walk.wade) : 1);
   const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
   if (!(walk.fly && walk.fly(dt, f, r, sy, cy))) {
   let dx = (-sy * f + cy * r) * speed * dt, dz = (-cy * f - sy * r) * speed * dt;
