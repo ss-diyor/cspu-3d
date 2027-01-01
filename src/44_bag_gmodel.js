@@ -97,5 +97,5 @@ bag.gk = (() => {
     return g;
   }
   function lens(kind, r, p, x, y, z) { const m = glassM(kind); m.uniforms.uR.value = r; const e = new THREE.Mesh(new THREE.CircleGeometry(r, 36).rotateY(PI), m); e.position.set(x, y, z); e.renderOrder = 6; p.add(e); return e; }
-  return { mat, matM, UF, build, rifle, rpg, hand, sleeve, paint, mesh, cyl, lathe, side, merge, BRS, KM, AX, TY, SY, OX, OY };
+  return { lensAt: (r, p, x, y, z) => lens(0, r, p, x, y, z), coat, mat, matM, UF, build, rifle, rpg, hand, sleeve, paint, mesh, cyl, lathe, side, merge, BRS, KM, AX, TY, SY, OX, OY };
 })();

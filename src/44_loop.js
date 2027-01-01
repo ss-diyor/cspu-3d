@@ -66,7 +66,7 @@ let lastNow = performance.now();
 function frame(now) {
   const dt = (now - lastNow) / 1000; lastNow = now; stepDt = Math.max(0, Math.min(.1, dt));        // the city and you live by the same clock
   if (!STATIC) watchSpeed(dt);
-  const held = pause.sync(); if (bigMap.on || missions.open || wardrobe.on) { party.away(); fps.clear(); if (bigMap.on) net.big(); return; }                 // the map covers everything
+  const held = pause.sync(); if (bigMap.on || missions.open || wardrobe.on || ARSENAL.on) { party.away(); fps.clear(); if (bigMap.on) net.big(); return; }                 // the map covers everything
   if (held && !net.on) { fps.clear(); if (pause.look()) { if (day.goal !== null) day.tick(Math.min(dt, .1)); stepDt = 0; draw(); } return; }      // alone the world stands still, with friends it goes on
   fps.tick(dt);
   net.tick(Math.min(dt, .1));
@@ -94,7 +94,7 @@ document.getElementById('ldText').textContent = `${PARTS.toLocaleString('ru-RU')
 setTimeout(() => document.getElementById('loading').classList.add('done'), 500);
 if (STATIC) {
   window.__info = () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, col: NB });
-  window.__t = { SEA, SUBS, semurg, avia, AVIA, AVDECK: (...a) => AVDECK(...a), map: bigMap, mapFind, WGS, sani, RIV, bag, cabin, sling, HOLD, pause, audio, night, titan, giant, robot, ship, SHIP, team, rope, ROPE, rail, TRK, HT, tank, helpUI, start, net, party, gun, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
+  window.__t = { poligon, ARENA, BOTS, RANGE, ARSENAL, SEA, SUBS, semurg, avia, AVIA, AVDECK: (...a) => AVDECK(...a), map: bigMap, mapFind, WGS, sani, RIV, bag, cabin, sling, HOLD, pause, audio, night, titan, giant, robot, ship, SHIP, team, rope, ROPE, rail, TRK, HT, tank, helpUI, start, net, party, gun, figures, grass, uni, tash, metro, route, bigMap, jets, aero, buses, busStops, inPoly, missions, roofY, HIPS, garage, heli, para, fleet, boats, MARINA, TL, HT, TR, deckAt, damAt, damW, DAM, DECKS, damY, lift: () => LIFT, FARC, pieces, TREES, SC, scIn, scLocal, farScene, ORG, DYNL, CITY, plane, WATER, inWater, CITY_R, CITY_B, CARS_AT, LIMIT, gates, hitTop, drive, day, traffic, audio, NIGHT, LAMPS, scene, renderer, post, camera, walk, bigMap, nav, whereAmI, placeAt };
   window.__life = life; window.__stp = dt => { walkTick(dt); gun.tick(Math.min(dt, .1)); semurg.arms.tick(Math.min(dt, .1)); tank.step(Math.min(dt, .1)); robot.step(Math.min(dt, .1)); robot.live(Math.min(dt, .1)); night.tick(Math.min(dt, .1)); party.frame(Math.min(dt, .1)); bag.tick(dt); }; window.__slow = () => { slow = 1; watchSpeed(.1); return [post.ao, post.low, pixelRatio, grass.mesh.geometry.instanceCount]; }; window.__day = (h, sec) => { if (h !== undefined && h !== null) { day.h = h; day.goal = null; day.apply(true); } for (let k = 0; k < (sec || 0) * 30; k++) life(1 / 30); };
   window.__render = (opts) => { opts = opts || {};
     if (opts.floor !== undefined) setFloor(opts.floor);

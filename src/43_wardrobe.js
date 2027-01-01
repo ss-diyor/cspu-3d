@@ -21,10 +21,10 @@ const wardrobe = (() => {
   /* things are shown in a plain material: the one of the game world would take long to prepare here */
   const easy = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .15 });
   M.game = () => game; M.draw = draw; M.V = () => V;
-  /* ---------- the store: sixteen things, eight places in the row ---------- */
+  /* ---------- the store: twelve things, eight places in the row ---------- */
   let item = 0, place = 0, game = false; const tone = i => i === 1 ? bag.jet.c : i === 5 ? bag.smoke.c : i === 8 ? bag.kite.c : i === 9 ? bag.balloon.c : i === 11 ? bag.portal.next : 0, rowB = $('bsRow'), all = $('bsAll');
   function store() {
-    const I = bag.ITEMS, R = bag.row; if (!all.childElementCount) { all.innerHTML = I.map((t, i) => `<button data-i="${i + 1}">${t.s}<b>${t.n}</b></button>`).join(''); rowB.innerHTML = R.map((_, i) => `<button data-k="${i}"></button>`).join(''); }
+    const I = bag.ITEMS, R = bag.row; if (!all.childElementCount) { all.innerHTML = I.slice(0, 12).map((t, i) => `<button data-i="${i + 1}">${t.s}<b>${t.n}</b></button>`).join(''); rowB.innerHTML = R.map((_, i) => `<button data-k="${i}"></button>`).join(''); }
     [...rowB.children].forEach((b, k) => { const n = R[k]; b.innerHTML = n ? I[n - 1].s : ''; b.setAttribute('aria-label', `${k + 1}-joy: ${n ? I[n - 1].n : 'boʻsh'}`); b.setAttribute('aria-pressed', k === place); b.classList.toggle('e', !n); }); [...all.children].forEach((b, i) => { b.classList.toggle('in', R.includes(i + 1)); b.setAttribute('aria-pressed', R.includes(i + 1)); b.classList.toggle('cur', item === i + 1); });
     const t = I[item - 1]; $('wrName').textContent = t ? t.n : figures.list[suitOf()]; $('wrHat').textContent = t ? coarse ? t.d.replace(/Chap tugma/g, 'Sariq tugma').replace(/Q:/g, 'oq tugma:') : t.d : figures.hats[hatOf()];
   }

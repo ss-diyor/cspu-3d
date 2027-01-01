@@ -1,7 +1,7 @@
 /* ============================== pause: one menu for everything that is not needed while moving. Alone the world stops, in a room of friends it goes on ============================== */
 const pause = (() => {
   const $ = i => document.getElementById(i), B = document.body, M = { on: false }, pn = $('timePanel'), home = pn.parentNode, nav = document.querySelector('.pzL nav'), foot = [...nav.children].slice(-2); let want = false, gar = false, dirty = 0, was = false, ask = null;
-  M.panel = () => bigMap.on || wardrobe.on && wardrobe.game() || missions.open || net.open || net.chat || helpUI.on || B.classList.contains('garage') || !!(TRK.rail && TRK.rail.open);
+  M.panel = () => bigMap.on || wardrobe.on && wardrobe.game() || ARSENAL.on && ARSENAL.game() || missions.open || net.open || net.chat || helpUI.on || B.classList.contains('garage') || !!(TRK.rail && TRK.rail.open);
   /* held by the browser's Esc: whoever lets go of the mouse is in the pause, unless a list or the map is open */
   const should = () => walk.on && !M.panel() && (want || !STATIC && !coarse && !walk.locked && !B.classList.contains('free') && performance.now() - (walk.lockAt || 0) > 700);
   M.sync = () => {
@@ -21,8 +21,8 @@ const pause = (() => {
   /* questions stand in place of the line they belong to */
   function unask() { if (ask) { ask[0].remove(); ask[1].hidden = false; ask = null; } }
   function sure(b, q, yes, f) { unask(); const d = document.createElement('div'); d.className = 'pzAsk'; d.innerHTML = `<span>${q}</span><button>${yes}</button><button>Yoʻq</button>`; b.after(d); b.hidden = true; ask = [d, b]; const [y, n] = d.querySelectorAll('button'); y.onclick = () => { unask(); f(); }; n.onclick = () => { unask(); b.focus(); }; n.focus(); }
-  const GO = { map: () => bigMap.open(), mis: () => missions.menu(true), pal: () => net.panel(true), help: () => { helpUI.show(true); }, gar: () => { gar = true; garage.show(true); }, ward: () => wardrobe.show(true), store: () => wardrobe.show(true, true) };
-  nav.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p !== 'help' && b.dataset.p !== 'ward' && b.dataset.p !== 'store') want = false; GO[b.dataset.p](); M.sync(); });
+  const GO = { map: () => bigMap.open(), mis: () => missions.menu(true), pal: () => net.panel(true), help: () => { helpUI.show(true); }, gar: () => { gar = true; garage.show(true); }, ward: () => wardrobe.show(true), store: () => wardrobe.show(true, true), ars: () => ARSENAL.show(true) };
+  nav.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p !== 'help' && b.dataset.p !== 'ward' && b.dataset.p !== 'store' && b.dataset.p !== 'ars') want = false; GO[b.dataset.p](); M.sync(); });
   $('pzGo').onclick = () => M.close(); $('menBtn').onclick = e => { e.currentTarget.blur(); M.open(); };
   $('wkReset').onclick = () => sure($('wkReset'), 'Darvozaga qaytasizmi?', 'Ha', () => { walkReset(); M.close(); });
   $('wkExit').onclick = () => { const f = () => { exitWalk(); M.sync(); }; if (missions.on || net.on) sure($('wkExit'), missions.on ? 'Topshiriq bekor boʻladi. Chiqasizmi?' : 'Oʻyindan chiqasizmi?', 'Chiqish', f); else f(); };

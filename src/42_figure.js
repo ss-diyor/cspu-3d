@@ -27,6 +27,8 @@ const figures = (() => {
     else if (mode === 'sit' || mode === 'rest') { q.ll = q.lr = -1.42; q.kl = q.kr = 1.3; q.sp = .13; q.al = q.ar = -1.02; q.el = q.er = -.32; q.zl = q.zr = -.04; q.y = .18; if (mode === 'rest') { q.al = q.ar = -.42 + br; q.el = q.er = -.72; q.zl = q.zr = -.02; } }
     else if (mode === 'fall') { const e = Math.sin(f.t * 5) * .05; q.rx = 1.45; q.y = 1.5; q.ll = .18 + e; q.lr = .18 - e; q.kl = q.kr = .75; q.sp = .36; q.al = q.ar = -.55 + e; q.zl = q.zr = 1.35; q.el = q.er = -1.0; q.hd = -.75; }
     else { const e = Math.sin(f.t * 1.7) * .1; q.y = 1.66; q.ll = -.32 + e; q.lr = -.2 - e; q.kl = .45; q.kr = .35; q.al = q.ar = -2.75; q.el = q.er = -.25; q.zl = q.zr = .2; }
+    /* low behind cover: knees bent, one foot ahead */
+    if (f.dk > .01 && mode === 'walk') { const k = f.dk; q.ll = q.ll * (1 - .45 * k) - 1.05 * k; q.lr = q.lr * (1 - .45 * k) - .3 * k; q.kl = q.kl * (1 - .4 * k) + 1.35 * k; q.kr = q.kr * (1 - .4 * k) + 1.55 * k; q.tx += .22 * k; }
     const e = f.mode ? Math.min(1, (mode === 'walk' && f.mode === 'walk' ? 24 : 9) * dt) : 1; f.mode = mode; const S = f.q || (f.q = { ...q, y: HIP }); if (q.y === null) q.y = NaN;
     for (const k in q) if (k !== 'y') S[k] += (q[k] - S[k]) * e;
     /* the lower foot stands on the ground */
