@@ -128,7 +128,7 @@ const VILL = [['Chorvoq', -55173, -45025], ['Chorvoq', -54700, -48600], ['Bogʻi
 const OLDTOWN = [[12811, 6007], [5979, -12809], [-12793, -5993], [-5960, 12824]];
 function placeAt(x, z) {
   { const s = TRK.rail && TRK.rail.where({ x, z }); if (s) return `${s.name} bekati`; const r = ROPE.r && ROPE.r.where(x, z); if (r) return r; const q = SHIP.r && SHIP.r.where(x, z) || AVIA.r && AVIA.r.where(x, z); if (q) return q; }
-  if (scSite(x, z)) return SC_NAME; { const q = poligon.where(x, z); if (q) return q; } if (aero.site(x, z)) return 'Aerodrom'; if (Math.hypot(x - MARINA.x, z - MARINA.z) < 95) return 'Qayiqlar pristani'; if (x < -47000 && Math.abs(HT(x, z) - DAM.lake) < .3 && WATER_AT(x, z).some(w => nearBox(w, x, z, 0) && inPoly(x, z, w.P))) return 'Chorvoq suv ombori';
+  if (scSite(x, z)) return SC_NAME; { const q = poligon.where(x, z) || nuqta.where(x, z); if (q) return q; } if (aero.site(x, z)) return 'Aerodrom'; if (Math.hypot(x - MARINA.x, z - MARINA.z) < 95) return 'Qayiqlar pristani'; if (x < -47000 && Math.abs(HT(x, z) - DAM.lake) < .3 && WATER_AT(x, z).some(w => nearBox(w, x, z, 0) && inPoly(x, z, w.P))) return 'Chorvoq suv ombori';
   if (x < -53800 && x > -56400 && z < -49200 && z > -51000) { const [a, b] = damAt(x, z); if (a > 0 && a < DAM.L && b > 0 && b < 600) return 'Chorvoq toʻgʻoni'; }
   if (RIV.wet(x, z)) return RIV.name(x, z); if (Math.abs(x) < 14 && z > 48 && z < 80) return 'Asosiy darvoza'; if (t1Site(x, z)) return T1_NAME;
   let n = null, d = 16; for (const b of NAMED) { if (!nearBox(b, x, z, 16)) continue; const k = segDist(x, z, b.P); if (k < d) { d = k; n = b.name; } } if (n) return n + ' yonida';

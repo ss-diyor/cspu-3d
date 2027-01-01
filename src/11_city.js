@@ -13,7 +13,7 @@ function cityGround() {
   }
   for (const r of CITY.RV || []) { const P = pairsOf(r.slice(1)); poly('river', P); WATER.push(RIV.add(P, r[0] / 10)); }
   for (const a of CITY.AW) { const P = pairsOf(a.slice(1)); if (!a[0]) { poly('lot', P); continue; } ribbon('road', P, a[0], a[0] < 60); CITY_R.push({ w: a[0], ...withBox(P), name: a[0] > 60 ? 'Uchish-qoʻnish yoʻlagi' : undefined, cls: 10, runway: a[0] > 60 }); if (a[0] > 60) runwayMarks(P, a[0]); else dashes('mark', P, .5, 8, 0); }
-  aero.ground(); poligon.ground();
+  aero.ground(); poligon.ground(); nuqta.ground();
   CITY.RL.forEach((l, k) => { const P = pairsOf(l); for (const Q of TRK.flat(P)) ribbon('ballast', Q, 8); for (const Q of TRK.cut(P)) { dashes('sleeper', Q, 5, 0.7, 1.7); for (const s of [-1.5, 1.5]) ribbon('rail', offset(Q, s), 0.28, false); } CITY_R.push({ w: 8, ...withBox(P), name: undefined, cls: 9, rail: true }); });
   CITY.R.forEach((r, k) => { if (r[0] < 5) for (const Q of groundParts(k, pairsOf(r.slice(3)))) ribbon('kerb', Q, ROAD_W[r[0]] + 0.7); });
   ROAD0 = CITY_R.length;                                  // where the streets begin in the list

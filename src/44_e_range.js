@@ -55,5 +55,5 @@ const RANGE = (() => {
     hitT = Math.max(0, hitT - dt); if (!hitT && $('arPop').className) $('arPop').className = ''; if ((t0 -= dt) < 0) { t0 = .4; const c = walk.on ? walk.p : camera.position, d = hyp(c.x - P.O[0], c.z - P.O[1]); M.on = d < 2600 && !metro.on; if (M.on) build(); G.visible = M.on; const n = d < 900; if (n !== M.near) { M.near = n; if (n && !L.length) { lanes(); house(); racks(); } else if (!n) { quit(); for (const t of [...L, ...H]) { t.gone(); const i = gun.range.indexOf(t); if (i >= 0) gun.range.splice(i, 1); } L.length = H.length = 0; if (rack) { rack.removeFromParent(); rack = null; } } } if (rack) rack.visible = d < 420; }
     house1(dt);
   };
-  M.quit = quit; M.begin = begin; M.L = L; M.H = H; M.G = G; Object.defineProperty(M, 'run', { get: () => run }); return M;
+  M.face = face; M.bag0 = bag0; M.stone = stone; M.quit = quit; M.begin = begin; M.L = L; M.H = H; M.G = G; Object.defineProperty(M, 'run', { get: () => run }); return M;
 })();

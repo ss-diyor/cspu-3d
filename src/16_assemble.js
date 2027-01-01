@@ -4,7 +4,7 @@ const T00 = performance.now(), TL = []; const lap = n => TL.push([n, Math.round(
 campusGround(); cityGround(); schoolGround(); lap('paint'); flushFlat(); lap('drape');
 for (let i = 0; i < 4; i++) { buildSlab(i); buildFloorShell(i); }
 leftWing(); interiors(); ceilingLamps(); buildRoof();
-campusObjects(); cityBuildings(); lap('buildings'); school(); scatter(); lap('trees'); powerLines(); bridges(); chorvoq(); aero.build(); poligon.build(); busShelters(); lap('bridges'); streetLamps(); buildHorizon(); lap('lamps');
+campusObjects(); cityBuildings(); lap('buildings'); school(); scatter(); lap('trees'); powerLines(); bridges(); chorvoq(); aero.build(); poligon.build(); nuqta.build(); busShelters(); lap('bridges'); streetLamps(); buildHorizon(); lap('lamps');
 const waveFlag = makeFlag(); { const g = LAYERS.ground.g, a = g.children[g.children.length - 1], m = new THREE.Mesh(a.geometry, a.material), [x, z] = SC.w(20.1, 5); m.position.set(x, 12, z); m.scale.setScalar(.62); m.rotation.y = SC.rot - .3; g.add(m); }
 
 let PARTS = 0; const LODS = [];
